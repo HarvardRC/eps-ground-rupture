@@ -1,0 +1,1108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file: blob:; base-uri 'none'; form-action 'none'">
+<title>How earthquakes change the ground · Ground Rupture Explorer</title>
+<style>
+* {box-sizing:border-box}
+:root {font:137.5%/1.5 "Source Sans 3",system-ui,sans-serif;color:#1d2230;background:#f6f7f9;--accent:#295493;--line:#cbd6e3;--dim:#414f62;--navy:#193658}
+:root.large {font-size:165%}
+body,h1,h2,h3,p,figure,dl,dd {margin:0}
+a {color:#295493;text-underline-offset:.17em}
+header {background:#1d2230;color:white}
+.wrap {max-width:1300px;padding-inline:clamp(14px,4vw,50px);margin:auto}
+header .wrap,nav,.row {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header .wrap {justify-content:space-between;padding-block:12px}
+header a {color:white}
+header .row {gap:20px;font-size:.94rem}
+#larger {color:white;background:none;border-color:#8ea9c7;font-size:inherit}
+#larger:hover,#larger[aria-pressed=true] {background:#ecf2fb;color:#193658}
+.brand,h1,h2,h3 {font-family:"Source Serif 4",Georgia,serif;line-height:1.15}
+.brand {font-size:1.15rem}
+.brand i,.dot {display:inline-block;width:.65em;height:.65em;margin-right:.4em;border-radius:50%;background:var(--color)}
+.brand i {height:14px;width:5px;border-radius:0;background:#009ffa;box-shadow:7px 0 #f47820,14px 0 #ed2024;margin-right:23px}
+.small,footer,figcaption {font-size:.92rem;line-height:1.52;color:var(--dim)}
+h1 {font-size:clamp(1.7rem,4.2vw,2.4rem);letter-spacing:-.03em;margin:24px 0 10px}
+h2 {font-size:1.6rem;letter-spacing:-.015em;margin-bottom:10px}
+h3 {font-size:1.22rem}
+.intro {max-width:86ch}
+nav {margin:19px 0 14px;gap:8px}
+button {appearance:none;border:1px solid #bdc8d8;background:white;color:inherit;border-radius:6px;min-height:44px;padding:8px 15px;font:inherit;font-weight:600;font-size:.94rem;cursor:pointer}
+button:hover:not(:disabled) {background:#ecf2fb}
+button:disabled {opacity:.5;cursor:default}
+button[aria-pressed=true],.primary,.primary:hover:not(:disabled),button[aria-pressed=true]:hover:not(:disabled) {background:#254773;color:white;border-color:#254773}
+nav a {font-size:.94rem}
+nav a:first-of-type {margin-left:auto;margin-right:14px}
+:focus-visible {outline:3px solid #7840a4;outline-offset:4px}
+article,.player {background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#watch {display:grid;grid-template-columns:minmax(0,1.92fr) minmax(350px,1fr)}
+#screen {align-self:start;min-width:0}
+#clip {width:100%;display:block;aspect-ratio:16/9;background:black;object-fit:contain}
+#still {position:relative;background:#000;color:#fff}
+#still svg {width:100%;display:block}
+#surface-label {position:absolute;inset:8% 0 auto;text-align:center;font-weight:650;color:#ffe06a;line-height:1.2;font-size:1.08rem}
+#stills {padding:12px 16px;margin:0;gap:8px}
+#stills label {display:flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;cursor:pointer}
+#trace {width:1.05rem;height:1.05rem;accent-color:var(--navy);margin:0}
+.guide {align-self:start;padding:16px 22px;min-width:0}
+.guide h2 {margin:6px 0 8px;font-size:1.45rem}
+.guide .small {display:inline-block;margin-top:8px}
+.guide .controls {margin:8px 0 0}
+.guide .controls button {flex:auto;padding-inline:9px}
+#cue,#movie-help,#key>p+p,.grains h3 {margin-bottom:8px}
+#orientation {margin-bottom:8px}
+#begin {width:100%;margin-top:14px}
+#question-box {grid-column:1/-1;background:#edf4fb;border-top:1px solid var(--line);padding:16px 22px}
+#question-box .row {justify-content:flex-start;gap:12px}
+#question {font-weight:650;margin-right:auto}
+#feedback:not(:empty) {margin-top:9px}
+#key,#comparison-heading {margin:34px 0 14px}
+#key>p {max-width:82ch}
+.grains {display:grid;grid-template-columns:minmax(250px,2fr) minmax(0,3fr);align-items:center;padding:18px 24px;gap:22px;margin:16px 0}
+.grains svg {display:block;width:100%;max-height:185px}
+.grains .controls {margin-top:8px}
+#grain-explanation {margin-top:12px}
+#legend {background:white;padding:9px 22px;border:1px solid var(--line);border-radius:10px}
+#legend p {margin:10px 0}
+.swatch {display:inline-block;width:.8em;height:.8em;border:1px solid #42506a;border-radius:50%;margin-right:.25em}
+.explain {font:inherit;color:#204f85;background:none;border:none;border-bottom:2px dotted currentColor;border-radius:0;padding:0;min-height:0;display:inline;text-align:inherit;line-height:1.14}
+.explain:hover:not(:disabled),.explain[aria-describedby] {background:#e0edff}
+#float {position:fixed;z-index:20;width:min(19rem,calc(100vw - 32px));background:#152c48;color:white;font-size:1rem;line-height:1.42;border-radius:10px;padding:14px 18px;box-shadow:0 6px 22px #122d4c35;overflow:auto;max-height:calc(100dvh - 24px)}
+.glossary-note {margin-top:12px}
+.glossary-note a {margin-right:.75em}
+.table-scroll {overflow:auto;max-height:25rem}
+.problem {padding:18px;align-self:center}
+.problem button {margin-top:12px}
+#compare {margin-bottom:5px}
+#compare+p {margin-bottom:14px}
+.player :focus-visible {outline-offset:-3px}
+.pair,.grids {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pair section {padding:17px 24px 18px;border-top:4px solid transparent;background:#fcfdfe}
+.pair section+section {border-left:1px solid var(--line)}
+.pair section.chosen {border-top-color:var(--color);background:color-mix(in srgb,var(--color) 5%,white)}
+.section-label {font-weight:650;font-size:.9rem;color:var(--dim);display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.section-label span {color:#244d81}
+.profile {display:block;width:100%;height:auto;max-height:132px;margin:4px 0 8px}
+.pair p {margin-top:7px;max-width:46ch}
+.instrument {border-top:1px solid var(--line);padding:18px 24px 16px}
+.row {justify-content:space-between}
+#selected {font-weight:650}
+#context {margin:4px 0 12px}
+dl {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-variant-numeric:tabular-nums}
+dt {font-size:.96rem;color:var(--dim)}
+dd {font-size:1.35rem;font-weight:550;letter-spacing:-.02em}
+#scrub {width:100%;display:block;margin:8px 0 0;height:34px;accent-color:#1d2230;cursor:pointer;background:transparent}
+#scrub::-webkit-slider-runnable-track {height:9px;background:var(--timeline);border-radius:4px}
+#scrub::-webkit-slider-thumb {margin-top:-3px}
+#scrub::-moz-range-track {height:9px;background:var(--timeline);border-radius:4px}
+#ends {display:flex;justify-content:space-between;gap:12px;font-size:.95rem}
+#ends button {padding:4px 0;border:none;color:#295493;min-height:38px;font-size:inherit;background:none}
+#ends button:hover {text-decoration:underline}
+.controls {display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.controls button {min-width:46px}
+#play {min-width:8.8em}
+.controls .small {margin-left:auto}
+details {margin-top:13px;font-size:1rem}
+summary {cursor:pointer;color:var(--accent);font-weight:550;padding:6px 0}
+table {width:100%;min-width:28rem;border-collapse:collapse;font-size:.92rem;text-align:right;font-variant-numeric:tabular-nums}
+td,th {border-bottom:1px solid var(--line);padding:5px}
+th:nth-child(2),td:nth-child(2) {text-align:left}
+#prompt {margin:16px 0 7px}
+#note {margin-bottom:10px}
+#measure {padding-block:24px;border-top:1px solid var(--line);margin-top:26px;overflow-wrap:anywhere}
+#measuring {margin:16px 0 22px}
+#frame {width:100%;height:auto;aspect-ratio:2785/800;display:block;background:#000}
+#enlarge {display:block}
+#enlarge:focus-visible {outline-color:#f5ae44}
+.transport {padding:14px 20px}
+#frame-number,#frame-slip,#clip-position {font-variant-numeric:tabular-nums}
+#frames {width:100%;margin:2px 0;display:block;height:32px;accent-color:#254773;cursor:pointer}
+#frame-type {font-weight:650}
+#measuring .controls {margin:0 0 10px}
+#measuring .row {gap:6px}
+#frame-play {min-width:7em}
+.transport .small+.small {margin-top:5px}
+.grids {align-items:start;gap:25px;margin-top:14px}
+.grids p+p,figcaption {margin-top:10px}
+figure img {width:100%;display:block;border:1px solid var(--line)}
+footer {border-top:1px solid var(--line);padding:18px 0 30px}
+footer p+p {margin-top:10px}
+.sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#movie {border-top:1px solid var(--line);padding-top:10px}
+#movie input {max-width:100%;display:block;margin-block:10px;font:inherit}
+#movie video {display:block;width:100%;max-height:45vh;margin-top:12px;background:#141821}
+#movie p {overflow-wrap:anywhere;margin-top:5px}
+#movie button {margin-top:8px}
+#time {font-variant-numeric:tabular-nums}
+[hidden] {display:none!important}
+@media(min-width:721px) and (max-height:800px) {
+  h1 {font-size:2rem;margin-top:15px;margin-bottom:6px}
+  nav {margin:12px 0}
+  .pair section {padding-block:12px}
+  .profile {max-height:85px}
+  .instrument {padding-block:12px}
+  .controls {margin-top:0}
+  #context {margin:0 0 6px}
+}
+@media(max-width:1020px) {
+  nav a:first-of-type {margin-left:0}
+  nav a {margin-inline-end:10px}
+  #watch {grid-template-columns:minmax(0,1fr)}
+  #screen {width:100%}
+  .guide {border-top:1px solid var(--line)}
+  .guide #clip-controls {display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  #begin {width:auto;margin-top:0}
+  .guide .controls {margin:0}
+  .grains {grid-template-columns:1fr}
+}
+@media(max-width:760px) {
+  :root {font-size:125%}
+  :root.large {font-size:150%}
+  header .row {flex-wrap:wrap;gap:12px}
+  #clip {height:auto}
+  .pair section,.instrument,.transport,.guide,.grains,#legend,#question-box,#stills {padding:14px}
+  .guide .controls {margin-bottom:0}
+  .guide h2 {font-size:1.3rem}
+  .guide .small {margin-top:8px}
+  .grids {grid-template-columns:minmax(0,1fr)}
+  .controls .small {width:100%;margin:4px 0}
+}
+@media(max-width:570px) {
+  h1 {margin-top:18px}
+  nav button {padding:6px 8px;flex:1 1 auto}
+  .pair {grid-template-columns:1fr}
+  .pair section+section {border-left:0;border-top:1px solid var(--line)}
+  .pair section.chosen {border-left:4px solid var(--color);padding-left:10px;border-top-color:transparent}
+  .pair section {min-width:0}
+  .profile {margin:10px auto;max-height:84px}
+  dl {display:block}
+  dl div {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  dd {font-size:1.04rem;white-space:nowrap}
+  #ends button {text-align:left}
+  #ends button+button {text-align:right}
+  #context {overflow-wrap:anywhere}
+  #play {min-width:7.3em}
+  .controls button {padding:6px 10px}
+  #clip {aspect-ratio:4/3;object-position:center top}
+  #stills label {margin-left:0}
+  #stills button {flex:auto}
+  #surface-label {font-size:.94rem;top:3%}
+  .grains .controls button {flex:auto}
+  .guide .controls {flex:auto}
+  .guide .controls button {padding-inline:5px}
+  #begin {width:100%}
+  #frame-type {order:1;width:100%;font-size:1rem}
+  #measuring .controls {display:grid;grid-template-columns:repeat(3,1fr)}
+  #frame-play {min-width:0}
+  #full-frame {grid-column:1/-1}
+}
+@media(max-width:380px) {
+  nav button,#measuring .controls button {padding-inline:3px}
+  #measuring .controls {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .large #measuring .controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .large #frame-play,.large #measuring [data-frame="50"] {grid-column:1/-1}
+  .large #measuring [data-frame="50"] {grid-row:3}
+}
+</style>
+<header id="top"><div class="wrap">
+  <div class="brand"><i></i>Ground Rupture Explorer</div>
+  <div class="row"><a href="https://harvardrc.github.io/eps-ground-rupture/glossary/" target="_blank" rel="noopener">Glossary ↗</a>
+    <button id="larger" aria-pressed="false">A+ Larger text</button></div>
+</div></header>
+<div role="tooltip" id="float" hidden></div>
+<main class="wrap">
+<h1>How earthquakes change the ground</h1>
+<p class="intro">During an earthquake, two blocks of rock suddenly slip past each other along a <button class="explain" data-term="fault">fault</button>. In these simulations, the rocks squeeze together and one side rises. A ramp, ridge or step can form at the surface. Scientists call this feature a <button class="explain" data-term="scarp">scarp</button>.</p>
+<p class="small glossary-note">Tap a dotted word for a quick explanation. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp" target="_blank" rel="noopener">Scarp in the glossary ↗</a></p>
+<nav aria-label="Choose a ground shape" hidden>
+  <button aria-pressed="true" data-name="Monoclinal">Ramp</button><button aria-pressed="false" data-name="Pressure Ridge">Ridge</button><button aria-pressed="false" data-name="Simple">Step</button>
+  <a href="#key">What do the colors mean?</a>
+  <a href="#measure">How were these measured?</a>
+</nav>
+<noscript>To explore the movies and recorded stages, enable JavaScript. You can also read about <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-classes">all six scarp types</a> and see the study figure below.</noscript>
+<section id="watch" class="player" aria-labelledby="clip-name" hidden>
+  <div id="screen">
+    <div class="controls" id="stills">
+      <button id="before" aria-pressed="false">Before</button>
+      <button id="after" aria-pressed="true">After</button>
+      <label id="trace-control"><input type="checkbox" id="trace" checked>Show surface</label>
+    </div>
+    <div id="still" role="img" aria-describedby="cue">
+      <svg viewBox="535 254 1340 644" aria-hidden="true">
+        <image id="poster" width="1920" height="1080"/>
+        <g id="surface" fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <polyline id="outline" stroke="#131a23" stroke-width="15"/>
+          <polyline id="yellow-line" stroke="#ffe06a" stroke-width="8"/>
+          <polyline id="leader" stroke="#ffe06a" stroke-width="5"/>
+          <circle id="marker" r="13" fill="#ffe06a" stroke="#131a23" stroke-width="5"/>
+        </g>
+      </svg>
+      <span id="surface-label">Ground surface</span>
+    </div>
+    <video id="clip" controls playsinline preload="metadata" aria-describedby="cue contact-key" hidden></video>
+    <div class="problem" id="clip-error" hidden>
+      <p role="alert">This movie could not load. You can still compare the drawings and explore the recorded stages below.</p>
+      <button id="retry-clip">Try movie again</button>
+    </div>
+  </div>
+  <div class="guide">
+    <div class="section-label" id="clip-position"></div>
+    <div aria-live="polite">
+      <h2><button class="explain" id="clip-name"></button></h2>
+      <p id="orientation">The colored area is a side view of the ground. You could walk along the yellow line, with open space above you.</p>
+      <p id="cue"></p>
+    </div>
+    <p class="small" id="movie-help" hidden>Tap a label from the movie key for help. <button class="explain" data-term="contacts">Contacts</button> · <button class="explain" data-term="model">Contact model name</button></p>
+    <div id="clip-controls">
+      <button class="primary" id="begin">Play from start</button>
+      <div class="controls">
+        <button data-time="7.5">At 7.5 s</button>
+        <button data-time="14.5">At 14.5 s</button>
+      </div>
+    </div>
+    <a class="small" id="original" target="_blank" rel="noopener">Open original movie ↗</a>
+  </div>
+  <div id="question-box">
+    <div class="row"><p id="question"></p><button id="answer-a"></button><button id="answer-b"></button></div>
+    <p id="feedback" role="status"></p>
+  </div>
+</section>
+<section id="key">
+  <h2>What do the colors mean?</h2>
+  <p id="contact-key">Think of grains of sand. The computer builds the ground from small pieces called <button class="explain" data-term="particles">particles</button>. Where two pieces interact, they form a <button class="explain" data-term="contacts">contact</button>. A <button class="explain" data-term="bond">bond</button> can hold them together like a dab of glue.</p>
+  <p>In the movie, red marks bonds that still hold. Purple and dark blue show how bonds broke. Light blue and green show which rules the computer uses at other contacts.</p>
+  <div class="player grains">
+    <svg viewBox="0 0 370 170" role="img" aria-labelledby="grain-title">
+      <title id="grain-title">Two model grains meet in the middle.</title>
+      <defs>
+        <pattern id="sand" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="#f6deb2"/><circle cx="3" cy="3" r="1.4" fill="#bd8749"/><circle cx="9" cy="8" r="1" fill="#c79f62"/>
+        </pattern>
+        <marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#173d69"/></marker>
+      </defs>
+      <g fill="url(#sand)" stroke="#684b2c" stroke-width="2.5">
+        <circle id="left-grain" r="53" cx="132" cy="85"/><circle id="right-grain" r="53" cx="238" cy="85"/>
+      </g>
+      <path id="bond" d="M185 66V104" stroke="#e23925" stroke-width="12" stroke-linecap="round"/>
+      <g stroke="#173d69" stroke-width="5" fill="none" marker-end="url(#arrow)">
+        <path id="left-force"/><path id="right-force"/>
+      </g>
+    </svg>
+    <div>
+      <h3>Try moving two grains</h3>
+      <div class="controls" role="group" aria-label="Move two grains">
+        <button data-grains="press" aria-pressed="true">Press</button>
+        <button data-grains="pull" aria-pressed="false">Pull apart</button>
+        <button data-grains="slide" aria-pressed="false">Slide past</button>
+      </div>
+      <p id="grain-explanation" role="status"></p>
+    </div>
+  </div>
+  <p>The number beside <strong><button class="explain" data-term="contacts">Contacts</button></strong> counts the interactions in that part of the key. One grain can touch several neighbors, so it can have several contacts.</p>
+  <p><strong><button class="explain" data-term="model">Contact model name</button></strong> tells you which rule the computer uses to work out how the grains push against each other or slide.</p>
+  <details id="legend">
+    <summary>Read the movie key in large print</summary>
+    <p><strong>Contact pb_state</strong> tells you what happened to a bond.</p>
+    <p><i class="swatch" style="background:#ff2100"></i><strong>Red · Bonded.</strong> The bond is intact.</p>
+    <p><i class="swatch" style="background:#a980ff"></i><strong>Purple · Broke in shear.</strong> The force trying to slide the grains past one another broke the bond.</p>
+    <p><i class="swatch" style="background:#172dff"></i><strong>Blue · Broke in tension.</strong> The force pulling the grains apart broke the bond.</p>
+    <p><strong>Contact model name</strong> identifies the rule at a contact. “Active” means the computer is applying it now.</p>
+    <p><i class="swatch" style="background:#00f2fd"></i><strong>Light blue · linear.</strong> Think of a spring that pushes back harder when squeezed. Friction resists sliding.</p>
+    <p><i class="swatch" style="background:#39df19"></i><strong>Green · smoothjoint.</strong> This rule lets the computer model movement along a flat boundary between groups of grains.</p>
+    <p><strong>Wall fric</strong> describes friction at the edges of the model. <strong>Facets</strong> are the little segments that make up those edges.</p>
+  </details>
+  <p class="small glossary-note"><a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#dem" target="_blank" rel="noopener">How the simulation works ↗</a> <a href="#top">Return to the movie</a></p>
+</section>
+<div id="comparison-heading" hidden>
+  <h2 id="compare">Compare the recorded stages</h2>
+  <p>Sometimes part of the slope gives way. This is called <button class="explain" data-term="collapse">collapse</button>. Compare the two drawings, then move the slider to see when the name changes.</p>
+  <p class="small">These measurements belong to a separate example. Each <button class="explain" data-term="stage">stage</button> is a saved moment in that simulation. We don’t know which run made the movie, so its clock can’t tell us the stage.</p>
+</div>
+<article aria-label="Comparison of recorded stages" hidden>
+  <div class="pair"></div>
+  <div class="instrument">
+    <div class="row"><strong id="selected"></strong><label for="scrub" id="stage"></label></div>
+    <p class="small" id="context"></p>
+    <dl><div><dt><button class="explain" data-term="slip">Fault slip</button></dt><dd id="slip"></dd></div><div><dt><button class="explain" data-term="height">Scarp height</button></dt><dd id="height"></dd></div><div><dt><button class="explain" data-term="width">Deformation zone width</button></dt><dd id="width"></dd></div></dl>
+    <input type="range" id="scrub" min="10" max="100" step="1" aria-label="Simulation stage">
+    <div id="ends"><button id="earlier"></button><button id="later"></button></div>
+    <div class="controls">
+      <button class="primary" id="play">Play stages</button>
+      <button id="prev" aria-label="Previous stage">←</button><button id="next" aria-label="Next stage">→</button>
+      <a class="small" href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-classes" target="_blank" rel="noopener">All six shapes in the glossary ↗</a>
+    </div>
+    <span class="sr" id="announce" role="status"></span>
+    <details id="records"><summary>Inspect the recorded stages</summary>
+    <p class="small" id="trial"></p>
+    <div class="table-scroll" role="region" aria-label="Stage measurements" tabindex="0"><table><thead><tr><th>Stage</th><th>Scarp type</th><th>Slip (m)</th><th>Height (m)</th><th>Width (m)</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <details id="movie"><summary>For reviewers · Check another movie against this run</summary>
+      <p>Look for <strong id="run"></strong> in the layered experiments. Choose the sediment layers or the bonds between particles.</p>
+      <p class="small">The file stays in this browser. Movie time and saved stages are independent. Verify the run and the frame before assigning a label. Changing examples clears the movie.</p>
+      <label>Local simulation movie<input id="source" type="file" accept="video/mp4,video/webm,.mp4,.webm"></label>
+      <video controls playsinline preload="metadata" aria-label="Local movie for visual review" hidden></video>
+      <p id="time" class="small"></p>
+      <p role="status" id="message"></p>
+      <button id="clear" hidden>Close movie</button>
+    </details>
+  </div>
+</article>
+<p id="prompt"></p>
+<p id="note" class="small"></p>
+<p class="small">The outlines are the Explorer’s symbols for each shape. “Play stages” advances the saved observations at a reading pace. The examples illustrate possible changes in simulated ground and cannot predict what will happen at a site.</p>
+<section id="measure">
+  <h2>How the measurements are made</h2>
+  <p>A computer program examined images of the simulated ground surface at each saved stage. It located the top of the scarp and the edges of the disturbed ground. Some stages lack a measurement. The Explorer tells you how many values it used for each result.</p>
+  <section class="player" id="measuring" aria-label="Measurement animation" hidden>
+    <div class="transport">
+      <h3>Follow the measurement marks</h3>
+      <p class="small">Choose <strong>Middle</strong>. The mark at the top of the slope shows where to measure height. The two marks “dz begin” and “dz end” show how wide the disturbed ground is. Select <strong>Enlarge frame</strong> to read the small labels.</p>
+    </div>
+    <div id="frame-view">
+      <a id="enlarge" target="_blank" rel="noopener" aria-label="Enlarge the current measurement frame in a new tab">
+        <img id="frame" width="2785" height="800" alt="Side view of simulated ground with the scarp top and the limits of surface deformation marked.">
+      </a>
+      <div class="transport">
+        <div class="row"><label id="frame-number" for="frames"></label><span id="frame-type"></span><span id="frame-slip"></span></div>
+        <input type="range" id="frames" min="1" max="99" step="1" value="1" aria-label="Measurement animation frame">
+        <div class="controls">
+          <button class="primary" id="frame-play">Play</button>
+          <button id="frame-prev" aria-label="Previous frame">←</button><button id="frame-next" aria-label="Next frame">→</button>
+          <button data-frame="1">Start</button><button data-frame="50">Middle</button><button data-frame="99">End</button>
+          <a id="full-frame" class="small" target="_blank" rel="noopener">Enlarge frame ↗</a>
+        </div>
+        <span class="sr" role="status" id="frame-status"></span>
+        <p class="small"><strong>Try this.</strong> Choose Middle and advance one frame. The label changes from Pressure Ridge to Pressure Ridge Collapse. It briefly returns to Pressure Ridge on frame 69 and frames 88–90.</p>
+        <p class="small">The animation shows slip without a unit. The study reports slip in meters. Below 0.5 m of slip, surface deformation can be hard to distinguish from model roughness. Interpret those measurements with caution.</p>
+      </div>
+    </div>
+    <div class="problem" id="frame-error" hidden>
+      <p role="alert">The animation could not load. Figure 5 below shows the same measurement marks.</p>
+      <button id="retry-frames">Try animation again</button>
+    </div>
+  </section>
+  <div class="grids">
+    <div>
+      <p><strong>Read Figure 5 from top to bottom.</strong> Each simulation shows 3 m of fault slip. Find the top of the scarp, then follow the marks labeled “DZ Begin” and “DZ End” at the edges of the deformation zone.</p>
+      <p><button class="explain" data-term="height">Scarp height</button> measures the vertical distance from the undisturbed ground on the lower side to the top of the scarp. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-height">Glossary ↗</a></p>
+      <p><button class="explain" data-term="width">Deformation zone width</button> measures how far the main disturbed area extends across the surface. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#dzw">Glossary ↗</a></p>
+      <p><button class="explain" data-term="dip">Scarp dip</button> measures the slope of the scarp face from horizontal. The <button class="explain" data-term="angle">fault angle</button> describes the fault underground. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-dip">Glossary ↗</a></p>
+      <p class="small">Scarp-dip results remain provisional while we confirm that this data release contains the approved corrections.</p>
+      <p><a href="#top">Return to scarp shapes</a></p>
+    </div>
+    <figure>
+      <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5"><img src="../../../subprojects/mkdocs/docs/images/fig-05-ml-model-measurements.jpg" alt="Figure 5. Monoclinal, pressure ridge and simple scarp at 3 m of slip. The top, boundaries of disturbed ground and slope are marked for each. Open the full study figure."></a>
+      <figcaption>Figure 5 from the accepted manuscript of Chiama et al. (2025), cited below. © 2025 The Author(s). For non-commercial use without modification. <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5">View full figure and terms</a>.</figcaption>
+    </figure>
+  </div>
+</section>
+<footer>
+  <h2>Sources and credits</h2>
+  <p>The earthquake introduction draws on Lisa Wald’s <a href="https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes?qt-science_center_objects=0">The Science of Earthquakes</a> for the US Geological Survey (<a href="https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits">US public domain</a>).</p>
+  <p>We simplified the accounts of fault motion in Steven Earle’s <a href="https://opentextbc.ca/physicalgeology2ed/chapter/12-3-fracturing-and-faulting/">Physical Geology, section 12.3</a> (© 2019) and of grain interactions in Xiao-Fei Guo, Yosuke Aoki and Jiang-Hai Li’s <a href="https://www.mdpi.com/2076-3417/16/3/1265">study of near-surface rupture, section 2.1</a> (© 2026). Both texts are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The two-grain drawing is an illustration created for this lesson.</p>
+  <p>For the software labels, see Itasca’s references on <a href="https://docs.itascacg.com/pfc600/pfc/docproject/source/manual/numerical_simulations_with_pfc/pfc_formulation/force_displacement.html">contact rules</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/linearpbond/doc/manual/cmlinearpbond.html">bonds</a> and <a href="https://docs.itascacg.com/pfc600/common/contactmodel/smoothjoint/doc/manual/cmsmoothjoint.html">smooth joints</a>.</p>
+  <p>Animation source · Research group, <em>DEM website GUI</em>, slide 8. The three movies follow the slide’s titles. The <a href="scarp-shapes-media/image18.gif" target="_blank" rel="noopener">original measurement GIF ↗</a> supplies all 99 frames of the fourth example. The recorded stages come from data-v1.</p>
+  <p>Chiama, K., Bednarz, W., Moss, R., Plesch, A., and Shaw, J. H. (2025). <a href="https://doi.org/10.1177/87552930251346434">Quantifying relationships between fault parameters and rupture characteristics associated with thrust and reverse fault earthquakes</a>. <em>Earthquake Spectra</em>, 41(5), 3977–4014.</p>
+  <p>Contains information from the <a href="https://doi.org/10.17603/ds2-xpq0-gw80">Homogeneous</a> and <a href="https://doi.org/10.17603/ds2-gfsj-pp60">Heterogeneous</a> 2D DEM Experiments (Chiama et al. 2024a, 2024b; DesignSafe-CI), which is made available here under the <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License (ODC-By 1.0)</a>.</p>
+  <p><a href="https://harvardrc.github.io/eps-ground-rupture/explore/#gre-explore-disclaimer">Full disclaimer</a></p>
+</footer>
+</main>
+<script id="observations" type="application/json">
+{"D10_Q_dip70_FS0.25":[[10,0.5045,"Monoclinal",0.372,4.934],
+[11,0.5541,"Monoclinal",0.41,4.972],
+[12,0.6036,"Monoclinal",0.466,5.94],
+[13,0.6577,"Monoclinal",0.521,5.065],
+[14,0.7072,"Monoclinal",0.559,6.163],
+[15,0.7568,"Monoclinal",0.614,6.126],
+[16,0.8063,"Monoclinal",0.763,6.07],
+[17,0.8559,"Monoclinal",0.708,6.145],
+[18,0.9054,"Monoclinal",0.745,6.089],
+[19,0.955,"Monoclinal",0.801,6.089],
+[20,1.0045,"Monoclinal",0.838,6.126],
+[21,1.0586,"Monoclinal",0.987,6.126],
+[22,1.1081,"Monoclinal",0.931,6.07],
+[23,1.1577,"Monoclinal",0.987,6.126],
+[24,1.2072,"Monoclinal",1.043,5.921],
+[25,1.2568,"Monoclinal",1.08,6.089],
+[26,1.3063,"Monoclinal",1.136,6.089],
+[27,1.3559,"Monoclinal",1.173,6.052],
+[28,1.4054,"Monoclinal",1.21,6.07],
+[29,1.455,"Monoclinal",1.266,6.107],
+[30,1.509,"Monoclinal",1.359,6.256],
+[31,1.5586,"Monoclinal",1.359,6.033],
+[32,1.6081,"Monoclinal",1.415,6.089],
+[33,1.6577,"Monoclinal",1.452,6.219],
+[34,1.7072,"Monoclinal",1.508,7.131],
+[35,1.7568,"Monoclinal",1.545,8.081],
+[36,1.8063,"Monoclinal",1.601,8.305],
+[37,1.8559,"Monoclinal",1.657,8.23],
+[38,1.9099,"Monoclinal",1.694,8.23],
+[39,1.9595,"Monoclinal",1.732,8.249],
+[40,2.009,"Monoclinal",1.788,8.249],
+[41,2.0586,"Monoclinal",1.843,8.267],
+[42,2.1081,"Monoclinal",1.899,8.305],
+[43,2.1577,"Monoclinal",1.936,8.23],
+[44,2.2072,"Monoclinal",1.974,8.23],
+[45,2.2568,"Monoclinal",2.16,8.305],
+[46,2.3108,"Monoclinal",2.216,8.305],
+[47,2.3604,"Monoclinal",2.272,8.286],
+[48,2.4099,"Monoclinal",2.179,8.323],
+[49,2.4595,"Monoclinal",2.365,8.342],
+[50,2.509,"Monoclinal",2.272,8.36],
+[51,2.5586,"Monoclinal",2.458,8.342],
+[52,2.6081,"Monoclinal",2.495,8.379],
+[53,2.6577,"Monoclinal",2.421,8.398],
+[54,2.7072,"Monoclinal",2.588,8.379],
+[55,2.7613,"Monoclinal Collapse",2.607,8.919],
+[56,2.8108,"Monoclinal Collapse",2.644,8.919],
+[57,2.8604,"Monoclinal Collapse",2.7,8.956],
+[58,2.9099,"Monoclinal Collapse",2.756,8.919],
+[59,2.9595,"Monoclinal Collapse",2.793,8.9],
+[60,3.009,"Monoclinal Collapse",2.849,8.882],
+[61,3.0586,"Monoclinal Collapse",2.886,8.882],
+[62,3.1081,"Monoclinal Collapse",2.942,8.9],
+[63,3.1622,"Monoclinal Collapse",2.979,8.882],
+[64,3.2117,"Monoclinal Collapse",3.035,8.863],
+[65,3.2613,"Monoclinal Collapse",3.072,8.844],
+[66,3.3108,"Monoclinal Collapse",3.128,8.844],
+[67,3.3604,"Monoclinal Collapse",3.165,8.826],
+[68,3.4099,"Monoclinal Collapse",3.221,8.826],
+[69,3.4595,"Monoclinal Collapse",3.277,8.826],
+[70,3.509,"Monoclinal Collapse",3.314,8.807],
+[71,3.5631,"Monoclinal Collapse",3.37,8.789],
+[72,3.6126,"Monoclinal Collapse",3.407,8.807],
+[73,3.6622,"Monoclinal Collapse",3.463,8.789],
+[74,3.7117,"Monoclinal Collapse",3.501,8.77],
+[75,3.7613,"Monoclinal Collapse",3.556,8.751],
+[76,3.8108,"Monoclinal Collapse",3.594,8.733],
+[77,3.8604,"Monoclinal Collapse",3.65,8.733],
+[78,3.9099,"Monoclinal Collapse",3.687,8.714],
+[79,3.9595,"Monoclinal Collapse",3.743,8.696],
+[80,4.0135,"Monoclinal Collapse",3.78,8.677],
+[81,4.0631,"Monoclinal Collapse",3.836,8.621],
+[82,4.1126,"Monoclinal Collapse",3.892,8.64],
+[83,4.1622,"Monoclinal Collapse",3.929,8.64],
+[84,4.2117,"Monoclinal Collapse",3.985,8.621],
+[85,4.2613,"Monoclinal Collapse",4.022,8.621],
+[86,4.3108,"Monoclinal Collapse",4.078,8.621],
+[87,4.3604,"Monoclinal Collapse",4.115,8.602],
+[88,4.4144,"Monoclinal Collapse",4.171,8.584],
+[89,4.464,"Monoclinal Collapse",4.227,8.584],
+[90,4.5135,"Monoclinal Collapse",4.264,8.565],
+[91,4.5631,"Monoclinal Collapse",4.32,8.547],
+[92,4.6126,"Monoclinal Collapse",4.357,8.509],
+[93,4.6622,"Monoclinal Collapse",4.394,8.509],
+[94,4.7117,"Monoclinal Collapse",4.45,8.509],
+[95,4.7613,"Monoclinal Collapse",4.506,8.509],
+[96,4.8153,"Monoclinal Collapse",4.543,8.491],
+[97,4.8649,"Monoclinal Collapse",4.599,8.472],
+[98,4.9144,"Monoclinal Collapse",4.655,8.453],
+[99,4.964,"Monoclinal Collapse",4.692,8.435],
+[100,5.0135,"Monoclinal Collapse",4.748,8.416]],"M5_Q_dip20_FS0.75":[[10,0.5045,"Pressure Ridge",0.56,2.407],
+[11,0.5541,"Pressure Ridge",0.616,2.836],
+[12,0.6036,"Pressure Ridge",0.653,2.836],
+[13,0.6577,"Pressure Ridge",0.728,2.892],
+[14,0.7072,"Pressure Ridge",0.784,2.818],
+[15,0.7568,"Pressure Ridge",0.84,2.836],
+[16,0.8063,"Pressure Ridge",0.84,2.855],
+[17,0.8559,"Pressure Ridge",0.84,2.874],
+[18,0.9054,"Pressure Ridge",0.858,3.042],
+[19,0.955,"Pressure Ridge",0.896,3.154],
+[20,1.0045,"Pressure Ridge",0.933,3.116],
+[21,1.0586,"Pressure Ridge",0.952,4.441],
+[22,1.1081,"Pressure Ridge",0.97,9.573],
+[23,1.1577,"Pressure Ridge",0.989,9.778],
+[24,1.2072,"Pressure Ridge",1.008,9.983],
+[25,1.2568,"Pressure Ridge",1.026,9.815],
+[26,1.3063,"Pressure Ridge",1.045,9.852],
+[27,1.3559,"Pressure Ridge",1.082,9.61],
+[28,1.4054,"Pressure Ridge",1.101,9.834],
+[29,1.455,"Pressure Ridge",1.12,9.983],
+[30,1.509,"Pressure Ridge",1.12,9.796],
+[31,1.5586,"Pressure Ridge",1.138,10.002],
+[32,1.6081,"Pressure Ridge",1.157,9.796],
+[33,1.6577,"Pressure Ridge",1.176,9.946],
+[34,1.7072,"Pressure Ridge",1.176,9.815],
+[35,1.7568,"Pressure Ridge",1.194,16.645],
+[36,1.8063,"Pressure Ridge",1.213,16.607],
+[37,1.8559,"Pressure Ridge",1.213,17.037],
+[38,1.9099,"Pressure Ridge",1.25,17.149],
+[39,1.9595,"Pressure Ridge",1.25,17.149],
+[40,2.009,"Pressure Ridge",1.269,17.186],
+[41,2.0586,"Pressure Ridge",1.288,17.167],
+[42,2.1081,"Pressure Ridge",1.325,17.205],
+[43,2.1577,"Pressure Ridge",1.344,17.149],
+[44,2.2072,"Pressure Ridge",1.344,17.093],
+[45,2.2568,"Pressure Ridge",1.344,17.074],
+[46,2.3108,"Pressure Ridge",1.344,17.111],
+[47,2.3604,"Pressure Ridge",1.344,16.999],
+[48,2.4099,"Pressure Ridge",1.362,17.018],
+[49,2.4595,"Pressure Ridge",1.362,16.981],
+[50,2.509,"Pressure Ridge",1.381,16.962],
+[51,2.5586,"Pressure Ridge",1.4,16.981],
+[52,2.6081,"Pressure Ridge",1.4,16.887],
+[53,2.6577,"Pressure Ridge",1.4,16.887],
+[54,2.7072,"Pressure Ridge",1.4,16.962],
+[55,2.7613,"Pressure Ridge",1.4,16.962],
+[56,2.8108,"Pressure Ridge",1.4,17.055],
+[57,2.8604,"Pressure Ridge",1.4,16.943],
+[58,2.9099,"Pressure Ridge",1.4,16.906],
+[59,2.9595,"Pressure Ridge Collapse",1.455,16.85],
+[60,3.009,"Pressure Ridge Collapse",1.474,16.831],
+[61,3.0586,"Pressure Ridge Collapse",1.511,16.813],
+[62,3.1081,"Pressure Ridge Collapse",1.53,16.887],
+[63,3.1622,"Pressure Ridge Collapse",1.567,16.831],
+[64,3.2117,"Pressure Ridge Collapse",1.586,16.775],
+[65,3.2613,"Pressure Ridge Collapse",1.605,16.682],
+[66,3.3108,"Pressure Ridge Collapse",1.642,16.663],
+[67,3.3604,"Pressure Ridge Collapse",1.661,16.607],
+[68,3.4099,"Pressure Ridge Collapse",1.679,16.607],
+[69,3.4595,"Pressure Ridge Collapse",1.717,16.514],
+[70,3.509,"Pressure Ridge Collapse",1.735,16.477],
+[71,3.5631,"Pressure Ridge Collapse",1.754,16.495],
+[72,3.6126,"Pressure Ridge Collapse",1.773,16.458],
+[73,3.6622,"Pressure Ridge Collapse",1.791,16.495],
+[74,3.7117,"Pressure Ridge Collapse",1.81,16.514],
+[75,3.7613,"Pressure Ridge Collapse",1.829,16.682],
+[76,3.8108,"Pressure Ridge Collapse",1.847,16.663],
+[77,3.8604,"Pressure Ridge Collapse",1.866,16.701],
+[78,3.9099,"Pressure Ridge Collapse",1.885,16.514],
+[79,3.9595,"Pressure Ridge Collapse",1.922,16.645],
+[80,4.0135,"Pressure Ridge Collapse",1.941,16.645],
+[81,4.0631,"Pressure Ridge Collapse",1.959,16.551],
+[82,4.1126,"Pressure Ridge Collapse",1.978,16.701],
+[83,4.1622,"Pressure Ridge Collapse",2.015,16.738],
+[84,4.2117,"Pressure Ridge Collapse",2.034,16.757],
+[85,4.2613,"Pressure Ridge Collapse",2.053,16.794],
+[86,4.3108,"Pressure Ridge Collapse",2.071,16.813],
+[87,4.3604,"Pressure Ridge Collapse",2.109,16.719],
+[88,4.4144,"Pressure Ridge Collapse",2.127,16.813],
+[89,4.464,"Pressure Ridge Collapse",2.146,16.757],
+[90,4.5135,"Pressure Ridge Collapse",2.165,16.738],
+[91,4.5631,"Pressure Ridge Collapse",2.183,16.719],
+[92,4.6126,"Pressure Ridge Collapse",2.202,16.551],
+[93,4.6622,"Pressure Ridge Collapse",2.221,16.626],
+[94,4.7117,"Pressure Ridge Collapse",2.258,16.607],
+[95,4.7613,"Pressure Ridge Collapse",2.277,16.645],
+[96,4.8153,"Pressure Ridge Collapse",2.295,16.645],
+[97,4.8649,"Pressure Ridge Collapse",2.314,16.626],
+[98,4.9144,"Pressure Ridge Collapse",2.332,16.57],
+[99,4.964,"Pressure Ridge Collapse",2.351,16.551],
+[100,5.0135,"Pressure Ridge Collapse",2.37,16.495]],"D10_M_dip60_FS0.5":[[36,1.8063,"Simple",1.418,3.297],
+[37,1.8559,"Simple",1.474,3.279],
+[38,1.9099,"Simple",1.51,3.445],
+[39,1.9595,"Simple",1.547,3.555],
+[40,2.009,"Simple",1.603,3.573],
+[41,2.0586,"Simple",1.639,3.537],
+[42,2.1081,"Simple",1.676,3.629],
+[43,2.1577,"Simple",1.731,3.592],
+[44,2.2072,"Simple",1.768,3.666],
+[45,2.2568,"Simple",1.805,3.795],
+[46,2.3108,"Simple",1.86,3.776],
+[47,2.3604,"Simple",1.897,3.5],
+[48,2.4099,"Simple Collapse",1.953,3.813],
+[49,2.4595,"Simple Collapse",1.989,3.85],
+[50,2.509,"Simple Collapse",2.026,3.647],
+[51,2.5586,"Simple Collapse",2.081,3.739],
+[52,2.6081,"Simple Collapse",2.118,3.868],
+[53,2.6577,"Simple Collapse",2.155,3.795],
+[54,2.7072,"Simple Collapse",2.21,3.776],
+[55,2.7613,"Simple Collapse",2.247,3.887]]}
+</script>
+<script>
+'use strict';
+// Product review only. Each row is [stage, slip in m, type, height in m, width in m].
+// See ADR-0022 for the selection method. Profiles come from the Explorer's SHAPES.
+const examples = [
+  {
+    id: 'D10_Q_dip70_FS0.25', conditions: '70° fault · 10 m of dense sediment · Cohesive Top Unit',
+    clip: 'media2', cue: 'The left side rises. A long, gentle ramp connects it to the lower ground on the right.',
+    line: '600,552 966,552 994,559 1070,578 1140,599 1210,620 1270,640 1354,668 1375,669 1860,669',
+    mark: [1140,599], question: 'Which side ends up higher?', choices: ['Left','Right'], answer: 0,
+    reason: 'Compare the two flat ends. The left end rises while the right end stays at its starting height.',
+    term: 'monoclinal', colors: ['#009ffa', '#3f67b1'],
+    paths: ['M4 9H35C51 9 54 29 70 29H106', 'M4 9H33Q43 9 48 18L54 20L64 29H106'],
+    cues: ['The ground bends into a smooth ramp. Follow the broad change in slope.', 'Part of the ramp has slumped. Look for the break in the smooth slope.'],
+    prompt: 'Where does the smooth ramp bend? Where has part of the face slumped?',
+    note: 'This run keeps the Monoclinal Collapse label through its last saved stage.'
+  },
+  {
+    id: 'M5_Q_dip20_FS0.75', conditions: '20° fault · 5 m of medium-density sediment · Cohesive Top Unit',
+    clip: 'media1', cue: 'Look for the small bump just before the ground drops. The squeezed grains rise above the flat ground on the left.',
+    line: '655,624 1219,624 1223,606 1242,604 1263,604 1273,608 1320,614 1355,619 1385,624 1415,630 1445,636 1452,655 1470,659 1503,669 1860,669',
+    mark: [1242,604], question: 'Where is the highest point?', choices: ['Far left','On the bump'], answer: 1,
+    reason: 'The bump rises a little higher than the flat ground on the left. This small crest makes it a ridge.',
+    term: 'pressure-ridge', colors: ['#f47820', '#af773e'],
+    paths: ['M4 28H27L44 9L57 6L74 28H106', 'M4 28H27L44 9L57 8L65 19L80 28H106'],
+    cues: ['The ground rises into a mound. A pressure ridge can stand above the ground on the lifted side.', 'The ridge is still visible. Part of its steep face has given way.'],
+    prompt: 'Find the crest. How does the slope below the crest differ between the two examples?',
+    note: 'The ridge is already present at the start of this excerpt. The first five classified stages of the full run are Monoclinal.'
+  },
+  {
+    id: 'D10_M_dip60_FS0.5', conditions: '60° fault · 10 m of dense sediment · Layered, Strong',
+    clip: 'media3', cue: 'The level ground ends abruptly. The face of this step is so steep that the top sticks out over the base.',
+    line: '600,556 1190,556 1182,589 1165,605 1158,634 1150,650 1138,657 1140,662 1188,663 1218,662 1231,669 1860,669',
+    mark: [1190,556], question: 'Where does most of the drop happen?', choices: ['Across a broad slope','At one steep edge'], answer: 1,
+    reason: 'Almost the whole drop is at one steep edge. Compare the longer slope in Ramp.',
+    term: 'simple', colors: ['#ed2024', '#9f1d20'],
+    paths: ['M4 9H48L55 29H106', 'M4 9H43L52 17L64 29H106'],
+    cues: ['The ground changes height abruptly along a steep step.', 'The face of the step has crumbled. Material collects near its base.'],
+    prompt: 'Find the steep step. How does the slope change near the base of the step?',
+    note: 'The excerpt ends at stage 55. The label changes again at stage 56, to Monoclinal Collapse, and stays there through stage 100.'
+  }
+];
+const $ = selector => document.querySelector(selector);
+const observations = JSON.parse($('#observations').textContent);
+const buttons = [...document.querySelectorAll('nav [data-name]')];
+const slider = $('#scrub');
+const play = $('#play');
+let rows, position, change, timer, current;
+const media = 'scarp-shapes-media/';
+const clip = $('#clip');
+const movie = $('#movie video');
+const file = $('#source');
+const frames = $('#frames');
+const frame = $('#frame');
+const framePlay = $('#frame-play');
+let frameTimer;
+
+// Short definitions stay in the lesson. The ordinary glossary links open independently.
+const definitions = {
+  fault: 'A break in rock where the two sides can move past each other. In these examples, squeezing pushes one side up over the other.',
+  scarp: 'A change in the level or slope of the ground caused by movement along a fault. From the side it may look like a ramp, a ridge or a step.',
+  particles: 'Small pieces in a computer model. Together they represent a layer of soil or rock. Each piece can move as its neighbors push on it.',
+  contacts: 'Think of two grains of sand pressing together. A contact is where they interact. One grain can have many contacts.',
+  bond: 'A connection that can hold two grains together. Too much pulling or sliding force can break it.',
+  model: 'A contact model is a rule for calculating forces. For instance, when two grains press together, the rule tells the computer how hard they push back.',
+  stage: 'One saved moment in a simulation. A single simulation has many stages, like photographs taken at different times.',
+  slip: 'How far the two sides of the fault have moved past each other along the break underground. The surface may rise by a different amount.',
+  height: 'The vertical distance from the flat, undisturbed ground on the lower side to the highest point of the scarp.',
+  width: 'The horizontal distance across the main area of disturbed ground, from the first change on the raised side to the base of the slope.',
+  angle: 'How steeply the fault tilts underground. A horizontal fault would be at 0° and a vertical one at 90°.',
+  sediment: 'Loose material like sand, gravel and clay above the rock. Density tells you how tightly the grains are packed.',
+  crust: 'A firm crust over weaker layers. The grains in the top layer are more strongly bonded than the ones underneath.',
+  layered: 'The model has layers of sediment. Strong describes how well this material resists being pulled apart.',
+  dip: 'How steep the face is, measured up from a level line. A larger angle means a steeper face.',
+  monoclinal: 'A smooth bend in the ground. The change in height is spread across a slope, like a ramp.',
+  'pressure-ridge': 'A mound where material has been squeezed upward. Look for a small crest above the flat ground on the raised side.',
+  simple: 'A sharp step where the ground has moved along the fault. The steep face can even lean out over its base.',
+  collapse: 'A steep part of the ground gives way. Pieces can slide down or break off and collect at the bottom.'
+};
+const tip = $('#float');
+let trigger, pinned, hideTimer, focusRequest;
+function closeHelp() {
+  cancelAnimationFrame(focusRequest);
+  clearTimeout(hideTimer);
+  if (trigger) trigger.removeAttribute('aria-describedby');
+  trigger = null;
+  pinned = false;
+  tip.hidden = true;
+}
+function openHelp(target, pin = false) {
+  if (pinned && !pin) return;
+  closeHelp();
+  trigger = target;
+  pinned = pin;
+  tip.textContent = definitions[target.dataset.term];
+  target.setAttribute('aria-describedby',tip.id);
+  tip.hidden = false;
+  const rect = target.getBoundingClientRect();
+  const left = Math.min(rect.left,document.documentElement.clientWidth - tip.offsetWidth - 12);
+  const below = rect.bottom + 8;
+  const top = below + tip.offsetHeight <= innerHeight - 12 ? below : rect.top - tip.offsetHeight - 8;
+  tip.style.left = Math.max(12,left) + 'px';
+  tip.style.top = Math.max(12,top) + 'px';
+}
+function delayedClose() {
+  if (!pinned) hideTimer = setTimeout(closeHelp,200);
+}
+document.addEventListener('pointerover',event => {
+  const term = event.target.closest('[data-term]');
+  if (term && event.pointerType === 'mouse') openHelp(term);
+});
+document.addEventListener('pointerout',event => {
+  if (event.target === trigger && event.pointerType === 'mouse') delayedClose();
+});
+tip.onpointerenter = () => clearTimeout(hideTimer);
+tip.onpointerleave = delayedClose;
+document.addEventListener('focusin',event => {
+  const term = event.target.closest('[data-term]');
+  if (!term || !term.matches(':focus-visible')) return;
+  closeHelp();
+  focusRequest = requestAnimationFrame(() => {
+    focusRequest = requestAnimationFrame(() => { if (term === document.activeElement) openHelp(term); });
+  });
+});
+document.addEventListener('focusout',event => {
+  if (event.target.closest('[data-term]')) closeHelp();
+});
+document.addEventListener('click',event => {
+  const term = event.target.closest('[data-term]');
+  if (term && !(pinned && term === trigger)) openHelp(term,true);
+  else if (!tip.contains(event.target)) closeHelp();
+});
+document.addEventListener('keydown',event => { if (event.key === 'Escape') closeHelp(); });
+window.addEventListener('resize',closeHelp);
+window.addEventListener('scroll',() => { if (trigger) closeHelp(); });
+$('#larger').onclick = () => {
+  const large = document.documentElement.classList.toggle('large');
+  $('#larger').setAttribute('aria-pressed',large);
+  $('#larger').textContent = large ? 'A− Standard text' : 'A+ Larger text';
+};
+
+const grainExamples = {
+  press: [[132,85],[238,85],'M15 85H63','M355 85H307',
+    'The grains press against each other at the red mark. In this example a bond holds them together there.'],
+  pull: [[105,85],[265,85],'M45 85H9','M325 85H361',
+    'Pulling stretches the bond. Scientists call this tension. Pull hard enough and the bond breaks, letting the grains separate.'],
+  slide: [[142,54],[228,116],'M60 120V40','M310 50V130',
+    'Forces in opposite directions try to slide the grains past each other. This is shear. A bond can break even while the grains still touch.']
+};
+function moveGrains(mode) {
+  const [left,right,a,b,text] = grainExamples[mode];
+  for (const [id,[x,y]] of [['#left-grain',left],['#right-grain',right]]) {
+    $(id).setAttribute('cx',x);
+    $(id).setAttribute('cy',y);
+  }
+  $('#left-force').setAttribute('d',a);
+  $('#right-force').setAttribute('d',b);
+  $('#bond').style.display = mode === 'press' ? '' : 'none';
+  $('#grain-title').textContent = $('#grain-explanation').textContent = text;
+  document.querySelectorAll('[data-grains]').forEach(button =>
+    button.setAttribute('aria-pressed',button.dataset.grains === mode));
+}
+document.querySelectorAll('[data-grains]').forEach(button => {
+  button.onclick = () => { pauseOthers(); moveGrains(button.dataset.grains); };
+});
+moveGrains('press');
+
+function pauseOthers(active) {
+  if (active !== clip) clip.pause();
+  if (active !== movie) movie.pause();
+  if (active !== frames && frameTimer) pauseFrames();
+  if (active !== slider && timer) show(position);
+}
+
+// These traces belong only to the two stills from each movie.
+function guide(after) {
+  pauseOthers();
+  const example = examples[current];
+  const points = after ? example.line : '542,669 1860,669';
+  const [x,y] = after ? example.mark : [1205,669];
+  $('#poster').setAttribute('href', media + example.clip + (after ? '.png' : '-start.png'));
+  for (const id of ['#outline','#yellow-line']) $(id).setAttribute('points',points);
+  $('#leader').setAttribute('points','1205,420 ' + x + ',' + y);
+  $('#marker').setAttribute('cx',x);
+  $('#marker').setAttribute('cy',y);
+  $('#before').setAttribute('aria-pressed',!after);
+  $('#after').setAttribute('aria-pressed',after);
+  $('#trace-control').hidden = false;
+  $('#movie-help').hidden = true;
+  $('#still').hidden = false;
+  clip.hidden = true;
+  $('#orientation').hidden = !$('#trace').checked;
+  $('#still').setAttribute('aria-label',after ? example.cue : 'At the start the ground is level.');
+  $('#clip-position').textContent = after ? 'After movement · 14.5 s' : 'Before movement · 0 s';
+  $('#cue').textContent = after ? example.cue : 'The ground starts out flat. Select After and watch what happens to the left side.';
+  $('#begin').textContent = 'Play movie';
+}
+$('#before').onclick = () => guide(false);
+$('#after').onclick = () => guide(true);
+$('#trace').onchange = () => {
+  $('#surface').style.display = $('#trace').checked ? '' : 'none';
+  $('#surface-label').hidden = !$('#trace').checked;
+  $('#orientation').hidden = !$('#trace').checked;
+};
+function showMovie() {
+  $('#still').hidden = true;
+  $('#orientation').hidden = true;
+  clip.hidden = false;
+  $('#trace-control').hidden = true;
+  $('#movie-help').hidden = false;
+  $('#before').setAttribute('aria-pressed',false);
+  $('#after').setAttribute('aria-pressed',false);
+  $('#cue').textContent = examples[current].cue;
+}
+$('#poster').onerror = () => {
+  $('#stills').hidden = true;
+  if ($('#clip-error').hidden) {
+    showMovie();
+    $('#clip-position').textContent = 'Original movie';
+  }
+};
+function answer(index) {
+  const example = examples[current];
+  if (!$('#stills').hidden) guide(true);
+  const correct = index === example.answer;
+  $('#feedback').textContent = (correct ? 'Yes. ' : 'Look again. ') + example.reason;
+}
+$('#answer-a').onclick = () => answer(0);
+$('#answer-b').onclick = () => answer(1);
+
+// These are slide titles. Movie time has no known mapping to the data-v1 stages.
+function loadClip() {
+  const example = examples[current];
+  const name = buttons[current].dataset.name;
+  $('#clip-name').textContent = name + ' scarp';
+  $('#clip-name').dataset.term = example.term;
+  clip.setAttribute('aria-label',name + ' scarp simulation');
+  $('#clip-error').hidden = true;
+  $('#stills').hidden = $('#original').hidden = $('#clip-controls').hidden = false;
+  $('#question').textContent = example.question;
+  $('#answer-a').textContent = example.choices[0];
+  $('#answer-b').textContent = example.choices[1];
+  $('#feedback').textContent = '';
+  clip.poster = media + example.clip + '.png';
+  clip.src = $('#original').href = media + example.clip + '.mp4';
+  guide(true);
+}
+function clipError() {
+  $('#orientation').hidden = $('#movie-help').hidden = true;
+  clip.hidden = $('#original').hidden = $('#clip-controls').hidden = $('#stills').hidden = $('#still').hidden = true;
+  $('#clip-error').hidden = false;
+  $('#clip-position').textContent = 'Movie unavailable';
+}
+function updateClip() {
+  if (clip.hidden || clip.readyState < 1) return;
+  const state = clip.ended ? 'End' : clip.paused ? 'Paused' : 'Playing';
+  $('#clip-position').textContent = state + ' · ' + clip.currentTime.toFixed(1) + ' s';
+  $('#begin').textContent = clip.ended ? 'Replay movie' : clip.paused ? 'Resume movie' : 'Pause movie';
+}
+clip.onplay = () => {
+  pauseOthers(clip);
+  updateClip();
+  clip.scrollIntoView({block:'nearest'});
+};
+clip.ontimeupdate = () => { if (!clip.paused) updateClip(); };
+clip.onpause = clip.onseeked = clip.onended = updateClip;
+clip.onerror = clipError;
+$('#retry-clip').onclick = () => { loadClip(); $('#begin').focus(); };
+$('#begin').onclick = async () => {
+  if (!clip.paused) return clip.pause();
+  if (clip.hidden || clip.ended) clip.currentTime = 0;
+  showMovie();
+  try { await clip.play(); }
+  catch (error) { if (error.name !== 'AbortError') clipError(); }
+};
+document.querySelectorAll('[data-time]').forEach(button => {
+  button.onclick = () => {
+    pauseOthers();
+    showMovie();
+    clip.currentTime = Number(button.dataset.time);
+    clip.scrollIntoView({block:'nearest'});
+  };
+});
+
+// Transcribed from the measurement GIF, independent of the simulation records.
+const frameSlips = [
+  0.0494, 0.0988, 0.1527, 0.2022, 0.2516, 0.301,  0.3549, 0.4043, 0.4537,
+  0.5031, 0.5571, 0.6065, 0.6559, 0.7053, 0.7592, 0.8086, 0.858,  0.9075,
+  0.9614, 1.0108, 1.0602, 1.1096, 1.1635, 1.2129, 1.2624, 1.3118, 1.3657,
+  1.4151, 1.4645, 1.5139, 1.5678, 1.6173, 1.6667, 1.7161, 1.7655, 1.8194,
+  1.8688, 1.9182, 1.9677, 2.0216, 2.071,  2.1204, 2.1698, 2.2237, 2.2731,
+  2.3226, 2.372,  2.4259, 2.4753, 2.5247, 2.5741, 2.628,  2.6774, 2.7269,
+  2.7763, 2.8302, 2.8796, 2.929,  2.9784, 3.0323, 3.0818, 3.1312, 3.1806,
+  3.2345, 3.2839, 3.3333, 3.3827, 3.4322, 3.4861, 3.5355, 3.5849, 3.6343,
+  3.6882, 3.7376, 3.7871, 3.8365, 3.8904, 3.9398, 3.9892, 4.0386, 4.0925,
+  4.142,  4.1914, 4.2408, 4.2947, 4.3441, 4.3935, 4.4429, 4.4969, 4.5463,
+  4.5957, 4.6451, 4.699,  4.7484, 4.7978, 4.8473, 4.9012, 4.9506, '5.0'
+];
+function frameLabel(number) {
+  if (number === 1) return 'Monoclinal';
+  if (number <= 50 || number === 69 || (number >= 88 && number <= 90)) return 'Pressure Ridge';
+  return 'Pressure Ridge Collapse';
+}
+function showFrame(number) {
+  frames.value = number;
+  const src = media + 'frame-' + (number - 1) + '.png';
+  frame.src = $('#enlarge').href = $('#full-frame').href = src;
+  $('#frame-number').textContent = 'Frame ' + number + ' of 99';
+  $('#frame-type').textContent = frameLabel(number);
+  $('#frame-slip').textContent = 'Slip ' + frameSlips[number - 1];
+  $('#frame-prev').disabled = number === 1;
+  $('#frame-next').disabled = number === 99;
+  const description = [$('#frame-number'), $('#frame-type'), $('#frame-slip')].map(el => el.textContent).join(', ');
+  frames.setAttribute('aria-valuetext', description);
+  if (!frameTimer) $('#frame-status').textContent = description;
+  framePlay.textContent = frameTimer ? 'Pause' : number === 99 ? 'Replay' : 'Play';
+}
+function pauseFrames() {
+  clearInterval(frameTimer);
+  frameTimer = null;
+  framePlay.textContent = frames.valueAsNumber === 99 ? 'Replay' : 'Play';
+  $('#frame-status').textContent = frames.getAttribute('aria-valuetext');
+}
+framePlay.onclick = () => {
+  if (frameTimer) return pauseFrames();
+  pauseOthers(frames);
+  if (frames.valueAsNumber === 99) showFrame(1);
+  framePlay.textContent = 'Pause';
+  frameTimer = setInterval(() => {
+    showFrame(frames.valueAsNumber + 1);
+    if (frames.valueAsNumber === 99) pauseFrames();
+  }, 200);
+};
+frames.oninput = () => { pauseOthers(); showFrame(frames.valueAsNumber); };
+$('#frame-prev').onclick = () => { pauseOthers(); showFrame(frames.valueAsNumber - 1); };
+$('#frame-next').onclick = () => { pauseOthers(); showFrame(frames.valueAsNumber + 1); };
+document.querySelectorAll('[data-frame]').forEach(button => {
+  button.onclick = () => { pauseOthers(); showFrame(Number(button.dataset.frame)); };
+});
+$('#enlarge').onclick = $('#full-frame').onclick = pauseFrames;
+frame.onerror = () => {
+  pauseFrames();
+  $('#frame-view').hidden = true;
+  $('#frame-error').hidden = false;
+};
+$('#retry-frames').onclick = () => {
+  $('#frame-error').hidden = true;
+  $('#frame-view').hidden = false;
+  showFrame(frames.valueAsNumber);
+  framePlay.focus();
+};
+
+// Optional reviewer-supplied comparison movie.
+let localURL;
+function clearMovie() {
+  movie.pause();
+  movie.removeAttribute('src');
+  movie.load();
+  if (localURL) URL.revokeObjectURL(localURL);
+  localURL = null;
+  movie.hidden = $('#clear').hidden = true;
+  $('#message').textContent = $('#time').textContent = file.value = '';
+}
+file.onchange = () => {
+  const selected = file.files[0];
+  if (!selected) return;
+  pauseOthers();
+  if (localURL) URL.revokeObjectURL(localURL);
+  localURL = URL.createObjectURL(selected);
+  $('#message').textContent = 'Opening the local movie…';
+  $('#time').textContent = '';
+  movie.hidden = $('#clear').hidden = false;
+  movie.src = localURL;
+};
+movie.onloadedmetadata = () => {
+  $('#message').textContent = 'Review copy · Timing unverified';
+  movie.ontimeupdate();
+};
+movie.ontimeupdate = () => {
+  if (localURL && Number.isFinite(movie.duration)) {
+    $('#time').textContent = 'Movie time ' + movie.currentTime.toFixed(2) + ' s of ' + movie.duration.toFixed(2) + ' s';
+  }
+};
+movie.onplay = () => pauseOthers(movie);
+movie.onerror = () => {
+  if (!localURL) return;
+  movie.hidden = true;
+  $('#time').textContent = '';
+  $('#message').textContent = 'This browser could not play the file. Choose a different MP4 or WebM file.';
+};
+$('#movie').ontoggle = () => { if (!$('#movie').open) movie.pause(); };
+$('#clear').onclick = () => { clearMovie(); file.focus(); };
+const metres = (number, precision = 3) => number.toFixed(precision) + ' m';
+function paint(announce = false) {
+  const [stage, slip, name, height, width] = rows[position];
+  const side = Number(position >= change);
+  document.querySelectorAll('.pair section').forEach((section,i) => {
+    section.classList.toggle('chosen', i === side);
+    section.querySelector('.section-label span').textContent = i === side ? 'Selected' : '';
+  });
+  $('#selected').textContent = name;
+  $('#stage').textContent = 'Stage ' + stage + ' · excerpt ' + rows[0][0] + '–' + rows.at(-1)[0];
+  $('#slip').textContent = metres(slip, 4);
+  $('#height').textContent = metres(height);
+  $('#width').textContent = metres(width);
+  slider.value = stage;
+  const summary = 'Stage ' + stage + ', ' + name + ', fault slip ' + metres(slip, 4) +
+    ', scarp height ' + metres(height) + ', deformation zone width ' + metres(width);
+  slider.setAttribute('aria-valuetext',summary);
+  $('#prev').disabled = !position;
+  $('#next').disabled = position === rows.length - 1;
+  play.textContent = timer ? 'Pause' : position === rows.length - 1 ? 'Replay' : 'Play stages';
+  if (announce) $('#announce').textContent = summary;
+}
+function stop() {
+  clearInterval(timer);
+  timer = null;
+}
+function show(i) {
+  stop();
+  position = Math.min(rows.length - 1, Math.max(0, i));
+  paint(true);
+}
+function choose(index) {
+  if (current === index) return;
+  pauseOthers();
+  clearMovie();
+  current = index;
+  loadClip();
+  $('#compare').textContent = buttons[index].dataset.name + ' and ' + buttons[index].dataset.name + ' Collapse';
+  const example = examples[index];
+  rows = observations[example.id];
+  change = rows.findIndex(row => row[2] !== rows[0][2]);
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',i === index));
+  slider.min = rows[0][0];
+  slider.max = rows.at(-1)[0];
+  const cut = 100 * (change - 0.5) / (rows.length - 1) + '%';
+  slider.style.setProperty('--timeline', 'linear-gradient(to right,' + example.colors[0] + ' ' + cut + ',' + example.colors[1] + ' ' + cut + ')');
+  const [angle,sediment,strength] = example.conditions.split(' · ');
+  $('#context').innerHTML = [ ['angle',angle], ['sediment',sediment], [strength === 'Cohesive Top Unit' ? 'crust' : 'layered',strength] ]
+    .map(([key,text]) => `<button class="explain" data-term="${key}">${text}</button>`).join(' · ');
+  $('#run').textContent = example.id;
+  $('#trial').textContent = 'Simulation ' + example.id + ' · data-v1 · Stage 0 is the starting point, before slip.';
+  $('.pair').innerHTML = example.paths.map((path,i) => {
+    const start = rows[i ? change : 0];
+    const end = rows[i ? rows.length - 1 : change - 1];
+    const term = i ? 'collapse' : example.term;
+    return `<section style="--color:${example.colors[i]}">
+      <div class="section-label">Stages ${start[0]}–${end[0]}<span></span></div>
+      <svg viewBox="0 0 110 40" class="profile" aria-hidden="true">
+        <defs><pattern id="dots${i}" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r=".24" fill="#253e59" opacity=".48"/>
+          <circle cx="2.75" cy="2.75" r=".24" fill="#253e59" opacity=".48"/>
+        </pattern></defs>
+        <path d="${path}V37H4Z" fill="var(--color)" opacity=".17"/>
+        <path d="${path}V37H4Z" fill="url(#dots${i})"/>
+        <path d="${path}" fill="none" stroke="#1d3146" stroke-linejoin="round" stroke-width="1.15"/>
+      </svg>
+      <div><h3><i class="dot"></i><button class="explain" data-term="${term}">${start[2]}</button></h3>
+      <a class="small" href="https://harvardrc.github.io/eps-ground-rupture/glossary/#${term}" target="_blank" rel="noopener">Glossary ↗</a>
+      <p>${example.cues[i]}</p></div></section>`;
+  }).join('');
+  $('#earlier').textContent = 'Start at stage ' + rows[0][0];
+  $('#later').textContent = 'First collapse label in excerpt · ' + rows[change][0];
+  $('#prompt').textContent = example.prompt;
+  $('#note').textContent = example.note;
+  $('#records').open = false;
+  $('tbody').innerHTML = rows.map(([stage, slip, name, height, width]) =>
+    `<tr><th scope="row">${stage}</th><td>${name}</td><td>${slip.toFixed(4)}</td><td>${height.toFixed(3)}</td><td>${width.toFixed(3)}</td></tr>`).join('');
+  show(0);
+}
+buttons.forEach((button,i) => button.addEventListener('click',() => choose(i)));
+slider.addEventListener('input',() => show(Number(slider.value) - rows[0][0]));
+$('#prev').onclick = () => show(position - 1);
+$('#next').onclick = () => show(position + 1);
+$('#earlier').onclick = () => show(0);
+$('#later').onclick = () => show(change);
+play.onclick = () => {
+  pauseOthers(slider);
+  if (timer) return show(position);
+  if (position === rows.length - 1) position = 0;
+  timer = setInterval(() => {
+    position++;
+    if (position === rows.length - 1) stop();
+    paint(position === change || !timer);
+  }, Math.max(170, Math.round(10000 / rows.length)));
+  paint(true);
+};
+document.addEventListener('visibilitychange',() => { if (document.hidden) pauseOthers(); });
+document.querySelectorAll('a[href^="#"]').forEach(link => link.onclick = () => pauseOthers());
+choose(0);
+showFrame(1);
+$('nav').hidden = $('#watch').hidden = $('#comparison-heading').hidden = false;
+$('article').hidden = $('#measuring').hidden = false;
+</script>
+</html>

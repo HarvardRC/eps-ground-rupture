@@ -264,6 +264,8 @@ dashboards/duckdb/*.duckdb.wal
 .claude/
 
 /legacy/
+# Local review material extracted from the research group's presentation.
+/docs/app/prototypes/scarp-shapes-media/
 /ai/
 
 # Gradle local cache (per-machine; build outputs use the existing `build/` rule)
