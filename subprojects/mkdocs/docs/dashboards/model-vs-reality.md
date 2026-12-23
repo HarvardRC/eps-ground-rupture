@@ -19,6 +19,10 @@ along the horizontal axis. Black stars show field observations. **Check the
 source before reading a star as a width.** The SURE database records
 horizontal movement on this axis.
 
+The paper's finding is that the simulations "comprehensively describe the
+range of historic surface rupture observations" in the field
+compilation.[^abstract]
+
 !!! tip "Unfamiliar terms?"
     Hover any acronym for its expansion. For fuller definitions:
     [scarp](../glossary.md#scarp),
@@ -41,6 +45,18 @@ ground surface.[^paper-methods]
   [hanging wall](../glossary.md#hanging-wall) (uplift, tensile fractures or
   collapse) across to the base of the scarp in the footwall. It is a span
   across the disturbed zone, not a one-sided distance from the fault trace.
+
+!!! note "The model and field quantities are analogous, not identical"
+    This is the paper's own caveat, and it matters for reading the overlay.
+    The FDHI compilation records
+    [fault zone width](../glossary.md#fzw) and
+    [vertical separation](../glossary.md#vertical-separation), measured in
+    the field by different means than the model's DZW and scarp height. The paper states that because the compilation has
+    no measurements of both scarp height and FZW for individual thrust and
+    reverse events, it *assumes* "the measured vertical separation is
+    similar enough to the scarp heights to foster these comparisons",
+    citing the compilation's own report in support.[^assumption] The overlay
+    rests on that assumption rather than on identical measurement.
 
 The height comparison also depends on the source. SURE and Kern County
 report scarp heights. For FDHI the authors use
@@ -145,6 +161,7 @@ Figure 13.[^families]
 
 --8<-- "includes/cite-sub.md"
 
+[^abstract]: Chiama et al. (2025), abstract.
 [^paper-methods]: Chiama et al. (2025), measurement methods; the paper's
     Figure 5 defines these quantities on the model geometry.
 [^assumption]: Chiama et al. (2025), section comparing DEM results with the
