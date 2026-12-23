@@ -1,7 +1,7 @@
 # Acceptance try-outs for the Ground Rupture Explorer
 
 Three try-outs a person runs on the deployed explorer before the
-v0.4.0 release. They follow the first three user stories of the
+v0.4.1 release. They follow the first three user stories of the
 requirements ([PRD §4](../app/prd.md#us-1-dam-foundation-scenario))
 and give the evidence for the first success criterion
 ([PDD §10.1](../app/pdd.md#101-success-criteria)): a practicing

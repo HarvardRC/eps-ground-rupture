@@ -7,7 +7,7 @@
     'Shapes at the surface': {
       scarp: ['Scarp', 'scarp', 'A change in ground level or slope caused by movement along a fault. From the side, it can look like a ramp, a ridge or a step.', 'scarp|scarps|fault scarp'],
       monoclinal: ['Ramp · Monoclinal', 'monoclinal', 'A smooth bend from one level of ground to another. Look for a continuous slope like a wheelchair ramp.', 'ramp|ramps|monoclinal'],
-      'pressure-ridge': ['Ridge · Pressure Ridge', 'pressure-ridge', 'Squeezing pushes the ground up into a mound. Its top rises above the ground on both sides. In these lessons, “ridge” is short for “pressure ridge”.', 'ridge|ridges|pressure ridge|pressure ridges'],
+      'pressure-ridge': ['Ridge · Pressure Ridge', 'pressure-ridge', 'Squeezing pushes the ground up into a mound. Its top can stand above the ground on both sides. In these lessons, “ridge” is short for “pressure ridge”.', 'ridge|ridges|pressure ridge|pressure ridges'],
       simple: ['Step · Simple', 'simple', 'An abrupt change in ground level, like a stair step. The steep edge can lean out over the ground below.', 'step|steps|simple'],
       collapse: ['Collapse', 'collapse', 'Part of a slope gives way. Grains can slide down or a block can break off. The top may keep rising as the rock below moves.', 'collapse|collapses|partial collapse|collapsed|slope failure|local failure'],
       slump: ['Slump', 'collapse', 'Part of a slope slides down and can tilt as it moves. A short, flatter stretch may appear on the slope where the material settled.', 'slump|slumps|slumped|slumping'],
@@ -34,7 +34,7 @@
       uplift: ['Upward movement', 'vd-hw', 'How far one block of rock rises relative to the other. If the block slides up a gentle slope, only a small part of the slide is upward.', 'upward movement|vertical displacement|vertical uplift'],
       tip: ['Fault tip', 'unruptured-sediment', 'The end of a fault. Here it means the upper end of the break that the researchers put into the model before any movement.', 'fault tip|its tip'],
       hanging: ['Hanging wall and footwall', 'hanging-wall', 'Imagine a tunnel along the tilted fault. The rock above your head is the hanging wall. The rock under your feet is the footwall.', 'hanging wall|footwall'],
-      thrust: ['Thrust and reverse faults', 'thrust-reverse', 'Squeezing pushes the block above a tilted fault up over the other block. A shallow fault with this motion is called a thrust fault.', 'thrust fault|reverse fault|thrust faults|reverse faults']
+      thrust: ['Thrust and reverse faults', 'thrust-reverse', 'Squeezing pushes the block above a tilted fault up over the other block. When the fault tilts at a low angle, usually less than about 45°, it is called a thrust fault.', 'thrust fault|reverse fault|thrust faults|reverse faults']
     },
     'Sediment and grains': {
       sediment: ['Sediment', 'the-sediment-conditions', 'Small pieces of material such as sand, gravel, silt or clay. In these experiments, the sediment lies above solid rock and can bend or break as the rock moves.', 'sediment|sediments'],
@@ -79,7 +79,7 @@
       ruler: ['Scale', 'what-gets-measured', 'How much distance a length on the drawing represents. When two rulers have the same scale, 1 meter takes up the same space on each.', 'scale'],
       protractor: ['Protractor', 'scarp-dip', 'A tool for measuring angles in degrees. Place its center at the corner and line up its zero mark with one side of the angle. Read the number where the other side crosses the scale.', 'protractor'],
       surveyor: ['Surveyor', 'what-gets-measured', 'Someone who measures the positions and heights of points on the ground. Measurements like these can show how the ground changes across a slope.', 'surveyor'],
-      provisional: ['Provisional measurement', 'scarp-dip', 'A measurement that still needs checking. The team is checking the slope angles in this release, so the reported values may change.', 'provisional'],
+      provisional: ['Provisional measurement', 'scarp-dip', 'A measurement that still needs checking. Scarp-dip results remain provisional while we confirm that this data release contains the approved corrections.', 'provisional'],
       frame: ['Movie frame', 'model-stage', 'One picture in a movie. A stage is a saved observation in the data. We need a matching record to know which picture shows that stage.', 'frame|frames'],
       simulation: ['Simulation', 'dem', 'A computer experiment that represents how a real system might behave. Here the computer works out how many small pieces of ground move together.', 'simulation|simulations|simulated'],
       experiment: ['Experiment · Run', 'model-stage', 'One complete simulation with a chosen fault angle and sediment conditions. The researchers take many readings during each run.', 'experiment|experiments|run|runs'],
@@ -170,8 +170,13 @@
   function position() {
     const rect = source.getBoundingClientRect();
     const {clientWidth:w, clientHeight:h} = document.documentElement;
-    const top = rect.bottom+8+card.offsetHeight <= h-10 ? rect.bottom+8 : rect.top-card.offsetHeight-8;
-    card.style.top = Math.max(10,Math.min(top,h-card.offsetHeight-10))+'px';
+    // Leave the word visible. On short screens the definition scrolls in its own box.
+    const below = h-rect.bottom-18;
+    const above = rect.top-18;
+    card.style.removeProperty('max-height');
+    const useBelow = card.offsetHeight <= below || below >= above;
+    card.style.maxHeight = Math.max(0, useBelow ? below : above)+'px';
+    card.style.top = (useBelow ? rect.bottom+8 : rect.top-card.offsetHeight-8)+'px';
     card.style.left = Math.max(10,Math.min(rect.left,w-card.offsetWidth-10))+'px';
   }
   function open(button, pin = false) {
@@ -184,6 +189,7 @@
     close();
     source = button;
     pinned = pin;
+    card.scrollTop = 0;
     shown = button.dataset.term;
     const [title, fragment, text] = entries[shown];
     heading.textContent = title;

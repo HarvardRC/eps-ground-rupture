@@ -20,7 +20,7 @@
 #fall-guide {background:#fff5e8;padding:10px 14px;border-left:4px solid #ad4f16}
 #fall-pick button {flex:1 1 4em}
 #fall-records {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:18px;margin-block:12px}
-#fall-records table {border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.32}
+#fall-records table {width:100%;margin-bottom:12px;border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.32}
 #fall-records :is(th,td) {padding:10px 6px;border-bottom:1px solid #c9d4e1;text-align:right;white-space:nowrap}
 #fall-records tr>:first-child {text-align:left}
 #fall-records thead {background:#eef4fa;color:#1b3858}
@@ -28,6 +28,10 @@
 #fall-records p {margin:0}
 #fall-records p+p {margin-top:10px}
 #fall-records strong {color:#105751}
+#fall-positions {display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin:12px 0;font-size:.92rem;background:#eef4fa;border-radius:8px;padding:10px 16px 10px 12px}
+#fall-positions .track {position:relative;border-bottom:2px solid #b4c4d8}
+#fall-positions .span {position:absolute;top:-3px;height:8px;background:#1b3858}
+#fall-positions .peak {position:absolute;top:1px;transform:translate(-50%,-50%);width:19px;height:19px;border-radius:50%;background:#ffcf4c;border:3px solid #1b3858}
 #fall-run code {overflow-wrap:anywhere}
 @media(max-width:1060px) {
   #fall-records {grid-template-columns:1fr}
@@ -56,10 +60,11 @@
 <header><div class="wrap"><div class="brand"><i></i>Ground Rupture Explorer</div><button id="larger" aria-pressed="false">A+ Larger text</button></div></header>
 <main class="wrap">
   <p class="eyebrow">Lesson 5 of 8 · Collapse</p>
-  <h1>Can a slope fall while its top rises?</h1>
+  <h1>Does a collapse always lower the scarp?</h1>
   <p class="intro">Imagine a steep sand bank. A piece breaks away and slides to the bottom. Most of the bank is still standing. Scientists call this kind of local failure a <strong>collapse</strong>.</p>
   <section class="panel" aria-labelledby="fall-title">
     <h2 id="fall-title">Follow the orange piece</h2>
+    <p>These sketches illustrate possible falls. We’ve kept the top still so you can follow the falling piece. Check the table below to see what happened to the measured height in each experiment.</p>
     <div id="fall-pick" class="controls" role="group" aria-label="Choose a shape to explore">
       <button aria-pressed="true">Ramp</button><button aria-pressed="false">Ridge</button><button aria-pressed="false">Step</button>
     </div>
@@ -72,37 +77,45 @@
       <label>Start <input id="fall-range" aria-label="Move the orange piece down the slope" type="range" min="0" max="100" value="100"> End</label>
     </div>
     <p id="fall-guide" role="status"></p>
-    <p class="small">Drag the slider back to see where the piece started. The dashed line traces the original surface. These drawings illustrate one way a slope can fail. They hold the top still so you can focus on the side.</p>
+    <p class="small">Drag the slider back to see where the piece started. The dashed line traces the original surface.</p>
   </section>
   <section class="panel" aria-labelledby="fall-measure">
     <h2 id="fall-measure">What did the researchers measure?</h2>
     <p id="fall-lead"></p>
     <div id="fall-records">
-      <table aria-labelledby="fall-measure">
-        <thead><tr><th scope="col">Stage</th><th scope="col">Height</th><th scope="col">Width</th></tr></thead>
-        <tbody id="fall-readings"></tbody>
-        <tfoot id="fall-delta"></tfoot>
-      </table>
       <div>
+        <table aria-labelledby="fall-measure">
+          <thead><tr><th scope="col">Stage</th><th scope="col">Height</th><th scope="col">Width</th></tr></thead>
+          <tbody id="fall-readings"></tbody>
+          <tfoot id="fall-delta"></tfoot>
+        </table>
         <p id="fall-finding" role="status"></p>
-        <p>Height measures up to the highest point. Width measures across the disturbed ground. The rocks beneath can keep pushing up even as part of the slope slides down.</p>
+        <p id="fall-context"></p>
+      </div>
+      <div>
+        <h3>Where was the highest point?</h3>
+        <p>Read both lines on the same horizontal scale. Each dark line spans the disturbed ground. The gold dot marks where the researchers measured the greatest height at that stage.</p>
+        <div id="fall-positions" role="img"></div>
+        <p id="fall-location"></p>
       </div>
     </div>
+    <p>Part of a slope can give way below the highest point. The measured height can still increase. These two readings alone can’t tell us what caused the difference.</p>
     <p class="small" id="fall-note"></p>
   </section>
   <section class="quiz">
-    <p id="fall-question">Try all three shapes. Which one had a narrower strip of disturbed ground at the second reading?</p>
+    <p id="fall-question">What can you tell from the label “Pressure Ridge Collapse” alone?</p>
     <div class="controls" role="group" aria-labelledby="fall-question">
-      <button data-feedback="The ramp widened by 54 cm. Look for a minus sign in the width column.">Ramp</button>
-      <button data-correct data-feedback="The ridge narrowed by 5.6 cm even as its top rose by 5.5 cm. Height and width can change in opposite directions.">Ridge</button>
-      <button data-feedback="The step widened by 31.3 cm. Look for a pair with a smaller second width.">Step</button>
+      <button data-feedback="Check the ridge readings. The second height is slightly greater even though part of the slope gave way.">The ridge got lower</button>
+      <button data-correct data-feedback="A section of the ridge gave way. To tell whether the measured height or width changed, compare the two readings.">Part of the slope gave way</button>
+      <button data-feedback="You need the widths at both stages to answer that. A collapse label describes the face of the slope.">The ridge got narrower</button>
     </div>
   </section>
   <details>
     <summary>Which experiments are these?</summary>
     <p>These are the three examples from Lesson 1. Each pair of readings comes from one experiment. The settings differ between experiments, so these comparisons alone can’t tell us what caused a collapse.</p>
     <p id="fall-run"></p>
-    <p>Each stage is a saved observation. The records describe the shape and size at each stage. They don’t give us the exact instant of collapse or the path of the fallen material.</p>
+    <p>Each stage is a saved observation. The records give the shape and size at that stage. They don’t tell us the exact instant of collapse or the path of the fallen material.</p>
+    <p>The table keeps the three decimal places in the records so you can check the subtraction. The pictures can’t resolve individual millimeters. <a href="lesson-4.html#method">See how the researchers measured the pictures in Lesson 4.</a></p>
   </details>
 </main>
 <script src="course-data.js"></script>
@@ -122,8 +135,8 @@
       old:'M152 65Q202 89 245 130',
       arrow:'M218 43Q309 57 347 121M319 112L347 121L351 93',
       pivot:[162,101], move:[163,68], turn:-Math.atan2(29,83)*180/Math.PI,
-      peak:[91,52],
       guide:'On a ramp, part of the smooth slope can slide down. Look for a steeper drop where the piece came loose and a short shelf below it.',
+      context:'The width reading increased by 54 cm. The left edge of the disturbed ground was farther left in the second picture.',
       note:'The label stays Monoclinal Collapse through the last reading, stage 100.',
       settings:'70° fault under 10 m of dense sediment with a cohesive top layer.'
     },
@@ -133,8 +146,8 @@
       old:'M218 53Q249 114 300 149',
       arrow:'M266 37Q291 91 359 116M331 127L359 116L346 89',
       pivot:[221,100], move:[108,69], turn:-Math.atan2(49,79)*180/Math.PI,
-      peak:[173,26],
-      guide:'Find the gold dot on the crest. Part of the steep side can break away while the crest remains above the ground on both sides.',
+      guide:'Find the crest of the ridge. A piece can break off the steep side below it while the crest stays in place.',
+      context:'The width reading fell by 5.6 cm. It fell by twice as much between stages 56 and 57, when both labels still said “Pressure Ridge.”',
       note:'The label stays Pressure Ridge Collapse through stage 100. In the different ridge experiment from Lesson 2, each collapse label lasted only one reading.',
       settings:'20° fault under 5 m of medium-density sediment with a cohesive top layer.'
     },
@@ -144,15 +157,15 @@
       old:'M185 43H250L232 107L174 100',
       arrow:'M290 41Q352 57 370 130M344 115L370 130L380 101',
       pivot:[174,100], move:[86,69-3838/Math.hypot(18,64)], turn:Math.atan2(64,18)*180/Math.PI,
-      peak:[102,43],
       guide:'Look at the lip of the step. A crack can split off a block from the overhang. The block can tip forward and land at the foot.',
-      note:'The label stays Simple Collapse through stage 55. At stage 56 it changes to Monoclinal Collapse, a slumped ramp.',
+      context:'Compare the width with 3.776 m at stage 46. The reading dipped at 47 and returned close to its earlier value at 48.',
+      note:'Stage 48 is the first Simple Collapse. This experiment had an earlier Monoclinal Collapse at stage 29. At stage 56 the label changes back to Monoclinal Collapse.',
       settings:'60° fault under 10 m of dense sediment with strong layers.'
     }
   ];
   function sketch(s,second) {
     const id = second ? 'moving' : 'still';
-    return `<svg viewBox="0 0 440 207" role="img" aria-label="${second ? s.guide : 'The orange piece is still attached to the slope. A gold dot marks the top.'}">
+    return `<svg viewBox="0 0 440 207" role="img" aria-label="${second ? s.guide : 'The orange piece is still attached to the slope.'}">
       <defs>
         <pattern id="sand-${id}" width="17" height="13" patternUnits="userSpaceOnUse">
           <rect width="17" height="13" fill="#f6daaa"/><circle cx="4" cy="10" r="1.6" fill="#be8950"/><circle cx="12" cy="3" r="1.6" fill="#be8950"/>
@@ -163,7 +176,6 @@
       </defs>
       <path d="${s.body}V207H0Z" fill="url(#sand-${id})"/>
       <path d="${s.body}" fill="none" stroke="#1b3858" stroke-width="4" stroke-linejoin="round"/>
-      <circle cx="${s.peak[0]}" cy="${s.peak[1]}" r="8" fill="#ffcf4c" stroke="#1b3858" stroke-width="4"/>
       ${second ? `<g id="fall-trace" fill="none" stroke="#9b4714">
         <path d="${s.old}" stroke-dasharray="7 5" stroke-width="3.5"/>
         <path d="${s.arrow}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -186,6 +198,24 @@
     cancelAnimationFrame(frame);
     frame = 0;
   }
+  function showPositions(a,b) {
+    // Use a common horizontal scale for these two observations only.
+    const left = Math.min(a.x0,b.x0), span = Math.max(a.x1,b.x1)-left;
+    const percent = x => 100*(x-left)/span;
+    const plot = byId('fall-positions');
+    plot.innerHTML = [a,b].map(r => `<span>Stage ${r.stage}</span>
+      <div class="track">
+        <i class="span" style="left:${percent(r.x0)}%;right:${100-percent(r.x1)}%"></i>
+        <i class="peak" style="left:${percent(r.xt)}%"></i>
+      </div>`).join('');
+    plot.setAttribute('aria-label',[a,b].map(r =>
+      `Stage ${r.stage}. Disturbed ground from ${r.x0} to ${r.x1} meters. Highest point at ${r.xt} meters across.`
+    ).join(' '));
+    const offset = b.xt-a.xt;
+    const location = offset === 0 ? 'at the same horizontal position' :
+      `about ${Math.abs(offset).toFixed(1)} m farther ${offset < 0 ? 'left' : 'right'}`;
+    byId('fall-location').textContent = `In the second picture the highest point is ${location}. The dots don’t track a particular grain.`;
+  }
   function choose(i) {
     pause();
     current = i;
@@ -201,8 +231,11 @@
     const height = b.height-a.height, width = b.width-a.width;
     const change = n => (n < 0 ? '−' : '+') + Math.abs(n).toFixed(3)+' m';
     byId('fall-delta').innerHTML = `<tr><th scope="row">Change</th><td>${change(height)}</td><td>${change(width)}</td></tr>`;
-    const cm = n => Number((Math.abs(n)*100).toFixed(1));
-    byId('fall-finding').innerHTML = `<strong>The top rose by ${cm(height)} cm.</strong> The disturbed strip became ${cm(width)} cm ${width < 0 ? 'narrower' : 'wider'}.`;
+    // The three experiments span 0.01842–0.01866 m per image pixel.
+    const pixels = Math.round(height/0.019);
+    byId('fall-finding').innerHTML = `<strong>The second height reading is ${(height*100).toFixed(1)} cm greater.</strong> That’s about ${pixels === 1 ? 'one pixel' : pixels+' pixels'} in the original picture. Each pixel represents just under 2 cm.`;
+    byId('fall-context').textContent = s.context;
+    showPositions(a,b);
     byId('fall-note').textContent = s.note;
     byId('fall-run').innerHTML = `<strong>${a.shape}</strong> · <code>${a.trial}</code>. ${s.settings} Slip increased from ${a.slip.toFixed(4)} m to ${b.slip.toFixed(4)} m.`;
   }

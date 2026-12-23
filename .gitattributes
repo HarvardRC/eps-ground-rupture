@@ -19,6 +19,9 @@ subprojects/mkdocs/docs/images/fig-*  export-ignore
 
 # Research media ship with the course on Pages, outside the code release archive.
 docs/app/prototypes/scarp-shapes-media/* binary export-ignore
+# Let the site hook distinguish a media-free archive from an incomplete checkout.
+subprojects/mkdocs/hooks/course.py export-subst
+docs/app/prototypes/course-data.js text eol=lf
 
 # Binary artifacts — never line-end-munge.
 *.jar       binary

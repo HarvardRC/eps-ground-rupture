@@ -1,9 +1,11 @@
 # ADR-0022. Which part of a simulation illustrates a scarp shape?
 
-**Proposed for owner review.** This architecture decision record concerns
+**Accepted for the unlisted 0.4.1 review.** The owner chose a public
+review URL with a notice and disclaimer on every page. Wider publication and the selection of a full
+library remain proposals. This decision concerns
 the [shape lesson](../app/morphology-pdd.md). It leaves the
 [shared media inventory](0012-product-data-exports.md) in force.
-It changes neither the release nor the published data format.
+The published data format stays the same.
 
 ## Context
 
@@ -243,7 +245,10 @@ input causes a change.
 
 The owner requested [deployment with the companion site](../app/morphology-pdd.md#sharing-the-review).
 Keep the selected media with the lessons in version control. The
-[research group confirmed distribution rights](../../notes/research-group-questions.md#12-how-complete-must-the-animation-collection-be).
+[group confirmed distribution rights for the per-model collection](../../notes/research-group-questions.md#12-how-complete-must-the-animation-collection-be).
+The record mentions a measurement animation without naming the
+individual slide 8 files. Ask for explicit confirmation of the
+slide clips, GIF and derived stills, and their reuse terms.
 The four movies, measurement animation and stills total about 90 MB.
 This makes builds reproducible without fetching from private folders
 or installing media tools on the build machine. It also increases
@@ -251,6 +256,18 @@ checkout size. Limit the deployment to named lesson files. Keep
 original presentations, unrelated prototypes and private links out.
 Exclude the research media from source release archives like the
 paper's figures. The direct review link is public but unlisted.
+Apply the [review notice precedent](0017-unadvertised-prototype-before-public-release.md)
+on all nine pages and keep the [review inventory](../app/morphology-review.md)
+separate from the Explorer's approval record.
+
+Hosting files elsewhere would reduce checkout size but require
+stable public URLs and a second publication process. Regenerating
+the stills during deployment would require the media tools and
+access to original materials. For this limited set, check the
+prepared files against a recorded inventory. Omit the course
+from media-free source archives while retaining strict checks
+for missing assets in a checkout. Use links to the published paper
+figures in a source archive, which also omits those image files.
 
 ## Consequences and outstanding choices
 

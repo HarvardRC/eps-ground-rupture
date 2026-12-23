@@ -1,5 +1,10 @@
 # Ground Rupture Explorer — implementation plan
 
+**Current release target.** The owner bumped the software release to
+0.4.1 on `dev-v.0.4.x`. Apply the earlier 0.4.0 procedures to 0.4.1,
+including the [release checklist](release-checklist.md#course-review)
+for the unlisted course. Keep the data tag `data-v1`.
+
 **Parallel guided implementation (2026-11-04).** The historical task
 bodies below remain unchanged and govern the existing `/scenario/`
 page and shared core. The owner's separately authorized `/explore/`
@@ -4799,9 +4804,8 @@ T-63's vintage evidence and T-64's rehearsal records in hand.
 (2) On `dev-v.0.4.x`, check that the `version` key in
 `CITATION.cff` and `.zenodo.json` reads the version the OA-7 record
 names ([PDD §9.4 — Releases](pdd.md#94-releases)) — both read
-0.4.0 since the owner set them ahead of the release (2026-11-06;
-no pre-release version string reaches either file, by the owner's
-rule of 2026-11-08) — set `date-released` in `CITATION.cff` to the
+0.4.1 after the owner’s version bump (no pre-release suffix, per
+the owner’s rule of 2026-11-08) — set `date-released` in `CITATION.cff` to the
 release date, commit, and push: the release commit, whose push
 runs on `dev-v.0.4.x` — Tests, Companion site, which builds without
 deploying, and Doc links — are item 1's runs, because both push
@@ -5512,11 +5516,10 @@ ID is reused; OA-15 and OA-21 are retired
 - **OA-7** — the first release's contents and version, Phase 2,
   recorded before T-65 begins (tags v0.2.0–v0.2.2 exist, and OA-18
   adds the plain tag `v0.3.0`; no GitHub release yet; the owner
-  decided the version on 2026-11-01: 0.4.0, the explorer's first
-  software release): the record is a dated file the owner commits on
+  bumped the planned version from 0.4.0 to 0.4.1): the record is a dated file the owner commits on
   the release branch, `dev-v.0.4.x`,
   `docs/app/approvals/release-YYYY-MM-DD.md`, holding the line
-  `Version: <version>` — `Version: 0.4.0` — and the contents, which
+  `Version: <version>` — `Version: 0.4.1` — and the contents, which
   T-65 releases
   per [DD-8](ddd.md#1-ddd-decision-register) (Release data-attachment
   mechanism) — code, plotting CSVs, `CITATION.cff`, and the current

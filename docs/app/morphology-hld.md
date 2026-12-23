@@ -1,6 +1,6 @@
 # Scarp shapes prototype design
 
-This design covers the [local review](morphology-pdd.md#current-review).
+This design covers the [course review](morphology-pdd.md#current-review).
 It follows the [distinction between illustrations and recorded examples](../adr/0022-scarp-animation-examples.md#evidence-for-the-first-review).
 The Explorer remains unchanged.
 
@@ -115,7 +115,12 @@ the companion site's build takes the course from the same files as
 the local preview. It places the lessons and their media together,
 reuses the study figure already on the site and checks the selected
 files before deployment. Both the preview and publication builds
-include the course.
+include the course for unlisted review in 0.4.1. The [Pages decision](../adr/0022-scarp-animation-examples.md#serving-the-course-on-github-pages)
+keeps the local movie picker out of the published copy. Shared
+page controls supply a consistent review notice, source and
+disclaimer. A [review inventory](morphology-review.md) connects
+each lesson, the explanations and the media to the questions
+that still require scientific approval.
 
 See the [technical design](morphology-ddd.md) for the file layout and
 controls.

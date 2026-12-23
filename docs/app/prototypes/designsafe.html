@@ -254,7 +254,7 @@ footer details summary {padding-block:8px}
   </div>
   <p id="intro" aria-live="polite"></p>
   <section id="lab" aria-label="DesignSafe movies" hidden>
-    <video id="movie" muted playsinline preload="auto" hidden src="scarp-shapes-media/designsafe.mp4"></video>
+    <video id="movie" muted playsinline preload="metadata" hidden src="scarp-shapes-media/designsafe.mp4"></video>
     <p id="loading" role="status">Loading the comparison…</p>
     <div id="problem" role="alert" hidden>
       <p>The movie could not load. Read the observations below or <a href="#widths">compare the recorded widths</a>.</p>
@@ -412,7 +412,7 @@ footer details summary {padding-block:8px}
         </div>
       </section>
     </div>
-    <p id="comparison" role="status">At the same slip, the 20° ridge spans 26.8 m and the 60° ramp spans 10.7 m. The disturbed strip is about 2½ times as wide above the shallower fault.</p>
+    <p id="comparison" role="status">At the same slip, the 20° ridge spans 26.8 m and the 60° ramp spans 10.7 m. The disturbed strip is about 2½ times as wide at 20° as at 60°.</p>
     <p class="small">Both rulers use the same scale. The rock drawings zoom in on the faults, and the surface sketches exaggerate height to show the shapes. <a href="scarp-shapes.html#measure">Lesson 1 · Practice measuring a ridge</a>.</p>
     <details>
       <summary>Check the readings and the experiment settings</summary>
@@ -423,10 +423,10 @@ footer details summary {padding-block:8px}
   </article>
   <article id="ridge-history">
     <h2>Does a ridge always stay a ridge?</h2>
-    <p>A ridge can lose part of its slope and still have a crest. In the <strong>20° experiment</strong>, the researchers named the shape at 100 saved observations, called <strong>stages</strong>. Five show a ramp, 92 show a pressure ridge and 3 show a ridge with a partial collapse.</p>
+    <p>A ridge can lose part of its slope and still have a crest. In the <strong>20° experiment</strong>, the researchers named the shape at 100 saved observations, called <strong>stages</strong>. They used the ramp label 5 times, the pressure ridge label 92 times and the ridge collapse label 3 times. The drawings explain those names.</p>
     <div id="shape-story">
       <figure>
-        <figcaption>Ramp<span>Stages 1–5</span></figcaption>
+        <figcaption>Ramp<span>Label at stages 1–5</span></figcaption>
         <svg viewBox="0 0 340 164" role="img" aria-label="The left side of a smooth ramp is higher than the right. There is no bump above the higher side.">
           <defs>
             <clipPath id="face-0"><path d="M0 65H72C144 65 196 124 276 124H340V164H0Z"/></clipPath>
@@ -441,10 +441,10 @@ footer details summary {padding-block:8px}
           </g>
           <path d="M0 65H72C144 65 196 124 276 124H340" fill="none" stroke="#203d5a" stroke-width="4" stroke-linejoin="round"/>
         </svg>
-        <p>The surface slopes from one level to another. These early changes were small and hard to measure.</p>
+        <p>A ramp connects two levels. We’ve exaggerated the slope here. The first three readings give a width of zero and heights just below zero.</p>
       </figure>
       <figure>
-        <figcaption>Pressure ridge<span>First seen at stage 6</span></figcaption>
+        <figcaption>Pressure ridge<span>First labeled at stage 6</span></figcaption>
         <svg viewBox="0 0 340 164" role="img" aria-label="The gold dot marks the crest of a low mound that rises above the higher side.">
           <defs>
             <clipPath id="face-1"><path d="M0 65H61C111 65 131 27 174 27C224 27 226 124 276 124H340V164H0Z"/></clipPath>
@@ -457,7 +457,7 @@ footer details summary {padding-block:8px}
           <path d="M0 65H61C111 65 131 27 174 27C224 27 226 124 276 124H340" fill="none" stroke="#203d5a" stroke-width="4" stroke-linejoin="round"/>
           <circle cx="174" cy="27" r="8" fill="#ffcf4c" stroke="#203d5a" stroke-width="3.5"/>
         </svg>
-        <p>The grains squeeze together and push up a bump. Its highest point, the crest, stands above the ground on both sides.</p>
+        <p>Squeezing can push the grains into a mound. Its highest point, the crest, can stand above the ground on both sides.</p>
       </figure>
       <figure>
         <figcaption>Ridge collapse<span>Stages 74, 76 and 98</span></figcaption>
@@ -483,7 +483,13 @@ footer details summary {padding-block:8px}
         <p>Part of the steep side gives way. Here, material slides down from the dashed outline and collects at the bottom.</p>
       </figure>
     </div>
-    <p class="small">These sketches explain the shape names. The study calls the ramp “Monoclinal” and the ridge with a failed slope “Pressure Ridge Collapse.” We don’t know the exact outline of the fallen material.</p>
+    <p class="small">The study calls the ramp “Monoclinal” and the ridge with a failed slope “Pressure Ridge Collapse.” We don’t know the exact outline of the fallen material.</p>
+    <details>
+      <summary>Why are the first three heights negative?</summary>
+      <p>At stages 1–3 the measurements are −0.037 m, −0.018 m and −0.018 m. We can’t tell the shape of a slope from these numbers alone.</p>
+      <p>Small negative heights are at the model's resolution — single particles are about 0.02 m — and can reflect smoothing or extra compaction at low slip, not measured subsidence.</p>
+      <p>Low-slip measurements may be less reliable. Below 0.5 m of fault slip, surface deformation can be difficult to distinguish from model roughness. These values are shown, but interpret them with caution.</p>
+    </details>
     <section id="height-history">
       <h3>How can the ridge get taller when part of it falls?</h3>
       <p>Look at the gold dot in the last two drawings. Researchers measure <strong>height</strong> from the level of the flat ground on the right up to the highest point. The <strong>collapse</strong> can happen farther down the slope.</p>
@@ -508,7 +514,7 @@ footer details summary {padding-block:8px}
           </tbody>
         </table>
         <div>
-          <p id="height-change" role="status" aria-atomic="true"><strong>The top kept rising.</strong> The ridge was taller at each of the three collapse stages than at the preceding stage.</p>
+          <p id="height-change" role="status" aria-atomic="true"><strong>The recorded height increased.</strong> Each of the three collapse stages has a slightly larger reading than the stage before it.</p>
           <p>Each time, the next reading says “Ridge” again. That tells us how the researchers described the shape at that moment. We can’t tell whether the slope returned to its earlier outline.</p>
         </div>
       </div>
@@ -523,11 +529,10 @@ footer details summary {padding-block:8px}
       <summary>About the DesignSafe movie collection</summary>
       <p>The dataset contains 3,434 experiments. The researchers varied the angle of the fault, where it started and the depth, density and strength of the sediment. In 2,459 experiments the sediment has uniform strength. In 975 it varies between layers.</p>
       <p>One experiment can give us two movies, one showing the layers and one showing where grains meet. If every experiment has both views, that would give 6,868 movies. This is an estimate. We haven’t counted the files in the archive.</p>
-      <p>In 2,956 experiments, the researchers recorded more than one surface shape as slip increased.</p>
+      <p><strong>How many experiments changed shape?</strong> In 2,196 of the 3,434 experiments, the label changed between ramp, ridge and step. If we count all six study labels separately, 2,956 experiments changed labels. For example, a change from “Pressure Ridge” to “Pressure Ridge Collapse” counts only in the second total.</p>
     </details>
     <p>Source movies from Chiama, Bednarz, Moss, Plesch and Shaw (2024b). The cropped views use the layers and contacts movies for D10_K_dip20_FS0.25 and the layers movie for D10_K_dip60_FS0.25. Originals show PFC2D 7.00, © 2022 Itasca Consulting Group, Inc. This comparison samples every third frame. Movie seconds describe playback speed. These examples cannot predict a particular site's response.</p>
     <p>Contains information from the <a href="https://doi.org/10.17603/ds2-xpq0-gw80">Homogeneous</a> and <a href="https://doi.org/10.17603/ds2-gfsj-pp60">Heterogeneous</a> 2D DEM Experiments (Chiama et al. 2024a, 2024b, DesignSafe-CI), which is made available here under the <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License (ODC-By 1.0)</a>.</p>
-    <p><a href="https://harvardrc.github.io/eps-ground-rupture/explore/#gre-explore-disclaimer">Full disclaimer</a></p>
   </footer>
 </main>
 </div>
@@ -1029,7 +1034,7 @@ function showReading(index) {
     section.querySelector('.surface').innerHTML = surfacePicture(record,!i);
   });
   const ratio = (ridge[0]/ramp[0]).toFixed(1);
-  $('comparison').textContent = `For about ${Math.round(slip)} m of slip, the ground changed shape across ${ridge[0].toFixed(1)} m at 20° and ${ramp[0].toFixed(1)} m at 60°. That’s about ${ratio} times as wide above the shallower fault.`;
+  $('comparison').textContent = `For about ${Math.round(slip)} m of slip, the ground changed shape across ${ridge[0].toFixed(1)} m at 20° and ${ramp[0].toFixed(1)} m at 60°. That’s about ${ratio} times as wide at 20° as at 60°.`;
   $('arithmetic').textContent = `Stage ${stage} · Slip ${slip.toFixed(4)} m. Width at 20° is ${ridge[0].toFixed(3)} m. Width at 60° is ${ramp[0].toFixed(3)} m.`;
 }
 slipButtons.forEach((button,i) => button.onclick = () => {
@@ -1049,7 +1054,7 @@ function showCollapse(button) {
   for (const row of historyRows) row.hidden = Math.abs(Number(row.cells[0].textContent)-stage) > 1;
   const height = row => parseFloat(row.cells[2].textContent);
   const rise = ((height(historyRows[i]) - height(historyRows[i-1]))*100).toFixed(1);
-  $('height-change').innerHTML = `<strong>The ridge grew ${rise} cm taller.</strong> From stage ${stage-1} to ${stage}, the top rose even as part of the slope gave way. At stage ${stage+1}, the top was higher still.`;
+  $('height-change').innerHTML = `<strong>The recorded height increased by ${rise} cm.</strong> Compare stages ${stage-1} and ${stage}. The highest point can shift along the ridge between readings. The numbers alone can’t tell us how any one grain moved.`;
 }
 stageChoices.forEach(button => button.onclick = () => {
   pauseAll();

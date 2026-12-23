@@ -1,8 +1,8 @@
-# Integrate slide 8 into the local morphology prototype
+# Prepare and verify the eight-lesson morphology course
 
-Prerequisites are the [review decision](morphology-pdd.md#current-review),
-the [file and control specification](morphology-ddd.md), the original
-presentation and macOS with Swift.
+Use the [review decision](morphology-pdd.md#current-review) and
+[file and control specification](morphology-ddd.md). Only media
+regeneration requires the original presentation and macOS with Swift.
 
 1. For media regeneration only, run the preparation
    script from the checkout root. Verify all four originals against the
@@ -142,6 +142,20 @@ presentation and macOS with Swift.
     coverage. Run the site tests and both strict MkDocs builds.
     Confirm the overview, all eight lessons, movie playback, the
     measurement frames and Figure 5 under the project URL prefix.
-18. Run the repository documentation checks. Finish when the above
+18. Compare the 99 image labels with the [frame list](morphology-ddd.md#interaction).
+    Throttle loading, seek backward and pause. Check that the image,
+    label and slip agree. Disable the movie and check both stills.
+    Confirm every page shows the review notice, paper and disclaimer.
+    Verify the published copy omits the reviewer picker and the local
+    one still works. Run the site tests with the prepared assets and
+    compare the generated data with the pinned release.
+19. Include the unlisted course in the 0.4.1 Pages build. Verify
+    that search, sitemap and main navigation omit it. Check that
+    source archives build with figure links and omit the course.
+    Before a manual development deployment, check the [review inventory](morphology-review.md)
+    and the scope of redistribution with the owner. For a tagged
+    release or a main-site link, follow the [release checklist](release-checklist.md)
+    and record the decision and approvals for the reviewed revision.
+20. Run the repository documentation checks. Finish when the above
     checks pass, the embedded observations still match data-v1 and
     no private assets or unrelated changes are included.

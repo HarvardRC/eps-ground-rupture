@@ -25,8 +25,7 @@
 #cases .width {color:#0a6561}
 #challenge .quiz {margin-top:.65rem}
 #task {font-weight:650}
-#case-answer:empty {display:none}
-#case-answer {margin:.65rem 0 0;max-width:76ch}
+#case-answer:not(:empty) {margin:.65rem 0 0;max-width:76ch}
 #advance {margin-top:.65rem}
 #attempt {border-left:4px solid #126760;background:#edf7f5;padding:.6rem .9rem}
 #takeaways {padding-left:1.2rem}
@@ -101,7 +100,7 @@
         '',
         'A step has an abrupt edge. Here the ground rises gently to a hump first. Try another shape.'
       ],
-      answer:'The highest point stands above the level ground on both sides. That raised crest makes a ridge. The study calls it a pressure ridge.',
+      answer:'In this example, the crest stands above the level ground on both sides. The study calls this shape a pressure ridge.',
       next:'Measure this shape →'
     },
     {
@@ -119,7 +118,7 @@
     },
     {
       title:'Find what changed',
-      prompt:'Compare your ridge with the step in the stronger sediment from Lesson 4. Both experiments used the same sediment and '+slip+' of slip.',
+      prompt:'Compare your ridge with the step in the stronger layers from Lesson 4. Both experiments used the same layers and '+slip+' of slip.',
       ask:'Which condition changed between the two experiments?',
       options:['Sediment strength','Fault angle','Amount of slip'], correct:'Fault angle',
       hints:[
@@ -204,7 +203,7 @@
     if (finished) {
       $('attempt').textContent = mistakes.size === 0 ? 'All three answers were right on your first try.' :
         'You worked through all three questions. You took another look at '+new Intl.ListFormat('en').format([...mistakes].map(i=>['the shape','the width','the comparison'][i]))+'.';
-      $('takeaways').innerHTML = '<li><strong>Look for the crest.</strong> A ridge rises above both sides.</li>'+
+      $('takeaways').innerHTML = '<li><strong>Look for the crest.</strong> A ridge’s crest can stand above the ground on both sides.</li>'+
         '<li><strong>Follow the direction.</strong> The rocks slid '+slip+' underground. The affected surface spans '+size+'.</li>'+
         '<li><strong>Check what stayed the same.</strong> In these two experiments, the steeper fault produced a narrower change. Other conditions can give different results.</li>';
     } else {

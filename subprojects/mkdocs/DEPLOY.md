@@ -47,15 +47,24 @@ to the deploy job only.
 
 ## Eight-lesson course
 
-The course is public at `/eps-ground-rupture/course/` after deployment.
+The owner chose unlisted review for 0.4.1. The course is public at
+`/eps-ground-rupture/course/` after deployment.
 Share the link directly while the course is under review. The main
 navigation does not list it. The Pages workflow also runs on changes
 to the course sources and selected media under `docs/app/prototypes/`.
+**A manual run on an admitted development branch deploys its course too.**
+Check the [review record](../../docs/app/morphology-review.md) before
+sharing the link or deploying a revision with new media.
 
 Build from a Git checkout. Both strict builds use `hooks/course.py`
 to package the overview, eight lessons, shared files and 110 media
 files. No access to the original presentation or DesignSafe is
-needed. A source archive omits the media and the paper figures.
+needed. A Git source archive omits the media and the paper figures.
+The build hook skips the course and links to the published paper figures
+in archives marked by Git. Checkouts
+fail the build if any required file is missing. The site tests check
+`tests/course.sha256` against all 110 files and `course-data.js`.
+Refresh the affected hashes only after verifying regenerated files.
 See the [media preparation notes](../../docs/app/morphology-ddd.md#media-preparation)
 if the teaching clips need to be regenerated.
 

@@ -536,6 +536,10 @@ drills, is retired: the drills run against a stub `gh` instead.
   sign-off), naming the approved texts, the `data_tag`, and the
   `app.js` and `app.css` SHA-256s; a later change to any of them needs
   a new record.
+  The owner chose to include the unlisted course for review in
+  0.4.1 with a notice and disclaimer. Also check the
+  [course review inventory](../docs/app/morphology-review.md) and
+  record the [release scope and approvals](../docs/app/release-checklist.md#course-review).
 - **OA-5 — Release-time checks** (Phase 2; T-61's budget evidence and
   T-65) — open. Run the browser lane, the reference measurement on the
   AWS VM, the manual engine and mobile pass, and the walkthroughs with
@@ -575,9 +579,9 @@ drills, is retired: the drills run against a stub `gh` instead.
   or defer it, with a reason (see "Publication, citation and
   hosting").
 - **OA-7 — First release** (Phase 2; before T-65) — open. Its version
-  is decided: 0.4.0 (2026-11-01). Decide its contents, and commit both
+  is now 0.4.1, superseding the original 0.4.0 target. Record its contents
   on `dev-v.0.4.x` as `docs/app/approvals/release-YYYY-MM-DD.md`, with
-  the line `Version: 0.4.0`, before T-65 begins: its step (1) checks
+  the line `Version: 0.4.1`, before T-65 begins: its step (1) checks
   the record. If GitHub refuses to reuse the software tag after a
   deleted draft release, a new record names the next patch version.
   Tags v0.2.0–v0.2.2 exist, and OA-18 adds the plain tag `v0.3.0`; no

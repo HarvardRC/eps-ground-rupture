@@ -27,6 +27,21 @@ run on the release candidate's deploy (the owner's decision of
 | Exact filename/SHA-256 map | |
 | Test-suite and lane versions, with their results | |
 | Approval references | |
+| Course status, reviewed revision and [course review record](morphology-review.md), if included | |
+
+### Course review
+
+For 0.4.1 the owner chose to include the unlisted prototype with a
+review notice and disclaimer. Verify that it is absent from navigation,
+search and the sitemap. Check the actual site built from the release revision. Record whether
+the course is absent, accessible by direct link for review or linked
+from the site. A manual deployment can also publish the course.
+For a release that includes it, extend [scientific sign-off](#item-6--success-criteria)
+to cover the [lesson and card inventory](morphology-review.md) and
+attach the media confirmation to item 9. Record the reviewed revision,
+reviewers, date and any exceptions. A link shared for review does not
+constitute approval. Recheck changed material before linking it from
+the main site or tagging a release containing it.
 
 ## Checklist
 
@@ -44,9 +59,9 @@ run on the release candidate's deploy (the owner's decision of
 | 10 | Zero-`fig-*` archive: the item-10 listing below prints 0 — the `export-ignore` arrangement recorded in [`notes/Roadmap.md` — Decisions made](../../notes/Roadmap.md#decisions-made); from P2 the listing also holds no entry under `subprojects/mkdocs/docs/media/` ([§6.4](ddd.md#64-product-pages-beyond-the-scenario-page-p2p3)). | Every release | The archive listing. |
 | 11 | Attachment identity ([DD-8](ddd.md#1-ddd-decision-register)): on the draft software release of [§4.4](ddd.md#44-licensing-archival-distribution-and-release-attachments), before it is published, run the checklist's `gh release upload` block of §4.4 — the files the committed pointer manifest names, their list generated from it, and beside them the dashboards' plotting CSVs that the block regenerates in `dist/csv/`, per [`notes/Roadmap.md` — Decisions made](../../notes/Roadmap.md#decisions-made) — then re-download every data asset the pointer names and compare SHA-256 checksums. Attachments must be "the same verified files identified by that release's committed pointer manifest" ([HLDD §9 — Testing and release architecture](hldd.md#9-testing-and-release-architecture), Software-release data attachments), byte for byte. Before the draft is published, `gh api repos/HarvardRC/eps-ground-rupture/immutable-releases --jq .enabled` prints `true`, so publication locks the verified attachments. | Every release | The checksum comparison output and the immutability command's output. |
 | 12 | Rollback readiness: the release's rollback target of [§4.3](ddd.md#43-retention-rollback-recovery-and-withdrawal) (Rollback), which the owner approves — an earlier software tag, not necessarily the immediately preceding one, whose vintage no withdrawal excludes — and the §4.3 retention check of the vintage that the tag's pointer manifest (`git show <tag>:subprojects/webapp/data/pointer.json`) names; or, when no tag qualifies, the owner-approved absence of §4.3, which for the first software release reads `no rollback target: first release`. | Every release | The target's tag and its retention check output, or the absence line. |
-| 13 | Acceptance walkthroughs: [US-1](prd.md#us-1-dam-foundation-scenario) (Dam foundation scenario), [US-2](prd.md#us-2-pipeline-crossing) (Pipeline crossing), and [US-3](prd.md#us-3-design-review) (Design review) executed against the golden scenarios ([PDD §10.3 — Acceptance walkthroughs](pdd.md#103-acceptance-walkthroughs)); [US-4](prd.md#us-4-interpreting-observed-deformation) (Interpreting observed deformation) and [US-5](prd.md#us-5-teaching-surface-rupture-morphology) (Teaching surface-rupture morphology) join when their P2 capabilities ship. For v0.4.0 the session is the try-outs of `docs/testing/acceptance-try-outs.md`, run on the deployed explorer after a deploy (the owner's decisions of 2026-11-09; PDD §10.3). | Every release | Reviewer records. |
-| 14 | Representative assistive-technology pass — a human check beyond the automatable lane checks ([HLDD §7.2 — Accessibility and supported environments](hldd.md#72-accessibility-and-supported-environments)) — which reads one chart's bin table and one field table with the chart-data disclosure open. For v0.4.0: VoiceOver with Safari, on the deployed site (the owner's decision of 2026-11-09). | Every release | Reviewer record. |
-| 15 | Representative engines and mobile browsers (manual): the procedure below, run by the owner against the preview tree served by `playwright/serve.mjs`, started in the form of Node.js outside Gradle of [§2](ddd.md#2-repository-structure-naming-and-toolchain). For v0.4.0 the subject is the deployed explorer, and at least one mobile environment is a real phone (the owner's decisions of 2026-11-09); the procedure below names the `/scenario/` steps, which stand for the activation release. The For v0.4.0 block below names the deployed-explorer steps. | Every release | The engine record. |
+| 13 | Acceptance walkthroughs: [US-1](prd.md#us-1-dam-foundation-scenario) (Dam foundation scenario), [US-2](prd.md#us-2-pipeline-crossing) (Pipeline crossing), and [US-3](prd.md#us-3-design-review) (Design review) executed against the golden scenarios ([PDD §10.3 — Acceptance walkthroughs](pdd.md#103-acceptance-walkthroughs)); [US-4](prd.md#us-4-interpreting-observed-deformation) (Interpreting observed deformation) and [US-5](prd.md#us-5-teaching-surface-rupture-morphology) (Teaching surface-rupture morphology) join when their P2 capabilities ship. For v0.4.1 the session is the try-outs of `docs/testing/acceptance-try-outs.md`, run on the deployed explorer after a deploy (the owner's decisions of 2026-11-09; PDD §10.3). | Every release | Reviewer records. |
+| 14 | Representative assistive-technology pass — a human check beyond the automatable lane checks ([HLDD §7.2 — Accessibility and supported environments](hldd.md#72-accessibility-and-supported-environments)) — which reads one chart's bin table and one field table with the chart-data disclosure open. For v0.4.1: VoiceOver with Safari, on the deployed site (the owner's decision of 2026-11-09). | Every release | Reviewer record. |
+| 15 | Representative engines and mobile browsers (manual): the procedure below, run by the owner against the preview tree served by `playwright/serve.mjs`, started in the form of Node.js outside Gradle of [§2](ddd.md#2-repository-structure-naming-and-toolchain). For v0.4.1 the subject is the deployed explorer, and at least one mobile environment is a real phone (the owner's decisions of 2026-11-09); the procedure below names the `/scenario/` steps, which stand for the activation release. The For v0.4.1 block below names the deployed-explorer steps. | Every release | The engine record. |
 | 16 | Traceability: `python3 .github/scripts/check_traceability.py --release` exits 0 on the release commit — the [§8](ddd.md#8-traceability) matrix lint, which under `--release` exits non-zero on any gap ([§6.3](ddd.md#63-ci-workflows) runs it without the flag). | Every release | The command output, with its gap count of 0. |
 | 17 | Data terms: the pinned vintage's terms file holds the confirmed record of [§4.2](ddd.md#42-publication-of-a-data-vintage) step 1, never the assumed one ([§4.4](ddd.md#44-licensing-archival-distribution-and-release-attachments)): the item-17 search below prints 1. | Every release | The search output. |
 
@@ -127,9 +142,9 @@ that the oldest in-window versions rest on the documented API
 evidence of [§7.6](ddd.md#76-performance-and-compatibility-measurements)
 alone.
 
-### Item 15 — For v0.4.0 (the deployed explorer)
+### Item 15 — For v0.4.1 (the deployed explorer)
 
-For v0.4.0 the owner runs the pass against the deployed site, with no
+For v0.4.1 the owner runs the pass against the deployed site, with no
 `serve.mjs` (the owner's decisions of 2026-11-09): every environment
 loads `<SITE_URL>explore/` directly, `<SITE_URL>` being the `site_url`
 of `subprojects/mkdocs/mkdocs.yml`, and at least one mobile
@@ -164,13 +179,13 @@ criteria are
 
 | Criterion | Verifying artifact |
 |---|---|
-| [SC-1 (core workflow)](pdd.md#101-success-criteria) | The US-1 walkthrough executed by an engineer new to the product, unassisted (for v0.4.0, try-out Task 1 of `docs/testing/acceptance-try-outs.md` on the deployed explorer — the owner's decisions of 2026-11-09); the lane's `golden-scenario` spec is its scripted twin, not its substitute. |
-| [SC-2 (download reproducibility)](pdd.md#101-success-criteria) | The lane's `consistency` spec — the downloaded `scenario.json` equals the scenario built, and `test/zipcheck.py` accepts the archive — plus the walkthrough reviewer identifying scenario settings, data-export version, matching-record count, and every statistic from the downloaded package alone (for v0.4.0, performed on the ZIP kept by try-out Task 1). |
+| [SC-1 (core workflow)](pdd.md#101-success-criteria) | The US-1 walkthrough executed by an engineer new to the product, unassisted (for v0.4.1, try-out Task 1 of `docs/testing/acceptance-try-outs.md` on the deployed explorer — the owner's decisions of 2026-11-09); the lane's `golden-scenario` spec is its scripted twin, not its substitute. |
+| [SC-2 (download reproducibility)](pdd.md#101-success-criteria) | The lane's `consistency` spec — the downloaded `scenario.json` equals the scenario built, and `test/zipcheck.py` accepts the archive — plus the walkthrough reviewer identifying scenario settings, data-export version, matching-record count, and every statistic from the downloaded package alone (for v0.4.1, performed on the ZIP kept by try-out Task 1). |
 | [SC-3 (correctness)](pdd.md#101-success-criteria) | The [§7.2](ddd.md#72-calculation-parity-tests) parity run on the release commit (both **Parity** steps), and the lane's `golden-scenario` spec: displayed strings equal the reference display strings exactly. |
 | [SC-4 (performance)](pdd.md#101-success-criteria) | The [§7.6](ddd.md#76-performance-and-compatibility-measurements) reports of item 5 from the reference environment (`environment.kind` `aws-ec2`, the instance type, region, and AMI of [DD-12](ddd.md#1-ddd-decision-register), and the DD-12 `network` values): nearest-rank 95th percentiles of 30 runs at most 2.0 s cold, 1.0 s warm, and 200 ms per interaction workload, with the payload at most 4 MB compressed; and the published-site run after deployment. |
 | [SC-5 (candor)](pdd.md#101-success-criteria) | The lane's default-view caveat assertions plus the acceptance review: every applicable caveat present in the default view, the population name always visible with its explainer one action away. |
 | [SC-6 (site integrity)](pdd.md#101-success-criteria) | The strict builds' exit status on both trees, the `site_checks` hook included, the lane's `site-regression` spec, and the acceptance confirmation that the existing dashboards, navigation, citation pages, and deployment are unaffected. |
-| [SC-7 (scientific sign-off)](pdd.md#101-success-criteria) | The recorded research-group approval ([OA-4](ip.md#4-owner-and-research-group-actions)) of the reader-facing texts — the [PDD §5 — Copy deck](pdd.md#5-copy-deck) texts and every fixed-here text `check_pdd_agreement.py` lists, in `copy.json` or between copy markers ([§5.13](ddd.md#513-application-configuration)), the glossary additions of [§6.4](ddd.md#64-product-pages-beyond-the-scenario-page-p2p3) among them — as the SC-7 approval record below, referenced from the release record: the newest record's listing, `data_tag`, and bundle digests equal the step-8 listing printed at the release commit, its pointer's `data_tag`, and its build's digests, and the record follows every release-branch commit that changes a listed text and precedes the release merge (the scenario page's activation left v0.4.0: [ADR-0017](../adr/0017-unadvertised-prototype-before-public-release.md), amendment of 2026-11-12). |
+| [SC-7 (scientific sign-off)](pdd.md#101-success-criteria) | The recorded research-group approval ([OA-4](ip.md#4-owner-and-research-group-actions)) of the reader-facing texts — the [PDD §5 — Copy deck](pdd.md#5-copy-deck) texts and every fixed-here text `check_pdd_agreement.py` lists, in `copy.json` or between copy markers ([§5.13](ddd.md#513-application-configuration)), the glossary additions of [§6.4](ddd.md#64-product-pages-beyond-the-scenario-page-p2p3) among them — as the SC-7 approval record below, referenced from the release record: the newest record's listing, `data_tag`, and bundle digests equal the step-8 listing printed at the release commit, its pointer's `data_tag`, and its build's digests, and the record follows every release-branch commit that changes a listed text and precedes the release merge (the scenario page's activation was deferred: [ADR-0017](../adr/0017-unadvertised-prototype-before-public-release.md), amendment of 2026-11-12). |
 
 The SC-7 approval record that the SC-7 row names is the dated file
 `docs/app/approvals/sc7-YYYY-MM-DD.md` that
@@ -282,7 +297,7 @@ true under §4.2 step 4.
 
 The release revision is the release commit — the release-branch
 head that item 1's runs check. Each release branch starts at `main`
-— `dev-v.0.4.x` at its design state, `dev-v.0.5.x` after v0.4.0 —
+— `dev-v.0.4.x` at its design state, `dev-v.0.5.x` after v0.4.1 —
 and, while it is the release branch, `main` takes nothing but its
 merges ([§6.3](ddd.md#63-ci-workflows), Branches), so the merge commit that
 deploys the release has the release commit's tree

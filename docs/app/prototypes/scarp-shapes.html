@@ -203,7 +203,7 @@ th:nth-child(2),td:nth-child(2) {text-align:left}
 #enlarge {display:block;position:relative;overflow:hidden;scroll-margin-top:10px}
 #dz-guide {position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 #dz-caption {background:#152c48;color:white;padding:10px 16px;font-size:.95rem}
-#enlarge:focus-visible {outline-color:#f5ae44}
+#enlarge:focus-visible::after {content:"";position:absolute;inset:2px;border:4px solid #f5ae44;box-shadow:0 0 0 2px #152c48,inset 0 0 0 2px #152c48;pointer-events:none}
 .transport {padding:14px 20px}
 #frame-number,#frame-slip,#clip-position {font-variant-numeric:tabular-nums}
 #frames {width:100%;margin:2px 0;display:block;height:32px;accent-color:#254773;cursor:pointer}
@@ -278,7 +278,8 @@ footer p+p {margin-top:10px}
   .pair section+section {border-left:4px solid transparent;border-top:1px solid var(--line)}
   .pair section.chosen {border-left:4px solid var(--color);border-top-color:transparent}
   .pair section {padding:7px 10px;border-left:4px solid transparent}
-  .pair h3,.range-prefix,#profiles #stage {display:none}
+  .pair h3 {font-size:.96rem;margin-top:3px;overflow-wrap:anywhere}
+  .range-prefix,#profiles #stage {display:none}
   .pair .section-label {font-size:.88rem}
   .section-label span {padding:3px 5px}
   .profile {margin:2px auto;max-height:98px}
@@ -348,7 +349,7 @@ footer p+p {margin-top:10px}
 <p class="course-first">Lesson 1 of 8 · Reading the surface</p>
 <h1>How earthquakes change the ground</h1>
 <p class="intro">During an earthquake, two blocks of rock suddenly slip past each other along a <button class="explain" data-term="fault">fault</button>. In these simulations, the rocks squeeze together and one side rises. A ramp, ridge or step can form at the surface. Scientists call this feature a <button class="explain" data-term="scarp">scarp</button>.</p>
-<p class="glossary-note"><a href="designsafe.html"><strong>Lesson 2 · Look beneath a ridge →</strong></a> Follow the sediment layers, then compare a shallow fault with a steep one.</p>
+<p class="glossary-note"><a href="designsafe.html"><strong>Lesson 2 · Look beneath a ridge →</strong></a> Follow the sediment layers, then compare faults tilted at 20° and 60°.</p>
 <nav aria-label="Choose a ground shape" hidden>
   <button aria-pressed="true" data-name="Monoclinal">Ramp</button><button id="ridge" aria-pressed="false" data-name="Pressure Ridge">Ridge</button><button aria-pressed="false" data-name="Simple">Step</button>
   <a href="#key">What do the colors mean?</a>
@@ -395,7 +396,7 @@ footer p+p {margin-top:10px}
       <span id="crest-hint">The white dashes extend the flat ground on the left. Look just above them for the crest.</span>
     </div>
     <div class="problem" id="clip-error" hidden>
-      <p role="alert">This movie could not load. You can still compare the drawings and explore the recorded stages below.</p>
+      <p role="alert">This movie could not load. Try the Before and After pictures or explore the recorded stages below.</p>
       <button id="retry-clip">Try movie again</button>
     </div>
   </div>
@@ -704,11 +705,11 @@ footer p+p {margin-top:10px}
       </a>
       <p id="dz-caption" role="status" hidden></p>
       <div class="transport">
-        <div class="row"><label id="frame-number" for="frames"></label><span id="frame-type"></span><span id="frame-slip"></span></div>
-        <input type="range" id="frames" min="1" max="99" step="1" value="1" aria-label="Measurement animation frame">
+        <div class="row"><label id="frame-number" for="frames">Loading frame 99…</label><span id="frame-type"></span><span id="frame-slip"></span></div>
+        <input type="range" id="frames" min="1" max="99" step="1" value="99" aria-label="Measurement animation frame">
         <div class="controls">
-          <button class="primary" id="frame-play">Play</button>
-          <button id="frame-prev" aria-label="Previous frame">←</button><button id="frame-next" aria-label="Next frame">→</button>
+          <button class="primary" id="frame-play" disabled>Play</button>
+          <button id="frame-prev" aria-label="Previous frame" disabled>←</button><button id="frame-next" aria-label="Next frame" disabled>→</button>
           <button data-frame="1">Start</button><button data-frame="50">Middle</button><button data-frame="99">End</button>
           <a id="full-frame" class="small" target="_blank" rel="noopener">Enlarge frame ↗</a>
         </div>
@@ -718,10 +719,11 @@ footer p+p {margin-top:10px}
           <p class="quiz-label"><span aria-hidden="true">?</span>Test your knowledge</p>
           <p>Choose <strong>Middle</strong> and advance one frame. Which word appears in the shape name?</p>
           <details><summary>Check your answer</summary>
-            <p>“Collapse” appears. The label changes from Pressure Ridge on frame 50 to Pressure Ridge Collapse on frame 51. It briefly returns to Pressure Ridge on frame 69 and frames 88–90.</p>
+            <p>“Collapse” appears. The label changes from Pressure Ridge on frame 50 to Pressure Ridge Collapse on frame 51. It returns to Pressure Ridge on frames 58, 60, 66, 69 and 88–90. A change in label alone cannot tell us whether the slope recovered.</p>
           </details>
         </div>
-        <p class="small">The animation shows slip without a unit. The study reports slip in meters. Below 0.5 m of slip, surface deformation can be hard to distinguish from model roughness. Interpret those measurements with caution.</p>
+        <p class="small">The animation shows slip without a unit. The study reports slip in meters.</p>
+        <p class="small">Low-slip measurements may be less reliable. Below 0.5 m of fault slip, surface deformation can be difficult to distinguish from model roughness. These values are shown, but interpret them with caution.</p>
       </div>
     </div>
     <div class="problem" id="frame-error" hidden>
@@ -749,7 +751,10 @@ footer p+p {margin-top:10px}
     </div>
     <figure>
       <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5"><img src="../../../subprojects/mkdocs/docs/images/fig-05-ml-model-measurements.jpg" alt="Figure 5. Monoclinal, pressure ridge and simple scarp at 3 m of slip. The top, boundaries of disturbed ground and slope are marked for each. Open the full study figure."></a>
-      <figcaption>Figure 5 from the accepted manuscript of Chiama et al. (2025), cited below. © 2025 The Author(s). For non-commercial use without modification. <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5">View full figure and terms</a>.</figcaption>
+      <figcaption>
+        <p><strong>Figure 5</strong> reproduced from the accepted manuscript of Chiama, K., Bednarz, W., Moss, R., Plesch, A., and Shaw, J. H., "Quantifying relationships between fault parameters and rupture characteristics associated with thrust and reverse fault earthquakes", <em>Earthquake Spectra</em> (41:5), pp. 3977–4014. Copyright © 2025 (The Author(s)). DOI: <a href="https://doi.org/10.1177/87552930251346434">10.1177/87552930251346434</a></p>
+        <p>For non-commercial use without modification. Keep this citation with the figure. <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5">View full figure and terms</a>.</p>
+      </figcaption>
     </figure>
   </div>
 </section>
@@ -761,7 +766,6 @@ footer p+p {margin-top:10px}
   <p>Animation source · Research group, <em>DEM website GUI</em>, slide 8. The three movies follow the slide’s titles. The <a href="scarp-shapes-media/image18.gif" target="_blank" rel="noopener">original measurement GIF ↗</a> supplies all 99 frames of the fourth example. The recorded stages come from data-v1.</p>
   <p>Chiama, K., Bednarz, W., Moss, R., Plesch, A., and Shaw, J. H. (2025). <a href="https://doi.org/10.1177/87552930251346434">Quantifying relationships between fault parameters and rupture characteristics associated with thrust and reverse fault earthquakes</a>. <em>Earthquake Spectra</em>, 41(5), 3977–4014.</p>
   <p>Contains information from the <a href="https://doi.org/10.17603/ds2-xpq0-gw80">Homogeneous</a> and <a href="https://doi.org/10.17603/ds2-gfsj-pp60">Heterogeneous</a> 2D DEM Experiments (Chiama et al. 2024a, 2024b; DesignSafe-CI), which is made available here under the <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License (ODC-By 1.0)</a>.</p>
-  <p><a href="https://harvardrc.github.io/eps-ground-rupture/explore/#gre-explore-disclaimer">Full disclaimer</a></p>
 </footer>
 </main>
 </div>
@@ -1215,7 +1219,7 @@ const examples = [
     quiz: {
       stage:48, question:'From stage 47 to 48, which end of the brown width line moves?',
       choices:['Left end','Right end'], answer:1,
-      reason:'The right edge extends farther right while the left edge stays in place. The width increases from 3.500 m to 3.813 m.'
+      reason:'Only the right end moves. Check stage 46, too. The width drops from 3.776 m to 3.500 m at stage 47, then returns to 3.813 m at stage 48. These readings alone cannot tell us whether a collapse widened the step.'
     },
     note: 'The excerpt ends at stage 55. The label changes again at stage 56, to Monoclinal Collapse, and stays there through stage 100.'
   }
@@ -1234,9 +1238,8 @@ const clip = $('#clip');
 const movie = $('#movie video');
 const file = $('#source');
 const frames = $('#frames');
-const frame = $('#frame');
 const framePlay = $('#frame-play');
-let frameTimer;
+let frameNumber = 0, retryFrame, pendingFrame, frameTimer, framePlaying = false;
 
 $('#larger').onclick = () => {
   const large = document.documentElement.classList.toggle('large');
@@ -1274,8 +1277,8 @@ moveGrains('press');
 
 function pauseOthers(active) {
   if (active !== clip) clip.pause();
-  if (active !== movie) movie.pause();
-  if (active !== frames && frameTimer) pauseFrames();
+  if (active !== movie) movie?.pause();
+  if (active !== frames && framePlaying) pauseFrames();
   if (active !== slider && timer) show(position);
 }
 
@@ -1309,8 +1312,8 @@ function pauseOthers(active) {
 
 // These traces belong only to the two stills from each movie.
 const zoom = $('#ridge-zoom');
-function guide(after) {
-  pauseOthers();
+function guide(after, pause = true) {
+  if (pause) pauseOthers();
   const example = examples[current];
   const points = after ? example.line : '542,669 1860,669';
   const ridge = example.term === 'pressure-ridge';
@@ -1368,7 +1371,7 @@ function showMovie() {
   $('#cue').textContent = examples[current].cue;
 }
 $('#poster').onerror = () => {
-  $('#stills').hidden = true;
+  $('#still').hidden = $('#stills').hidden = true;
   if ($('#clip-error').hidden) {
     showMovie();
     $('#clip-position').textContent = 'Original movie';
@@ -1405,11 +1408,10 @@ function loadClip() {
   guide(true);
 }
 function clipError() {
-  $('#crest-hint').hidden = true;
-  $('#orientation').hidden = $('#movie-help').hidden = true;
-  clip.hidden = $('#original').hidden = $('#clip-controls').hidden = $('#stills').hidden = $('#still').hidden = true;
+  clip.hidden = $('#original').hidden = $('#clip-controls').hidden = $('#movie-help').hidden = true;
   $('#clip-error').hidden = false;
-  $('#clip-position').textContent = 'Movie unavailable';
+  if ($('#stills').hidden) $('#clip-position').textContent = 'Movie unavailable';
+  else if ($('#still').hidden) guide(true, false);
 }
 function updateClip() {
   if (clip.hidden || clip.readyState < 1) return;
@@ -1458,7 +1460,7 @@ const frameSlips = [
 ];
 function frameLabel(number) {
   if (number === 1) return 'Monoclinal';
-  if (number <= 50 || number === 69 || (number >= 88 && number <= 90)) return 'Pressure Ridge';
+  if (number <= 50 || [58, 60, 66, 69, 88, 89, 90].includes(number)) return 'Pressure Ridge';
   return 'Pressure Ridge Collapse';
 }
 // The practice diagram uses a one-meter grid, independent of the simulation images.
@@ -1547,8 +1549,8 @@ $('#practice').hidden = false;
 const guideButtons = [...document.querySelectorAll('[data-guide]')];
 let frameGuide = tasks[0];
 function markFrame() {
-  const middle = !frameTimer && frames.valueAsNumber === 50;
-  const last = !frameTimer && frames.valueAsNumber === 99;
+  const middle = !framePlaying && frameNumber === 50;
+  const last = !framePlaying && frameNumber === 99;
   $('#dz-guide').toggleAttribute('hidden', !(middle || last));
   $('#middle-width').toggleAttribute('hidden', !middle);
   $('#enlarge').classList.toggle('close-up', last);
@@ -1566,50 +1568,75 @@ guideButtons.forEach(button => {
   button.onclick = () => {
     pauseOthers();
     frameGuide = tasks.find(task => task.key === button.dataset.guide);
-    showFrame(99);
-    $('#dz-caption').scrollIntoView({block:'nearest'});
+    showFrame(99, true);
   };
 });
-function showFrame(number) {
-  frames.value = number;
-  markFrame();
-  const src = media + 'frame-' + (number - 1) + '.png';
-  frame.src = $('#enlarge').href = $('#full-frame').href = src;
+// Keep the visible image and its readings together until the next image is ready.
+async function showFrame(number, revealGuide = false) {
+  if (number < 1 || number > 99) return;
+  const next = $('#frame').cloneNode(false);
+  pendingFrame?.removeAttribute('src');
+  pendingFrame = next;
+  next.src = media + 'frame-' + (number - 1) + '.png';
+  try {
+    await next.decode();
+  } catch {
+    if (pendingFrame !== next) return;
+    retryFrame = number;
+    pauseFrames();
+    $('#frame-guides').hidden = $('#frame-view').hidden = true;
+    $('#frame-error').hidden = false;
+    return;
+  }
+  if (pendingFrame !== next) return;
+  pendingFrame = null;
+  $('#frame').replaceWith(next);
+  frames.value = frameNumber = number;
+  $('#enlarge').href = $('#full-frame').href = next.src;
   $('#frame-number').textContent = 'Frame ' + number + ' of 99';
   $('#frame-type').textContent = frameLabel(number);
   $('#frame-slip').textContent = 'Slip ' + frameSlips[number - 1];
+  framePlay.disabled = false;
   $('#frame-prev').disabled = number === 1;
   $('#frame-next').disabled = number === 99;
   const description = [$('#frame-number'), $('#frame-type'), $('#frame-slip')].map(el => el.textContent).join(', ');
   frames.setAttribute('aria-valuetext', description);
-  if (!frameTimer) $('#frame-status').textContent = description;
-  framePlay.textContent = frameTimer ? 'Pause' : number === 99 ? 'Play from start' : 'Play';
+  if (framePlaying && number < 99) scheduleFrame();
+  else pauseFrames();
+  if (revealGuide) $('#dz-caption').scrollIntoView({block:'nearest'});
+}
+function scheduleFrame() {
+  frameTimer = setTimeout(() => showFrame(frameNumber + 1), 200);
 }
 function pauseFrames() {
-  clearInterval(frameTimer);
-  frameTimer = null;
+  clearTimeout(frameTimer);
+  framePlaying = false;
+  pendingFrame?.removeAttribute('src');
+  pendingFrame = null;
+  frames.value = frameNumber || 99;
   markFrame();
-  framePlay.textContent = frames.valueAsNumber === 99 ? 'Play from start' : 'Play';
+  framePlay.textContent = frameNumber === 99 ? 'Play from start' : 'Play';
   $('#frame-status').textContent = frames.getAttribute('aria-valuetext');
 }
 framePlay.onclick = () => {
-  if (frameTimer) return pauseFrames();
+  if (framePlaying) return pauseFrames();
   pauseOthers(frames);
-  if (frames.valueAsNumber === 99) showFrame(1);
+  framePlaying = true;
   framePlay.textContent = 'Pause';
-  frameTimer = setInterval(() => {
-    showFrame(frames.valueAsNumber + 1);
-    if (frames.valueAsNumber === 99) pauseFrames();
-  }, 200);
   markFrame();
+  if (frameNumber === 99) showFrame(1);
+  else if (!pendingFrame) scheduleFrame();
   $('#enlarge').scrollIntoView({block:'nearest'});
 };
 $('#dz-jump').onclick = () => {
   pauseOthers();
-  showFrame(50);
-  $('#dz-caption').scrollIntoView({block:'nearest'});
+  showFrame(50, true);
 };
-frames.oninput = () => { pauseOthers(); showFrame(frames.valueAsNumber); };
+frames.oninput = () => {
+  const target = frames.valueAsNumber;
+  pauseOthers();
+  showFrame(target);
+};
 $('#frame-prev').onclick = () => { pauseOthers(); showFrame(frames.valueAsNumber - 1); };
 $('#frame-next').onclick = () => { pauseOthers(); showFrame(frames.valueAsNumber + 1); };
 document.querySelectorAll('[data-frame]').forEach(button => {
@@ -1619,22 +1646,18 @@ document.querySelectorAll('[data-frame]').forEach(button => {
     $('#enlarge').scrollIntoView({block:'nearest'});
   };
 });
-$('#enlarge').onclick = $('#full-frame').onclick = pauseFrames;
-frame.onerror = () => {
-  pauseFrames();
-  $('#frame-guides').hidden = $('#frame-view').hidden = true;
-  $('#frame-error').hidden = false;
-};
-$('#retry-frames').onclick = () => {
+$('#enlarge').onclick = $('#full-frame').onclick = () => { if (framePlaying) pauseFrames(); };
+$('#retry-frames').onclick = async () => {
   $('#frame-error').hidden = true;
   $('#frame-guides').hidden = $('#frame-view').hidden = false;
-  showFrame(frames.valueAsNumber);
-  framePlay.focus();
+  await showFrame(retryFrame);
+  if (!$('#frame-view').hidden) framePlay.focus();
 };
 
 // Optional reviewer-supplied comparison movie.
 let localURL;
 function clearMovie() {
+  if (!movie) return;
   movie.pause();
   movie.removeAttribute('src');
   movie.load();
@@ -1643,35 +1666,37 @@ function clearMovie() {
   movie.hidden = $('#clear').hidden = true;
   $('#message').textContent = $('#time').textContent = file.value = '';
 }
-file.onchange = () => {
-  const selected = file.files[0];
-  if (!selected) return;
-  pauseOthers();
-  if (localURL) URL.revokeObjectURL(localURL);
-  localURL = URL.createObjectURL(selected);
-  $('#message').textContent = 'Opening the local movie…';
-  $('#time').textContent = '';
-  movie.hidden = $('#clear').hidden = false;
-  movie.src = localURL;
-};
-movie.onloadedmetadata = () => {
-  $('#message').textContent = 'Review copy · Timing unverified';
-  movie.ontimeupdate();
-};
-movie.ontimeupdate = () => {
-  if (localURL && Number.isFinite(movie.duration)) {
-    $('#time').textContent = 'Movie time ' + movie.currentTime.toFixed(2) + ' s of ' + movie.duration.toFixed(2) + ' s';
-  }
-};
-movie.onplay = () => pauseOthers(movie);
-movie.onerror = () => {
-  if (!localURL) return;
-  movie.hidden = true;
-  $('#time').textContent = '';
-  $('#message').textContent = 'This browser could not play the file. Choose a different MP4 or WebM file.';
-};
-$('#movie').ontoggle = () => { if (!$('#movie').open) movie.pause(); };
-$('#clear').onclick = () => { clearMovie(); file.focus(); };
+if (movie) {
+  file.onchange = () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    pauseOthers();
+    if (localURL) URL.revokeObjectURL(localURL);
+    localURL = URL.createObjectURL(selected);
+    $('#message').textContent = 'Opening the local movie…';
+    $('#time').textContent = '';
+    movie.hidden = $('#clear').hidden = false;
+    movie.src = localURL;
+  };
+  movie.onloadedmetadata = () => {
+    $('#message').textContent = 'Review copy · Timing unverified';
+    movie.ontimeupdate();
+  };
+  movie.ontimeupdate = () => {
+    if (localURL && Number.isFinite(movie.duration)) {
+      $('#time').textContent = 'Movie time ' + movie.currentTime.toFixed(2) + ' s of ' + movie.duration.toFixed(2) + ' s';
+    }
+  };
+  movie.onplay = () => pauseOthers(movie);
+  movie.onerror = () => {
+    if (!localURL) return;
+    movie.hidden = true;
+    $('#time').textContent = '';
+    $('#message').textContent = 'This browser could not play the file. Choose a different MP4 or WebM file.';
+  };
+  $('#movie').ontoggle = () => { if (!$('#movie').open) movie.pause(); };
+  $('#clear').onclick = () => { clearMovie(); file.focus(); };
+}
 const metres = (number, precision = 3) => number.toFixed(precision) + ' m';
 // Scale the face of each Explorer sketch to the measured endpoints.
 // The bends illustrate the class and do not locate a measured slump.
@@ -1786,7 +1811,7 @@ function plotSeries() {
     $('#' + chart.key + '-scale').textContent = 'Scale 0–' + max + ' m';
   }
   const prior = rows[change - 1], first = rows[change];
-  $('#chart-key').textContent = 'The dashed line marks the first collapse label at stage ' + first[0] +
+  $('#chart-key').textContent = 'The dashed line marks the first collapse label in this excerpt at stage ' + first[0] +
     '. The dots show your stage.';
   $('#prior').dataset.stop = prior[0];
   $('#first-collapse').dataset.stop = first[0];
@@ -1870,7 +1895,7 @@ function choose(index) {
   const [angle,sediment,strength] = example.conditions.split(' · ');
   $('#context').innerHTML = [ ['angle',angle], ['conditions',sediment], [strength === 'Cohesive Top Unit' ? 'crust' : 'layered',strength] ]
     .map(([key,text]) => `<button class="explain" data-term="${key}">${text}</button>`).join(' · ');
-  $('#run').textContent = example.id;
+  if (movie) $('#run').textContent = example.id;
   $('#trial').textContent = 'Simulation ' + example.id + ' · data-v1 · Stage 0 is the starting point, before slip.';
   profiles = prepareProfiles(example);
   $('#earlier').textContent = 'Start · ' + rows[0][0];

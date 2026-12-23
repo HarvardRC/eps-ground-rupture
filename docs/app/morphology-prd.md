@@ -1,10 +1,11 @@
 # Learning to recognize scarp shapes
 
 **Product requirements supplement, draft for review.** This develops the
-[teaching story](prd.md#us-5-teaching-surface-rupture-morphology) for a
-later release. It leaves [0.4.0](ip.md#5-parked-capabilities-p2p3)
-unchanged. The requirements below distinguish the existing commitments
-from the additions proposed here.
+[teaching story](prd.md#us-5-teaching-surface-rupture-morphology) for review. The [0.4.1 teaching requirements](ip.md#5-parked-capabilities-p2p3)
+remain deferred. The development branch already includes the course
+and its media, and deploying that branch makes the course reachable
+by direct link. The owner chose to include it in 0.4.1 as an unlisted prototype
+with a review notice and disclaimer.
 
 ## The problem
 
@@ -19,8 +20,8 @@ A second difficulty is that the shape can change within one simulation.
 Each [stage](../../subprojects/mkdocs/docs/glossary.md#model-stage) is a
 saved observation as [fault slip](../../subprojects/mkdocs/docs/glossary.md#slip)
 increases. In the [first data release](../../subprojects/webapp/data/pointer.json),
-2,956 of 3,434 simulations have more than one shape among their classified
-stages. A name attached to the entire movie could mislead a reader about
+2,956 of 3,434 simulations have more than one study label. Grouping
+each shape with its collapse variant, 2,196 have more than one shape. A name attached to the entire movie could mislead a reader about
 what they are seeing.
 
 ## Whose needs matter
@@ -98,7 +99,7 @@ research group supplies material and reviews its interpretation.
 | Recognize the shape | [Describe all six types](prd.md#fr-e1-morphology-education) with a representative model image, explanation of terms and an animation wherever appropriate material is available. | A reader can compare each basic shape with its collapse variant and name the visible difference without playing a movie. |
 | Understand a change | [Teach through representative examples](prd.md#us-5-teaching-surface-rupture-morphology) and distinguish the [six types by name as well as color](prd.md#fr-g2-scarp-type-colors-and-identification). | Identify the stages an example illustrates. Distinguish two moments from one simulation from examples drawn from different runs. Avoid implying that collapse is inevitable. |
 | Interpret a measurement | [Explain how the measurements are made](prd.md#fr-e2-explain-how-the-measurements-are-made) with existing study material. | A reader can distinguish the height, width and slope of the simulated surface and tell the slope of the scarp from the angle of the underground fault. |
-| Judge relevance | Preserve the [scientific limits](prd.md#cr-2-avoid-unsupported-claims) and the [source of the work](prd.md#cr-9-citation-and-sourcing-language). | Keep the example's conditions and credit with it. Make clear that it illustrates a shape and cannot forecast a specific site's outcome on its own. |
+| Judge relevance | Preserve the [scientific limits](prd.md#cr-2-avoid-unsupported-claims) and the [source of the work](prd.md#cr-9-citation-and-sourcing-language). | Keep the example's conditions and credit with it. Make clear that it illustrates a shape and cannot predict what will happen at a particular site. |
 
 The [research group reports](../../notes/research-group-questions.md#12-how-complete-must-the-animation-collection-be)
 that every model has two views, one showing sediment layers and another
@@ -189,6 +190,10 @@ Pages deployment on merge. A reader with the link should be able to
 play and step through the examples without a research archive account
 or a copy of the original presentation. This request does not record
 scientific approval or a decision to list the course in the main menu.
+A reader opening any lesson directly needs to know that the prototype
+is under review, where the evidence comes from and how to find its
+limits. Reviewers need a list of the texts, media and outstanding
+questions before they can sign off.
 
 For review, ask a reader to find any lesson, follow the whole sequence,
 return to a specific earlier exercise, explain which variable changed

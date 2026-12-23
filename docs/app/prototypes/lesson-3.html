@@ -28,6 +28,7 @@
 #surface .record {margin:14px 0}
 #surface .head {display:flex;gap:4px 15px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 #surface .head strong {margin-right:auto;color:#1b3858}
+#surface .head strong::before {content:'';display:inline-block;width:.72em;height:.72em;margin-right:.4em;border-radius:50%;background:var(--shape);border:1px solid #1b3858}
 #surface .record svg {display:block;width:100%;height:auto}
 #surface .ticks {display:flex;justify-content:space-between;font-size:.85rem;color:#374e6a}
 #surface .ticks span {width:10%;display:flex;justify-content:center;white-space:nowrap}
@@ -102,7 +103,7 @@
         </g>
         <path d="M96 232H370" fill="none" stroke="#5e778f" stroke-dasharray="7 5" stroke-width="2.5"/>
         <path id="fault-line" stroke="#1b3858" stroke-width="14"/>
-        <path id="sector" stroke="#1b3858" stroke-width="3" fill="none"/>
+        <path id="sector" stroke="#1b3858" stroke-width="4" fill="none"/>
         <g id="target">
           <path id="across" stroke="#126760" stroke-width="5" fill="none"/>
           <path id="up" stroke="#ad4f16" stroke-width="5" fill="none"/>
@@ -130,26 +131,26 @@
   </section>
   <section class="panel" id="layers">
     <h2>Why a ridge at 20° and a ramp at 50°?</h2>
-    <p>The rock carries the sediment above it. A shallow slide pushes farther sideways, squeezing that sediment against its neighbors. A steeper slide lifts one side farther. What happens to the grains caught in between?</p>
-    <p>Follow the <strong>gold row of grains</strong> as both rocks slide the same distance. The dark line in the rock is the fault.</p>
+    <p>At 20° the rock pushes farther sideways and can squeeze the sediment above it. At 50° the rock lifts one side farther. What might happen to the grains in between?</p>
+    <p>These drawings show two possible explanations. Follow the <strong>gold row of grains</strong> as both rocks slide the same distance. The dark line in the rock is the fault.</p>
     <div class="layer-tools controls" hidden></div>
     <div class="layer-pair">
       <figure data-dip="20" data-form="ridge">
         <figcaption>20° · Squeezed into a ridge</figcaption>
-        <p>At 20°, friction between grains can make it hard for a break to continue at such a low angle. Follow the fault up to the right. It turns upward at the sediment. A second break can form there, tilting the other way. The dashed line on the left shows this <strong>backthrust</strong>.</p>
-        <p>As the two sides squeeze together, the layer between the dashed lines folds upward. That lifts a crest above both sides and spreads the disturbance across a wide area.</p>
+        <p>At 20°, friction between grains can make it hard for a break to continue at such a low angle. In the drawing, the break turns upward as it enters the sediment. A second break can form, tilting the other way. The dashed line on the left shows this <strong>backthrust</strong>.</p>
+        <p>As the sides squeeze together, the layer between the breaks can fold upward. Its crest can stand above the ground on both sides.</p>
       </figure>
       <figure data-dip="50" data-form="ramp">
         <figcaption>50° · Bent into a ramp</figcaption>
-        <p>At 50°, the steeper break can take a more direct path upward. Here the sediment is weak enough for neighboring grains to slide a little past one another across a band above the fault.</p>
-        <p>Those small shifts add up. Follow the gold row from the raised side down to the lower side. It forms one slope. Scientists call this spreading of movement <strong>distributed shear</strong>.</p>
+        <p>At 50°, more of the slide lifts the rock. If the bonds between grains give way in many places, neighboring grains can slide a little past one another across a band above the fault.</p>
+        <p>Follow the gold row from the raised side down to the lower side. In this drawing the small shifts add up to one slope. Scientists call this spreading of movement <strong>distributed shear</strong>.</p>
       </figure>
     </div>
-    <p class="small">These sketches illustrate two ways the ground can move. The researchers explain them in <a href="https://doi.org/10.1177/87552930251346434" target="_blank" rel="noopener">Figures 2 and 11 of the study ↗</a>. The exact paths of the breaks in each experiment cannot be read from the surface measurements alone.</p>
+    <p class="small"><a href="https://doi.org/10.1177/87552930251346434" target="_blank" rel="noopener">Figure 2 of the study ↗</a> shows examples of these shapes. The surface measurements below cannot tell us exactly where the sediment broke or how each grain moved.</p>
   </section>
   <section class="panel" id="surface">
     <h2>Does a steeper fault always disturb less ground?</h2>
-    <p>Try 50°, then 60°. These seven experiments used the same <strong>2.0072 m of slip</strong> and the same sediment. The grains were packed tightly, yet their bonds were relatively weak. Only the fault angle changed.</p>
+    <p>Try 50°, then 60°. These seven experiments used the same <strong>2.0072 m of slip</strong> and the same layers of tightly packed sediment. Bonds between grains were weakest at the surface and strongest at the bottom. Only the fault angle changed.</p>
     <p class="small">Both sets of buttons select the same angle. The numbers below show the recorded rock movement. The drawing above used a rounded 2 m. Each bracket spans the disturbed ground. The gold dot marks the highest point.</p>
     <div class="controls tilts" role="group" aria-label="Choose a recorded fault angle to compare with 20 degrees"></div>
     <div id="compare-note" role="status" aria-atomic="true">
@@ -160,12 +161,12 @@
     <div id="other" class="record" hidden></div>
     <p id="comparison-clue"></p>
     <p class="small">The rulers start at the first sign of disturbance. The curves connect measured points. Heights are exaggerated so small changes are easier to see.</p>
-    <p>Why did even the 70° fault leave a ramp? In <a href="lesson-4.html#layers">Lesson 4, try stronger bonds at 70°</a> and see how a step can form.</p>
+    <p>Even the 70° fault left a ramp here. In <a href="lesson-4.html#layers">Lesson 4, compare two experiments at 70°</a> and see how a step can form.</p>
   </section>
   <section class="quiz">
-    <p id="ask-fold">At 30° and 40°, both tops reached 1.40 m. Why did only the 30° experiment produce a ridge?</p>
+    <p id="ask-fold">At 30° and 40°, both tops reached 1.40 m. What could explain the more pronounced crest at 30°?</p>
     <div class="controls" role="group" aria-labelledby="ask-fold">
-      <button data-correct data-feedback="At 30° the layer folded into a distinct crest. At 40° the movement spread into a slope. A height above the low side alone cannot tell you the shape.">Sideways squeezing can lift a crest between two breaks.</button>
+      <button data-correct data-feedback="The top stands about 39 cm above the left marker at 30° and only 13 cm above it at 40°. Two surfaces can reach the same height above the low side and still have different shapes.">Sideways squeezing can lift a crest between two breaks.</button>
       <button data-feedback="Each fault slipped 2.0072 m. Changing its angle changes how much of that motion pushes sideways. Look at the two gold rows above.">The 30° fault slipped farther.</button>
     </div>
   </section>
@@ -256,7 +257,10 @@
     const fault = `M0 ${originY+originX*Math.tan(a)}L380 ${originY-(380-originX)*Math.tan(a)}`;
     setPath('rock',fault+'V-800H0Z');
     setPath('fault-line',fault);
-    setPath('sector',`M${originX+37} ${originY}A37 37 0 0 0 ${originX+37*Math.cos(a)} ${originY-37*Math.sin(a)}`);
+    // Give the 20° arc room between the thick fault and horizontal arrow.
+    // At higher angles keep it inside the vertical arrow.
+    const radius = Math.min(105,dx-20);
+    setPath('sector',`M${originX+radius} ${originY}A${radius} ${radius} 0 0 0 ${originX+radius*Math.cos(a)} ${originY-radius*Math.sin(a)}`);
     setPath('across',`M${originX+10} ${originY}H${x}m-11 -7l11 7 -11 7`);
     setPath('up',`M${x} ${originY}V${y+14}m-7 11l7 -11 7 11`);
     place('run-label',Math.max(172,(x+originX)/2),270);
@@ -274,14 +278,14 @@
       ? `C${36+(xt-36)*.45} ${startY} ${36+(xt-36)*.7} ${yt} ${xt} ${yt}`
       : `L${xt} ${yt}`;
     const outline = `M0 ${startY}H36 ${up}C${xt+.42*(end-xt)} ${yt} ${end-.42*(end-xt)} ${endY} ${end} ${endY}H720`;
-    const ink = r.shape === 'Ridge' ? '#126760' : '#ad4f16';
-    return `<div class="head"><strong>${r.dip}° · ${r.shape}</strong><span>Height ${r.height.toFixed(2)} m</span><span>Width ${r.width.toFixed(2)} m</span></div>
+    const ink = r.shape === 'Ridge' ? '#f47820' : '#009ffa';
+    return `<div class="head" style="--shape:${ink}"><strong>${r.dip}° · ${r.shape}</strong><span>Height ${r.height.toFixed(2)} m</span><span>Width ${r.width.toFixed(2)} m</span></div>
       <svg viewBox="0 0 720 149" role="img" aria-label="The ${r.shape.toLowerCase()} spans the first ${r.width.toFixed(2)} meters of a 30 meter ruler.">
-        <path d="${outline}V105H0Z" fill="${ink}" opacity=".15"/>
+        <path d="${outline}V105H0Z" fill="${ink}" opacity=".55"/>
         <path d="${outline}" stroke="#1b3858" stroke-width="4" fill="none"/>
         ${r.xt > r.x0 ? `<path d="M36 ${startY}H${xt}V${yt}" stroke="#526a7e" stroke-width="2" stroke-dasharray="5 4" fill="none"/>` : ''}
         <path d="M36 ${startY}V117 M${end} ${endY}V117" stroke="#254773" stroke-width="2.5" stroke-dasharray="5 4"/>
-        <path d="M36 117H${end} M36 108V126 M${end} 108V126" stroke="${ink}" stroke-width="5"/>
+        <path d="M36 117H${end} M36 108V126 M${end} 108V126" stroke="#254773" stroke-width="5"/>
         <g fill="white" stroke="#1b3858" stroke-width="3.5">
           <circle cx="36" cy="${startY}" r="${r.xt === r.x0 ? 14 : 6}"/><circle cx="${end}" cy="${endY}" r="6"/>
           <circle cx="${xt}" cy="${yt}" r="8" fill="#ffcf4c"/>
@@ -292,13 +296,13 @@
   const reference = records.find(r => r.dip === 20);
   const narrowest = records.find(r => r.dip === 50);
   const explanation = {
-    20: 'Most of the slide pushes sideways. A second, oppositely tilted break can form as the fault bends upward. Squeezing lifts the layer between the two breaks into a broad ridge.',
-    30: 'The sideways push is still large. The sediment can fold up between two breaks, as at 20°. Here the fold rises less above the raised side and covers less ground.',
-    40: 'The rock still moves farther across than up. Yet the break is steep enough here for many small shifts in the weak layers to form a ramp. The balance of up and across alone cannot tell us the shape.',
-    45: 'The rock moves equally far up and across. Neighboring grains can still slide past each other, spreading the rise into one slope. Nothing special has to happen to the surface at 45°.',
-    50: 'More of the slide now lifts the rock. Small shifts in the weak sediment spread the rise into one ramp directly above the break. This band is narrower than the fold between two breaks at 20°.',
-    60: 'The rock pushes less sideways than at 50°. The sediment can still share the rise among many grains. Here that sliding spread over a wider band, even with the smaller sideways push.',
-    70: 'Nearly all the motion is upward. Even so, weak bonds let neighboring grains shift at many places above the fault. The change in level spreads into a ramp instead of a single steep step.'
+    20: 'Most of the slide pushes sideways. Squeezing can lift sediment between two breaks into a broad ridge like this one.',
+    30: 'The rock still pushes mostly sideways, which can help a layer fold. Compared with the ridge at 20°, this ridge is narrower and its crest rises less above the raised side.',
+    40: 'The rock still moves farther across than up, yet the surface forms a ramp. Many small shifts between grains can produce a slope even with a strong sideways push.',
+    45: 'The rock moves equally far up and across. Neighboring grains can still slide past each other, spreading the rise into one slope.',
+    50: 'More of the slide now lifts the rock. The surface forms a narrow ramp. One way to make it is for grains to shift past each other within a narrow band.',
+    60: 'The rock pushes less sideways than at 50°, yet the ramp is wider. Small shifts between grains could have spread over a wider band.',
+    70: 'Nearly all the motion is upward. The surface still forms a ramp. That can happen if the bonds between grains break in many places.'
   };
   function explain(r) {
     $('rock-motion').innerHTML = `<span>${r.dip}° · Rock movement</span><span>→ Across ${r.across.toFixed(3)} m</span><span>↑ Up ${r.up.toFixed(3)} m</span>`;
@@ -311,7 +315,7 @@
       40: `The gold dot rises only ${rise} cm above the left white dot. Even a ramp can have a small bump. The researchers classified the whole shape.`,
       45: 'Switch to 50°. The rock rises farther there, yet the surface reaches a lower height. Grains can move sideways as well as up.',
       50: 'The gold dot sits right on the left white dot. This is the narrowest of all seven profiles. Try 60° to see whether the width keeps shrinking.',
-      60: `The 50° ramp spans ${narrowest.width.toFixed(2)} m. This one spans ${r.width.toFixed(2)} m. The angle sets the direction of motion, but the readings cannot tell us exactly why the sliding spread farther here.`,
+      60: `The 50° ramp spans ${narrowest.width.toFixed(2)} m. This one spans ${r.width.toFixed(2)} m. The angle sets the direction of motion, but the readings cannot tell us exactly why the ramp is wider here.`,
       70: `This ramp still spans more ground than the ${narrowest.width.toFixed(2)} m ramp at 50°. Steep faults can produce a range of widths.`
     };
     $('comparison-clue').textContent = (r === reference ? '' : `At ${r.dip}° the disturbed ground is ${difference} m narrower than at 20°. `) + clue[r.dip];

@@ -2,6 +2,12 @@
 
 **Status:** first draft for owner review (2026-10-15).
 
+**Release update.** The owner has moved the planned software release
+from 0.4.0 to **0.4.1**. Earlier decisions referring to 0.4.0 carry
+forward to 0.4.1. The [course](morphology-pdd.md#sharing-the-review)
+ships unlisted for review with a visible notice and disclaimer.
+The data release remains `data-v1`.
+
 This product definition document (PDD) is the second of the project's
 staged documents (PRD → PDD → HLDD). It has two parts:
 

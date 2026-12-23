@@ -39,8 +39,7 @@
 .lesson footer {margin-top:18px}
 .lesson svg {max-width:100%}
 .lesson .quiz {background:#edf7f5;border-left:4px solid #126760;padding:16px 20px;border-radius:0 9px 9px 0;margin:20px 0}
-.lesson .quiz .feedback:empty {display:none}
-.lesson .quiz .feedback {border-top:1px solid #bfdbd5;margin-top:10px;padding-top:10px}
+.lesson .quiz .feedback:not(:empty) {border-top:1px solid #bfdbd5;margin-top:10px;padding-top:10px}
 .lesson .quiz .feedback strong {color:#155c54}
 .lesson .quiz .controls:last-of-type {margin-bottom:6px}
 .course-q {display:flex;gap:.5em;align-items:center;color:#105853;font-size:.92rem;font-weight:730;line-height:1.25;margin-bottom:10px}
@@ -154,6 +153,13 @@ body[data-lesson] #course-terms button.explain {margin:0 .85em 0 0;padding:.33em
   body[data-lesson] .word-guide {margin-bottom:8px}
   #term-card {padding:13px 14px 8px}
 }
+
+body[data-lesson] .course-review {
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em 1em;
+  margin:0 0 1rem;padding:.5em .8em;border-left:4px solid #a46123;
+  background:#fff5e5;color:#643908;font-size:.88rem;line-height:1.45
+}
+body[data-lesson] .course-review a {color:#204f85;text-decoration:underline;text-underline-offset:.14em}
 
 /* Paired teaching sketches for fault angle and bond strength. */
 #layers .layer-tools {scroll-margin-top:10px}

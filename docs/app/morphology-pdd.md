@@ -137,9 +137,10 @@ Do not require a reader to finish a quiz before moving on.
 4. **Sediment strength.** Try pulling apart weakly and strongly
    bonded grains. Compare the width of a ramp and a step at three
    matched amounts of slip with the angle held fixed.
-5. **Collapse.** Compare the face before and after the first
-   collapse label for a ramp, ridge and step. Look for fallen
-   material and check which measurements went up or down.
+5. **Collapse.** Compare adjacent records at the first collapse
+   label for each chosen shape. Keep the illustration separate
+   from the measurements. Ask what the label tells us. A change
+   in height or width alone cannot establish what caused it.
 6. **Measurement.** Place guides on a new practice drawing.
    Measure the height and width and distinguish the angle of
    the surface from the tilt of the buried fault. Use an equal
@@ -167,13 +168,25 @@ companion site. Keep each lesson, example and glossary link usable
 from that address. Readers can play the movies and examine individual
 measurement frames on the site. The source credits stay next to the
 material. The review link is public. Leave the main site navigation
-unchanged for this review.
+unchanged for this review. **Owner decision for 0.4.1.** Include
+the course at the public, unlisted address. Mark every page as a prototype under
+review, link the disclaimer and cite the paper. Keep the option to
+open a private comparison movie in the local copy only. If a
+movie fails, readers can still compare the two stills. A frame's
+label and slip must always describe the image on screen.
+
+Use the agreed [small-slip caution](pdd.md#59-low-slip-caveat-d-4-interim)
+and [slope qualification](pdd.md#54-scarp-dip-provisional-notice-fr-o4-d-5).
+Explain the difference between six study labels and three groups
+of shapes. Identify invented distances and possible mechanisms.
+Keep the word in view when its definition opens. Announce quiz
+feedback to screen readers.
 
 ### How movement underground changes the surface
 
-In Lesson 3 compare a shallow 20° fault and a steeper 50° fault.
+In Lesson 3 compare a 20° fault and a steeper 50° fault.
 Follow one colored layer from level ground to a folded ridge or
-a single sloping ramp. Explain why friction can make a shallow break
+a single sloping ramp. Explain why friction can make a low-angle break
 turn upward. Show the second break that can lift material between
 the two sides of a [pressure ridge](../../subprojects/mkdocs/docs/glossary.md#pressure-ridge).
 Contrast this with many small shifts between grains.
@@ -199,8 +212,8 @@ nearly level ground before the top counts toward the widest ramp.
 
 Place the two vertical bars below the drawings. Let readers change
 slip at either comparison and keep both on the same reading.
-Label the brown ramp and green step with
-their heights on one scale starting at zero. Mark the extra height
+Use brown and green to identify the two sets of layers in the bars.
+Keep the study colors for shape markers. Label both heights on one scale starting at zero. Mark the extra height
 on the taller bar and give the difference in centimeters. Explain
 how both surfaces can rise while the taller one changes. These are
 three observations, so avoid suggesting a permanent changeover.
@@ -299,7 +312,7 @@ Motion starts only on request. Starting one sequence pauses the
 others. With the local files missing, readers can still explore the
 drawings, recorded stages, measurement definitions and study figure.
 The [prototype design](morphology-hld.md) describes local preparation
-and playback. The sections below describe the proposed public lesson.
+and playback. The sections below describe proposals for a future linked lesson.
 
 ### Sources for the beginner explanations
 
@@ -442,8 +455,7 @@ sediment conditions, point to [Figure 7](../../subprojects/mkdocs/docs/figures.m
 
 | Who | Question and recommendation |
 | --- | --- |
-| Product owner | Should the first lesson use paired examples from one run where possible? Recommended. A reader can watch a change as slip increases while the site conditions stay fixed. Exact lookup by simulation is a different use case. |
-| Product owner | Where should people find the pages? [The earlier plan](pdd.md#22-entry-point-d-2-decided-2026-10-28) assumes a navigation group absent from the [current site](../../subprojects/mkdocs/mkdocs.yml). Consider placing both pages next to Glossary and linking back from the table of six shapes. |
+| Product owner | Where should people find the pages after scientific approval? [The earlier plan](pdd.md#22-entry-point-d-2-decided-2026-10-28) assumes a navigation group absent from the [current site](../../subprojects/mkdocs/mkdocs.yml). Consider placing both pages next to Glossary and linking back from the table of six shapes. |
 | Research group | Does [the supply of movies](../../notes/research-group-questions.md#12-how-complete-must-the-animation-collection-be) yield six clear examples? If only some clips qualify, may the lesson open with all six stills and fewer clips? [Coverage remains open](pdd.md#82-animation-library-d-8-open). |
 | Research group | Review each chosen moment, the prompts, descriptions, captions and measurement wording. In particular, prefer “can stand above” for a pressure ridge, consistent with the [guided explanation](guided-journey-ddd.md#156-pressure-ridge-and-additional-uplift-the-reviews). |
 

@@ -19,7 +19,7 @@
 #pull-track label {display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:.93rem;font-weight:630}
 #pull-track input {display:block;width:100%;margin:0}
 #pull-note {border-left:4px solid #126760;background:#edf7f5;padding:12px 16px;margin-top:10px}
-#results {--brown:#994615;--green:#106652}
+#results {--brown:#994615;--green:#106652;--ramp:#009ffa;--step:#ed2024}
 .slip-choice {scroll-margin-top:12px}
 .slip-choice strong {margin-right:6px}
 .slip-choice button[data-slip] {min-width:5.4em;font-variant-numeric:tabular-nums}
@@ -40,8 +40,11 @@
 #height-plot .extra {position:absolute;inset:0 0 auto;background:repeating-linear-gradient(-45deg,transparent 0 4px,#ffffffc9 4px 7px)}
 #height-plot .guide {position:absolute;left:40%;right:40%;border-top:2px dashed var(--navy)}
 #height-labels {grid-column:2}
-#height-chart .ramp {color:var(--brown)}
-#height-chart .step {color:var(--green)}
+#height-plot .ramp {color:var(--brown)}
+#height-plot .step {color:var(--green)}
+#height-labels .ramp,#weak-profile {--shape:var(--ramp)}
+#height-labels .step,#strong-profile {--shape:var(--step)}
+#height-labels span::before,#surfaces figcaption strong::before {content:'';display:inline-block;width:.72em;height:.72em;margin-right:.4em;border-radius:50%;background:var(--shape);border:1px solid #1b3858}
 #conclusion {font-weight:700;font-size:1.08rem;line-height:1.32;color:var(--navy)}
 #results .illustrated {margin:12px 0 0;border:1px solid #b7cbdc;border-radius:10px;scroll-margin-top:12px}
 .illustrated summary {display:grid;grid-template-columns:4.6em 1fr auto;gap:14px;align-items:center;list-style:none;
@@ -154,8 +157,8 @@
   </section>
   <section class="panel" id="layers">
     <h2>Why can the same steep fault make a ramp or a step?</h2>
-    <p>In <a href="lesson-3.html#surface">Lesson 3, even the 70° fault made a ramp</a>. Its grains were packed tightly, but their bonds were weak. How would stronger bonds change the way a whole layer moves?</p>
-    <p>Both drawings show the same slide up a <strong>70° fault</strong>. Watch where the <strong>gold row of grains</strong> changes height.</p>
+    <p>In <a href="lesson-3.html#surface">Lesson 3, even the 70° fault made a ramp</a>. Its tightly packed sediment had relatively weak bonds near the surface. How might stronger bonds change the way a whole layer moves?</p>
+    <p>These drawings show two ways the grains could move during the same slide up a <strong>70° fault</strong>. Watch where the <strong>gold row of grains</strong> changes height.</p>
     <div class="layer-tools controls" hidden></div>
     <div class="layer-pair">
       <figure data-dip="70" data-form="ramp">
@@ -164,21 +167,22 @@
       </figure>
       <figure data-dip="70" data-form="step">
         <figcaption>Strong bonds · One sharp change</figcaption>
-        <p>Stronger bonds let groups of grains move together. When a break cuts through the layer, much of the sliding can concentrate there. The row stays nearly level on each side and jumps at the break. This leaves a steep step.</p>
+        <p>Stronger bonds can hold grains together in groups. When a break cuts through the layer, much of the sliding can concentrate there. In this drawing the row stays nearly level on each side and jumps at the break, leaving a steep step.</p>
       </figure>
     </div>
-    <p class="small">These sketches show possible ways grains move, based on <a href="https://doi.org/10.1177/87552930251346434" target="_blank" rel="noopener">Figures 2 and 11 of the study ↗</a>. The next comparison uses measured surfaces.</p>
+    <p class="small"><a href="https://doi.org/10.1177/87552930251346434" target="_blank" rel="noopener">Figure 2 of the study ↗</a> shows examples of both shapes. The measurements below tell us how the surfaces differed. They cannot tell us how each grain moved.</p>
   </section>
   <section class="panel" id="results">
     <h2>Compare two surfaces at the same slip</h2>
-    <p>Both experiments use a <strong>70° fault</strong> under 5 m of medium-density sediment. The weaker sediment forms a ramp. The stronger sediment forms a steep step. Does <em>steeper</em> always mean <em>taller</em>?</p>
+    <p>Both experiments use a <strong>70° fault</strong> under five layers of medium-density sediment, each 1 m thick. In both, the bonds get stronger with depth. The study calls the two sets of layers <strong>Weak</strong> and <strong>Strong</strong>. Compare any two layers at the same depth and the bonds are stronger in the second experiment.</p>
+    <p>The Weak experiment produced a ramp and the Strong experiment a steep step. Does <em>steeper</em> always mean <em>taller</em>?</p>
     <p>Choose how far the rock slides along the fault in both experiments. Compare the widths in the two drawings, then check their heights in the bar chart below.</p>
     <div class="controls slip-choice" id="pairs" role="group" aria-label="Amount of slip in both experiments">
       <strong>Slip underground</strong>
     </div>
     <h3 id="width-heading">Width of the disturbed ground</h3>
     <p id="width-result"></p>
-    <p>Follow the bracket under each drawing from one end to the other. It measures straight across the ground. The gold dot marks the top.</p>
+    <p>Each bracket measures straight across the ground. The gold dot marks the top. Brown brackets and bars show the Weak experiment. Green ones show the Strong experiment. The dots beside the names use the shape colors from Lesson 1.</p>
     <div id="surfaces">
       <figure id="weak-profile"></figure>
       <figure id="strong-profile"></figure>
@@ -305,8 +309,11 @@
       <div class="spread">
         <figure>
           <svg viewBox="0 0 360 262" role="img" aria-label="Before movement, the 70 degree fault already extended 1.25 meters up into 5 meters of sediment. Its tip lay 3.75 meters below the level surface.">
-            <rect y="32" width="360" height="160" fill="#f8dda9"/>
-            <path d="M0 80H360M0 144H360" stroke="#edc184" stroke-width="32"/>
+            <path d="M0 48H360" stroke="#fff0ca" stroke-width="32"/>
+            <path d="M0 80H360" stroke="#f8dda9" stroke-width="32"/>
+            <path d="M0 112H360" stroke="#f3d093" stroke-width="32"/>
+            <path d="M0 144H360" stroke="#edc184" stroke-width="32"/>
+            <path d="M0 176H360" stroke="#dfa961" stroke-width="32"/>
             <path d="M0 192H138L112.52 262H0Z" fill="#397c79"/>
             <path d="M138 192H360V262H112.52Z" fill="#bbcede"/>
             <g fill="none" stroke="#1b3858">
@@ -322,12 +329,13 @@
             <text x="252" y="102">3.75 m</text><text x="252" y="181">1.25 m</text>
             <text x="198" y="235">Rock</text>
           </svg>
-          <figcaption>The gold dot here marks the tip of the buried fault before the rock slides.</figcaption>
+          <figcaption>The gold dot marks the tip of the buried fault before the rock slides. Darker layers have stronger bonds.</figcaption>
         </figure>
         <div>
           <h3>What stayed the same?</h3>
           <p>Both experiments started with 5 m of medium-density sediment in layers above a 70° fault. The break already reached 1.25 m up into the sediment, leaving 3.75 m above its tip.</p>
-          <p>The researchers varied the <strong>strength</strong> of the bonds between grains. They kept the <strong>density</strong>, or how tightly the grains were packed, the same.</p>
+          <p>The researchers kept the <strong>density</strong>, or how tightly the grains were packed, the same. They changed the <strong>strength</strong> of the bonds in every layer.</p>
+          <p>The bottom layer in the Weak experiment had the same bond strength as the top layer in the Strong experiment. To see the numbers, open “What each Cohesion value means” on the <a href="https://harvardrc.github.io/eps-ground-rupture/dashboards/response-curves/" target="_blank" rel="noopener">Response curves page ↗</a>. Compare rows F and H.</p>
         </div>
       </div>
     </details>
@@ -463,7 +471,7 @@
       <path d="M57.6 141H662.4 M57.6 141v13 M259.2 141v13 M460.8 141v13 M662.4 141v13" stroke="#466384" stroke-width="3"/>`;
     return `<svg viewBox="0 0 ${w} ${zoom ? 227 : 158}" role="img"
       aria-label="${zoom ? 'Enlarged step with an overhanging top.' : 'The '+r.shape.toLowerCase()+' spans '+r.width.toFixed(3)+' m of a 24 m ruler.'}">
-      <path d="${outline}V${zoom ? 227 : 112}H0Z" fill="${step ? 'var(--green)' : 'var(--brown)'}" opacity=".16"/>
+      <path d="${outline}V${zoom ? 227 : 112}H0Z" fill="${step ? 'var(--step)' : 'var(--ramp)'}" opacity=".55"/>
       <path d="${outline}" fill="none" stroke="#1b3858" stroke-width="4" stroke-linejoin="round"/>
       ${zoom ? `<path d="M${top} ${high}V${start+(top-left)/(right-left)*(foot-start)}" stroke="#994615" stroke-width="3.5" stroke-dasharray="7 5"/>` : bracket}
       <circle cx="${top}" cy="${high}" r="7" stroke="#1b3858" stroke-width="3" fill="#ffcf4c"/>
@@ -544,8 +552,8 @@
       <path d="M140 ${left}H180M180 ${right}H220" stroke="#1b3858" stroke-dasharray="5 3" stroke-width="3"/>
       ${column}
       <g text-anchor="middle">
-        <text x="80" y="30" style="fill:var(--brown)">Ramp</text>
-        <text x="280" y="30" style="fill:var(--green)">Step</text>
+        <text x="80" y="30">Ramp</text>
+        <text x="280" y="30">Step</text>
       </g>
     </svg>`;
   }
@@ -582,15 +590,15 @@
     $('width-result').textContent = `At about ${meters} m of slip, the ramp is about ${ratio} times as wide as the step.`;
     for (const [label,r] of [['Weak',ramp],['Strong',step]]) {
       $(label.toLowerCase()+'-profile').innerHTML = `<figcaption>
-        <strong>${label} bonds · ${r.shape}</strong>
+        <strong>${r.shape} · ${label} layers</strong>
         <span>Height ${r.height.toFixed(3)} m</span><span class="width">Width ${r.width.toFixed(3)} m</span>
         </figcaption>${drawProfile(r)}
         <div aria-hidden="true" class="scale"><span>0 m</span><span>8 m</span><span>16 m</span><span>24 m</span></div>`;
     }
     $('zoom').innerHTML = drawProfile(step,true);
     $('why-strength').textContent = {
-      1: 'The weaker layer bends over several meters. In the stronger layer the grains can hold together right up to the edge. The whole drop fits into less than half a meter across.',
-      2: 'Where many grains shifted a little, the rise spread across a ramp. Where the grains moved together, most of the rise came at a single edge. That makes the step steeper.',
+      1: 'The ramp extends over several meters. The step fits into less than half a meter across. Stronger bonds could help the grains hold together right up to that edge.',
+      2: 'The ramp spreads the rise across nearly 8 m. The step fits into less than 1 m. A steep edge like this can form when grains move together on either side of a break.',
       3: `Look to the left of the gold dot on the ramp. The first sign of disturbance is ${(ramp.xt-ramp.x0).toFixed(1)} m before the top. Even that nearly flat stretch counts toward the width. The step is steeper because its drop fits into much less space.`
     }[meters];
 

@@ -28,18 +28,21 @@ paused frame offline without browser-specific animated image APIs.
 In `prototypes/scarp-shapes.html`, assign the native video, poster,
 description, source link and shape pair from the same selection.
 Start playback at zero. Each shortcut pauses and seeks in seconds.
-Keep the existing optional file picker scoped to its own video.
+Keep the optional file picker scoped to its own video in the local version.
 Leave the embedded observations and the stage lookup unchanged.
 
 Give the measuring example an independent range input with one-based
 frame numbers. Subtract one for the filenames. Provide direct stops at
 1, 50 and 99 and adjacent-frame buttons. Transcribe the slip values
 directly from the GIF. Its labels read Monoclinal on frame 1 and
-Pressure Ridge on frames 2–50, 69 and 88–90. All other frames read
+Pressure Ridge on frames 2–50, 58, 60, 66, 69 and 88–90. All other frames read
 Pressure Ridge Collapse. Link to the still and original GIF. End playback
 on frame 99. Pause competing videos and timers on play, selection
 changes or document hiding. A failed load offers a retry and leaves
-unrelated controls usable. All media references are local.
+unrelated controls usable. Keep the two stills available after a
+movie failure. Advance the frame, caption, slip and controls together
+when the requested image loads. Ignore superseded requests. All media
+references are local.
 
 ## First-time reader controls
 
@@ -175,7 +178,7 @@ Use FFmpeg with libx264 to sample every third frame from each
 in index order, crop each to 2688 × 1248 starting at (1056,592)
 and rescale to 1120 × 520. Stack vertically in the order above.
 Encode 372 frames at 74/3 frames per second with regular keyframes
-and front-loaded metadata. Write the ignored local copy to
+and front-loaded metadata. Write the selected course clip to
 `scarp-shapes-media/designsafe.mp4`. The last sample is source
 frame 1113, at 15.041 seconds.
 
@@ -274,7 +277,12 @@ pressed-state buttons to select a collapse stage, initially 74.
 Show just that row and its two neighbors. Report the change from
 the preceding height in centimeters to one decimal place in a
 status region. Pause playback without seeking. Leave the movie
-counts in a closed disclosure by the credits.
+counts in a closed disclosure by the credits. Load movie metadata
+before the initial seek. For stages 1–3 show the label with its
+measurement limits. At 74, 76 and 98 report differences in recorded
+height without tracking an individual grain. For the dataset counts
+ignore the unnamed stage, count distinct labels per trial and repeat
+with the “ Collapse” suffix removed (2,956 and 2,196 respectively).
 
 Link to `scarp-shapes.html?shape=ridge&stage=59#profiles`. Resolve
 `shape=ridge` before reading the existing stage parameter. Retain
@@ -404,8 +412,10 @@ height. Accept a 1 mm difference between width and endpoint span.
   at 20, 40 and 60. Start at 40. Use equal horizontal scales and
   keep the conceptual bond demonstration separate from the data.
 * `collapse` contains before/after pairs for the three Lesson 1
-  examples at 54/55, 58/59 and 47/48 in that order. Use paired
-  sketches and explain signed height and width changes in lesson 5.
+  examples at 54/55, 58/59 and 47/48 in that order. Separate
+  the teaching sketch from measured positions. In Lesson 5 qualify
+  small changes by image scale and show when the highest point
+  changes position between observations.
 * Lesson 6 uses an invented ridge 4 m high, 10 m wide, with 4 m
   of horizontal run from crest to toe. Ask for landmarks, show
   the 45° face on equal axes and distinguish it from the buried
@@ -426,6 +436,20 @@ Allow only the course pages, shared files, existing media and Figure 5,
 with byte ranges for media and no directory listings.
 
 ## Pages build
+
+Provide a visible review notice, disclaimer and study citation in
+the shared course script, including the overview. In the Pages build
+add a no-script fallback for the notice and links, and a `noindex`
+directive on every course page. Remove only the
+optional `details#movie` from the packaged Lesson 1. Exclude the
+course from a source archive identified by Git's export substitution.
+In that archive only, replace the four paper images in
+`figures.md` with links to their sections on the published site.
+In a checkout, check the inventory of prepared assets and generated
+lesson data against their recorded SHA-256 hashes in the site tests.
+The [review inventory](morphology-review.md) identifies review surfaces
+and the required evidence. Keep it outside the site.
+
 
 Register `subprojects/mkdocs/hooks/course.py` before the site checks.
 Use MkDocs generated files under `course/` for the overview as

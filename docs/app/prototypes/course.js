@@ -7,7 +7,7 @@
     ['designsafe.html','Beneath a ridge','Follow one bend from the sediment layers down to the grains and their bonds.'],
     ['lesson-3.html','Fault angle','Tilt a fault and see where the same amount of slip takes the rock.'],
     ['lesson-4.html','Sediment strength','Pull two grains apart and compare weak and strong layers.'],
-    ['lesson-5.html','When slopes collapse','Inspect the part of each slope that gave way. Did the top get lower?'],
+    ['lesson-5.html','When slopes collapse','Find out what a collapse label tells you. Does the measured height have to drop?'],
     ['lesson-6.html','Measuring a scarp','Practice on a pressure ridge. Use the grid to measure its height, width and the angle of its face.'],
     ['lesson-7.html','Comparing experiments','Test a claim about steep faults against the results of thousands of simulations.'],
     ['lesson-8.html','The mystery shape','Read an unfamiliar profile and use the measurements to explain your answer.']
@@ -16,6 +16,12 @@
   const main = document.querySelector('main');
   main.id ||= 'lesson-content';
   main.tabIndex = -1;
+  const notice = document.createElement('div');
+  notice.className = 'course-review';
+  notice.innerHTML = `<strong>Prototype under review</strong>
+    <a href="https://harvardrc.github.io/eps-ground-rupture/explore/#gre-explore-disclaimer">Full disclaimer</a>
+    <a href="https://doi.org/10.1177/87552930251346434">Study by Chiama et al. (2025)</a>`;
+  main.prepend(notice);
   const header = document.querySelector('header .wrap');
   header.querySelector('.brand').innerHTML = '<a href="course.html"><i aria-hidden="true"></i>Ground Rupture Explorer</a>';
   const toggle = document.createElement('button');
@@ -84,6 +90,7 @@
       const feedback = document.createElement('p');
       feedback.className = 'feedback';
       feedback.setAttribute('role','status');
+      feedback.setAttribute('aria-atomic','true');
       quiz.append(feedback);
       for (const choice of choices) choice.onclick = () => {
         for (const answer of choices) answer.setAttribute('aria-pressed',String(choice === answer));
