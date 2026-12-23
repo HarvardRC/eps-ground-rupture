@@ -127,9 +127,13 @@ Then:
   profile linked above.
 - **Companion site, locally**: one-time
   `poetry install --only docs --no-root` (from `subprojects/python`),
-  then `cd subprojects/mkdocs && mkdocs serve`. Deployment to GitHub
-  Pages is automatic via `.github/workflows/mkdocs.yml`
-  ([ADR-0009](docs/adr/0009-github-pages-hosting.md)).
+  then `cd subprojects/mkdocs && mkdocs serve`.
+- **Deploying the companion site**: until the first software release,
+  run the "Companion site" workflow by hand on `dev-v.0.4.x`; do not
+  merge into `main` to deploy
+  ([how to deploy](subprojects/mkdocs/DEPLOY.md#how-to-deploy)). From
+  the release on, a push to `main` deploys automatically
+  ([ADR-0009 — GitHub Pages (via Actions) as site hosting](docs/adr/0009-github-pages-hosting.md)).
 - **Optional desktop lanes**: Tableau Desktop can connect straight to
   `dashboards/duckdb/eps.duckdb`; the AWS/Athena lane is parked — status
   and revival triggers in `TODO.md` → Deployment.

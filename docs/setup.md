@@ -315,8 +315,11 @@ Verified 2026-10-12:
   CI installs JDK 21 before every job that runs the wrapper).
 - `poetry run egr-build` — requires all four raw inputs, exits 2 naming any
   that are missing.
-- The companion site builds `--strict` on every pull request that touches
-  it (validation only, no deploy) and deploys from `main` on push.
+- The companion site, as of 2026-12-23: it builds `--strict` on every
+  pull request (validation only, no deploy). Until the first software
+  release it is deployed by a manual run on `dev-v.0.4.x`; from the
+  release on, by a push to `main`
+  ([how to deploy](../subprojects/mkdocs/DEPLOY.md#how-to-deploy)).
 
 ## Ported logic
 

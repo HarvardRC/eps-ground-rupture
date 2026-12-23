@@ -9,6 +9,46 @@ The repository is public, so **GitHub Pages served from this repo** is the
 chosen path (ADR-0009): no extra hosting, and the site rebuilds from the
 same commit as the pipeline that produced its data.
 
+## How to deploy
+
+Until the first software release, the owner deploys the live site by
+hand from the development branch. (A software release here means a
+published GitHub release; a git tag alone is not one.)
+
+- On GitHub: Actions → "Companion site" → Run workflow → set the branch
+  box to `dev-v.0.4.x` → Run workflow.
+- Or from a terminal in a checkout:
+  `gh workflow run mkdocs.yml --ref dev-v.0.4.x`.
+
+Choose `dev-v.0.4.x` every time. The branch box starts at `main`, and
+the command without `--ref` also runs on `main`. A manual run on `main`
+deploys too: until the release merge it would replace the live site
+with `main`'s older design state, which has no Ground Rupture Explorer.
+
+The run builds and checks the latest commit of `dev-v.0.4.x` that has
+been pushed to GitHub. If every check passes, it replaces the live site
+with that build, unlisted pages included. If a check fails, the live
+site stays as it was. Afterwards, check under Actions that the run's
+`deploy` job is green.
+
+Every such run publishes the eight-lesson course and its media. The
+course plan asks for two checks before a run: the
+[course review record](../../docs/app/morphology-review.md) and the
+scope of redistribution
+([Prepare and verify the eight-lesson morphology course](../../docs/app/morphology-ip.md),
+step 19; see also [Eight-lesson course](#eight-lesson-course) below).
+
+Do not merge into `main` just to deploy. That merge does deploy, but it
+is the release merge, which comes after the release checks and
+approvals
+([ADR-0017 — An unadvertised prototype deployment precedes the public release](../../docs/adr/0017-unadvertised-prototype-before-public-release.md),
+amendments of 2026-11-01 and 2026-11-12;
+[IP T-65 — v0.4 release (owner)](../../docs/app/ip.md#t-65--v04-release-owner)).
+From the release on, only `main` deploys, automatically on a push that
+touches the paths the list below names: once the GitHub release is
+published, the owner removes `dev-v.0.4.x` from the `github-pages`
+environment (T-65, step (8)), which ends the manual runs on it.
+
 ## Publishing model
 
 As [DDD §6.3 — CI workflows](../../docs/app/ddd.md#63-ci-workflows)
