@@ -33,7 +33,67 @@ exists; edits to this file do not update that copy automatically.
 
 ## What needs an answer, and when?
 
-**Current disposition (2026-11-13).** The explorer at `/explore/` is
+### Kristen Chiama’s December reply, recorded 2026-12-23
+
+The five numbers below follow Kristen’s email. The linked decisions
+are the project’s response. Kristen said she still needed to check the
+page language. The release target is now 0.4.1. **The wording review (OA-4) remains open**, as do the
+corrected scarp-dip column and any separate permission needed for
+slide artwork. This update supersedes the corresponding November
+follow-ups below.
+
+1. **Offset to slip (question 13).** Keep a separate estimate for each
+   angle. Kristen prefers the geometry for field use and offered to
+   find a published illustration. The old Explorer actually inverted
+   a fitted line. With 1 m of offset at 70° it gave about 1.073 m of
+   slip. Dividing by the sine of the dip gives about 1.064 m. Kristen
+   considers the 9 mm difference negligible at the model’s resolution.
+   Use geometry, including zero slip at zero offset, in both Explorer
+   views. Keep the empirical plots for studying the data. See
+   [ADR-0023](../docs/adr/0023-geometric-offset.md).
+2. **Negative heights (question 6).** Keep the proposed note and all
+   observations. Kristen asked us to flag significant negative heights
+   at larger *slip*. She did not establish the cause of each unusually
+   large negative *height*. In the current data all 1,232 negatives
+   occur below 0.5 m of slip, including 495 below −0.02 m and 37 below
+   −0.04 m. The minimum is −0.182 m. Recheck new data and refer any
+   high-slip exceptions for review. The 0.5 m screen is our current
+   data check, not a scientific threshold supplied by Kristen.
+3. **Field comparison (question 14).** Keep and separately flag the
+   SURE database’s fault-normal horizontal component. It measures
+   displacement across the fault, the closest available comparison
+   across differing field definitions. It is not a measurement of the
+   zone’s width. This matters for 185 of the 209 default field marks.
+   This answer addresses identification and explanation. It does not
+   settle the wider choice of which datasets to pool or enable the
+   deferred field overlay in the guided Explorer.
+4. **Fault angle (question 1).** Introduce dip as tilt measured from
+   horizontal and use “dipping” in context. In this suite 20° and 30°
+   are shallow, 40° and 45° moderately dipping, and 50° and above steep.
+   Under compression the stress orientation often favors a new thrust
+   fault near 30°. Rock type, strength and friction help explain the
+   range of other angles.
+5. **Limited profiles (question 8).** The 210 randomized and 9 alternating
+   runs are illustrative case studies. Both use dense sediment 10 m deep.
+   The first spans all seven angles and the second only 20°, 40° and 60°.
+   Kristen confirmed no further simulations of these profiles were run.
+   Further experiments would require new funding and substantial
+   computing resources. No particular missing angle was prioritized.
+   Close the search for extra runs. Leave additional guidance options
+   open for product review.
+
+**Movies (question 12).** Kristen pointed us to DesignSafe PRJ-4680,
+[homogeneous](https://doi.org/10.17603/ds2-xpq0-gw80) and
+[heterogeneous](https://doi.org/10.17603/ds2-gfsj-pp60). Her example
+was `D10_K_dip20_FS0.25/video/particles` in the heterogeneous results.
+Dropbox access was subsequently restored. The two heterogeneous
+folder lists match (1,038 names, 975 matching dataset trials). The
+63 unmatched names do not establish extra runs of either case study.
+Keep the published sources for the course.
+
+### November history
+
+**Disposition (2026-11-13).** The explorer at `/explore/` is
 public: the owner's deploy of 2026-11-12 listed it in the site
 navigation (PDD D-52, D-54), which ADR-0017's amendment of that date
 counts as a public release. The group reads in two steps (the owner's
@@ -67,15 +127,15 @@ review phase.
 | 3 | Kern County comparison with real measurements | Answered 2026-11-06: deferred past the MVP (PDD D-49) |
 | 4 | Reliability at small fault movements | Answered 2026-11-06: 0.5 m warning kept, text supplied (PDD D-4) |
 | 5 | Correction to scarp-slope measurements | Answered 2026-11-06: corrected; one confirmation still needed (PDD D-5) |
-| 6 | Meaning of negative scarp heights | Answered 2026-11-06: particle-scale resolution effect (PDD D-46) |
+| 6 | Meaning of negative scarp heights | December reply — Keep the note and values. Recheck larger slips on data updates. |
 | 7 | Weak / Moderate / Strong in different models | Answered 2026-11-06: parameter tables supplied |
-| 8 | Layered sediment names and model availability | Arrangements answered 2026-11-06; 0.4.0 availability wording follows question 1/OA-4; additional models and guidance follow after 0.4.0 (disposition 2026-11-14 below) |
+| 8 | Layered sediment names and model availability | December reply — Case studies confirmed. No additional runs exist for these profiles. |
 | 9 | Explanation of a raised ridge | Answered 2026-11-06: pressure ridge, additional uplift (Us − Ud) |
 | 10 | Scientific accuracy of the sample stories | Part of question 1; no reply yet (2026-11-06) |
 | 11 | Additional uplift as another result | Answered 2026-11-06: yes — still a later feature (PDD D-20) |
-| 12 | Animations and other supporting material | Answered 2026-11-06: full collection, rights confirmed in writing |
-| 13 | Surface-offset conversion for several angles | Answered 2026-11-06: approved (PDD D-3) |
-| 14 | Which real measurements to show alongside results | The group will circle back (2026-11-06); no longer gates the release since 2026-11-09 (PDD D-53) |
+| 12 | Animations and other supporting material | December reply — DesignSafe sources supplied. Dropbox access restored. |
+| 13 | Surface-offset conversion for several angles | December reply — Use geometry at each dip (D-57). |
+| 14 | Which real measurements to show alongside results | December reply — Flag SURE displacement separately. Broader selection remains open. |
 
 The minimum viable product (**MVP**) is the initial agreed feature
 set. This table covers research questions, not every release task;
@@ -392,7 +452,11 @@ existing OA-4 sign-off before 0.4.0. Keep the open choice of plainer
 display names there too; do not ask again for definitions the group
 has already supplied. This adds no separate scientific sign-off gate.
 
-**Follow-up after 0.4.0.** The owner wants to discuss filling the gaps
+**December answer.** The archive check is complete and Kristen confirmed
+that these are case studies. No other simulations of these two profiles
+exist. The experiment-design questions remain open for future research.
+
+**November follow-up plan (historical).** The owner wanted to discuss filling the gaps
 and further guidance with the group after this release, following
 [ADR-0021's follow-up][availability-follow-up]. Prepare that discussion
 in this order:
@@ -551,7 +615,7 @@ published through the project's own channel.
 
 ## 13. Should each selected fault angle have its own slip estimate?
 
-**Reference: D-3; [proposed conversion rule][conversion].**
+**Reference: D-3, D-57 and the [conversion rule][conversion].**
 
 Readers can enter a vertical surface offset instead of underground
 fault slip. The app estimates the corresponding slip range. The
@@ -573,10 +637,10 @@ research review. When the reader enters fault slip directly, the same
 entered range applies to all selected angles; this question concerns
 the surface-offset conversion.
 
-**Answered 2026-11-06.** Yes — convert per angle; the geometry is
+**Answered 2026-11-06.** Convert per angle using
 the dip-slip relation (vertical component = slip × sin of the
-fault dip), which is what the shipped conversion already does.
-Recorded as PDD D-3, Decided 2026-11-06; no behavior changes.
+fault dip). D-3 originally misidentified the fitted implementation as
+geometric. The December answer above resolves that discrepancy.
 
 ## 14. Which real measurements should we compare with the results?
 
@@ -609,7 +673,12 @@ measurements are not necessarily equivalent.
 | Deformation-zone width, as a limited comparison | SURE horizontal movement perpendicular to the fault's surface trace, called the fault-normal component |
 | Scarp dip | None: the listed sources provide no comparable measurement |
 
-**A specific point to check:** SURE's fault-normal component is a
+**December answer.** Identify the SURE database’s fault-normal
+horizontal component separately wherever it appears alongside width.
+The two values describe different distances. The broader decisions
+about which records to include and how to pool them remain open.
+
+**Original question.** SURE's fault-normal component is a
 distance moved, **not a width of disturbed ground**. Is showing it
 beside simulated width useful at all? If so, how should we prevent
 readers from mistaking it for a like-for-like comparison? The
@@ -629,7 +698,7 @@ scope.
 circle back”). With questions 2 and 3 resolved, this is the one
 research-side decision still gating the public release.
 
-**Current disposition (2026-11-09).** No longer a release question:
+**Disposition (2026-11-09).** No longer a release question:
 the owner moved real-earthquake measurements on the explorer page
 past this release (PDD D-53; ADR-0017's amendment of 2026-11-09), so
 D-18 stays open for that feature's return. The specific point above

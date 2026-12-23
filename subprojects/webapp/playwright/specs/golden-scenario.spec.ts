@@ -1,9 +1,8 @@
 // golden-scenario.spec.ts (docs/app/ddd.md §7.5 inventory): "at least one
 // golden scenario is evaluated end to end, and every displayed value
 // equals the display-rounded reference result exactly" (HLDD §9). GS-1
-// is replayed through the real page; every expected value is the
-// reference-results file's, read from the served tree — the lane never
-// rounds a result.
+// runs through the real page. Python computes the expected geometric
+// windows and all results on the same scenario bytes the site serves.
 
 import { expect, test, type Page } from '@playwright/test';
 import { fillCopy } from '../../src/views/chart-text';
@@ -34,7 +33,7 @@ const STAT_ROWS: readonly (readonly [string, string])[] = [
   ['ddd5.8.rowStandardDeviation', 'sd'],
 ];
 
-test('GS-1 replayed through the page: every displayed count, statistic, window, and bin equals the reference', async ({ page }) => {
+test('GS-1 geometric offset: every displayed count, statistic, window, and bin equals the Python reference', async ({ page }) => {
   await gotoScenario(page);
   const ref = await applyGolden(page, 'GS-1');
 
@@ -61,6 +60,7 @@ test('GS-1 replayed through the page: every displayed count, statistic, window, 
   const assist = await page.locator('#gre-assist-body').innerText();
   for (const w of ref.converted_windows!) {
     expect(assist).toContain(`${w.fault_dip}°: fault slip ${w.window_lo_display}–${w.window_hi_display} m`);
+    expect(assist).toContain(`vertical offset ÷ sin(${w.fault_dip}°)`);
   }
   const w30 = ref.converted_windows!.find((w) => w.fault_dip === 30)!;
   expect(w30.range_flag).toBe('partly_out');

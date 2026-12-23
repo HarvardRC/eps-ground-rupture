@@ -12,7 +12,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   INTRO_HEADING, MOVEMENT_HEADING, SITE_HEADING, action, confirmGolden, confirmedCount, countText, explorerReady,
-  gotoExplore, heading, holdRegression, nudgeRange, pickSample, setChecked, settleFrames, stepButton, storedRecord, typeEntry,
+  gotoExplore, heading, holdRestoreFrame, nudgeRange, pickSample, setChecked, settleFrames, stepButton, storedRecord, typeEntry,
 } from '../explore-support';
 
 test.describe.configure({ timeout: 120_000 });
@@ -499,15 +499,15 @@ test('an open dialog survives the re-render of a settling restore, at either ste
   await stepButton(page, 'intro').click();
   const [first, last] = SAMPLES;
 
-  // Hold the restore's conversion data so it settles while the dialog is open.
-  let release = await holdRegression(page);
+  // Delay each reload's local restore until the dialog is open.
+  const release = await holdRestoreFrame(page);
   await page.reload();
   await explorerReady(page);
   await expect(page.locator('.gx-restoring')).toHaveCount(1);
   await trigger(page).click();
   await page.keyboard.press('ArrowDown');
   await expectPreview(page, last);
-  release();
+  await release();
   await expect(page.locator('.gx-restoring')).toHaveCount(0);
   await settleFrames(page);
   await expectPreview(page, last);
@@ -517,7 +517,6 @@ test('an open dialog survives the re-render of a settling restore, at either ste
   await page.keyboard.press('Escape');
   await expect(trigger(page)).toBeFocused();
 
-  release = await holdRegression(page);
   await page.reload();
   await explorerReady(page);
   await expect(page.locator('.gx-restoring')).toHaveCount(1);
@@ -525,7 +524,7 @@ test('an open dialog survives the re-render of a settling restore, at either ste
   await expectAsked(page, last);
   await page.keyboard.press('Tab');
   await expect(page.locator('#gx-sample-use')).toBeFocused();
-  release();
+  await release();
   await expect(page.locator('.gx-restoring')).toHaveCount(0);
   await settleFrames(page);
   expect(await dialog(page).evaluate((node) => node.matches(':modal'))).toBe(true);
@@ -775,22 +774,17 @@ for (const sample of SAMPLES) {
     await expect(page.locator('.gx-annotation')).toHaveCount(0);
   });
 
-  test(`${sample.id}: focus on the trigger or an annotation's source survives the conversion data's re-render`, async ({ page }) => {
+  test(`${sample.id}: focus stays on the trigger or a source when the offset table refreshes`, async ({ page }) => {
     await gotoExplore(page);
     await pickSample(page, sample.id);
+    await action(page, 'Continue to fault slip').click();
     for (const target of ['#gx-sample-story-trigger', '#gx-annotation-offsetMax-source-0']) {
-      await stepButton(page, 'site').click();
-      const release = await holdRegression(page);
-      await page.reload();
-      await explorerReady(page);
-      await action(page, 'Continue to fault slip').click();
-      await expect(page.locator('#gx-offset-feedback table')).toHaveCount(0);
       await page.locator(target).focus();
-      release();
-      await page.locator('#gx-offset-feedback table').waitFor();
+      // Recalculate the existing value without moving focus or clearing the sample's annotation.
+      await page.locator('#gx-offsetMax').dispatchEvent('input');
+      await expect(page.locator('#gx-offset-feedback tbody tr')).toHaveCount(2);
       await settleFrames(page);
       await expect(page.locator(target)).toBeFocused();
-      await page.unrouteAll();
     }
   });
 }

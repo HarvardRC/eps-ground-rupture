@@ -20,8 +20,6 @@ export interface Scheduler {
    * number it stamped; otherwise a display-only update, returning null.
    */
   update(next: AppState): number | null;
-  /** Item 3's prefetch of the regression export. */
-  prefetchRegression(): void;
   /**
    * Re-renders that panel's `.gre-chart` slot, its chart-data disclosure
    * contents included, from the last committed `RenderInput` at the

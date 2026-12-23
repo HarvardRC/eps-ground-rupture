@@ -3,7 +3,7 @@
 // statistics and histograms computed from it, the accepted Scenario
 // snapshot with its sequence number, and the `Vintage` they were computed
 // over — plus the four members §5.8 names and every module uses under
-// these names: `windows`, `flags`, `regression`, and `field`. The current
+// these names: `windows`, `flags`, and `field`. The current
 // display state travels beside it, never inside it.
 //
 // The frame that computes a result fixes every member but `field`; a
@@ -14,7 +14,7 @@
 
 import type { RangeFlag } from '../convert/convert';
 import type { Vintage } from '../decode/decode';
-import type { FieldRow, Regression } from '../decode/fields';
+import type { FieldRow } from '../decode/fields';
 import type { PerDipWindows, Selection } from '../engine/query';
 import type { Scenario, MeasurementName } from '../state/state';
 import type { Histogram, HistogramLog } from '../stats/histogram';
@@ -54,8 +54,6 @@ export interface RenderInput {
   readonly windows: PerDipWindows | null;
   /** Offset mode: one `{ faultDip, rangeFlag }` per selected dip, ascending; null in slip mode. */
   readonly flags: readonly DipRangeFlag[] | null;
-  /** Offset mode: the loaded `Regression` the windows were converted with (§3.5); null in slip mode. */
-  readonly regression: Regression | null;
   /**
    * The field export's rows while its state is `ready`, `'failed'` while
    * it is `failed`, null otherwise (§5.3 item 3).

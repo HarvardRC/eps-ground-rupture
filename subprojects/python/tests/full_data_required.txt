@@ -13,6 +13,7 @@ tests/test_field_export.py::test_full_per_arm_row_counts
 tests/test_field_export.py::test_full_labeled_set_membership
 tests/test_reference_results.py::test_full_gs0_full_ensemble_counts
 tests/test_reference_results.py::test_full_gs1_per_dip_range_flags
+tests/test_reference_results.py::test_full_gs1_geometry_reference
 tests/test_reference_results.py::test_full_gs2_warning_tier
 tests/test_reference_results.py::test_full_gs4_empty_result_diagnostic
 tests/test_reference_results.py::test_full_gs5_suppression_tier

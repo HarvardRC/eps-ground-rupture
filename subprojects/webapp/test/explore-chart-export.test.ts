@@ -13,7 +13,6 @@ import assert from 'node:assert/strict';
 import { before, describe, test } from 'node:test';
 
 import type { Vintage } from '../src/decode/decode';
-import { mapRecord, REGRESSION_FIELDS, type Regression } from '../src/decode/fields';
 import { provenanceText, type VersionStamps } from '../src/download/package';
 import { fileNameBase } from '../src/download/file-name';
 import {
@@ -36,7 +35,6 @@ const DECIDED_LOW_SLIP = 'Low-slip measurements may be less reliable. Below 0.5 
 const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 
 let large: Vintage;
-let regression: Regression;
 let full: RenderInput;
 let slip: RenderInput;
 let offset: RenderInput;
@@ -45,12 +43,11 @@ let mixed: RenderInput;
 before(async () => {
   const fixture = await buildFixture(stageCountSpec(102));
   large = await decodeFixture(fixture);
-  regression = mapRecord(fixture.regressionExport, REGRESSION_FIELDS, 'regression') as unknown as Regression;
-  full = computeResult(large, defaultScenario(large.manifest), 1, null);
-  slip = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '2' } }, 2, null);
-  offset = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'offset', offsetMax: '1' } }, 3, regression);
+  full = computeResult(large, defaultScenario(large.manifest), 1);
+  slip = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '2' } }, 2);
+  offset = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'offset', offsetMax: '1' } }, 3);
   const small = await decodeFixture(await buildFixture(stageCountSpec(12)));
-  mixed = computeResult(small, { ...defaultScenario(small.manifest), faultDip: [30] }, 4, null);
+  mixed = computeResult(small, { ...defaultScenario(small.manifest), faultDip: [30] }, 4);
 });
 
 /** A rasterizer that records its calls and returns a fixture PNG. */
@@ -130,7 +127,7 @@ describe('chart export: the strip (§16.2, §16.6)', () => {
 
 describe('chart export: the per-dip exceedance line (§16.6 item 2)', () => {
   test('a converted window beyond the modeled maximum puts its per-dip line on the strip, as on the page', () => {
-    const beyond = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'offset', offsetMax: '3' } }, 5, regression);
+    const beyond = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'offset', offsetMax: '3' } }, 5);
     const perDip = caveatTexts(beyond).filter(text => !text.startsWith('Low-slip'));
     assert.ok(perDip.length > 0, 'at least one dip exceeds the modeled maximum');
     for (const line of perDip) assert.match(line, /^\d+°/);
@@ -188,7 +185,7 @@ describe('chart export: composition, sidecar, names, fallback (§§16.2–16.5)'
   });
 
   test('a recomputed result composes the same bytes', () => {
-    const again = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '2' } }, 9, null);
+    const again = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '2' } }, 9);
     for (const [m, kind] of [['scarp_height', 'histogram'], ['dzw', 'histogram-log'], ['scarp_dip', 'cumulative']] as const) {
       const a = composeExport(exportChart(slip, m, kind, 84), stripLines(slip, STAMPS, m, kind), exportLegend(slip, kind));
       const b = composeExport(exportChart(again, m, kind, 84), stripLines(again, STAMPS, m, kind), exportLegend(again, kind));

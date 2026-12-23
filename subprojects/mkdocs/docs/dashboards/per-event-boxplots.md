@@ -104,12 +104,12 @@ same axis, so they stand alone:
 [vertical separation](../glossary.md#vertical-separation) (the vertical
 offset across the rupture, which the field compilation treats as comparable
 to scarp height[^assumption]) and two measures from the SURE
-compilation — [fault-normal component](../glossary.md#fnc) (the horizontal
-displacement measured perpendicular to the fault) and its own scarp height.
+compilation — [fault-normal horizontal component](../glossary.md#fnc)
+(displacement perpendicular to the fault trace) and its own scarp height.
 
 Coverage differs sharply between them. After the per-sheet filters described
 below, vertical separation is the richest panel at 2,106 measurements across
-23 events, while SURE's fault-normal component covers 9 events (185
+23 events, while SURE's fault-normal horizontal component covers 9 events (185
 measurements) and its scarp height 4 events (74 measurements).[^spec]
 
 An **event map** sits alongside the boxplots on this dashboard, locating the

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { before, describe, test } from 'node:test';
 
 import { convertWindows, rangeFlag } from '../src/convert/convert';
-import { mapRecord, REGRESSION_FIELDS, type Manifest, type Regression } from '../src/decode/fields';
+import type { Manifest } from '../src/decode/fields';
 import { compareSedimentPairs } from '../src/state/state';
 import {
   cloneDraft,
@@ -26,12 +26,10 @@ import {
 import { buildFixture, decodeFixture, vocabularySpec } from './fixtures';
 
 let manifest: Manifest;
-let regression: Regression;
 
 before(async () => {
   const fixture = await buildFixture(vocabularySpec());
   manifest = (await decodeFixture(fixture)).manifest;
-  regression = mapRecord(fixture.regressionExport, REGRESSION_FIELDS, 'regression') as unknown as Regression;
 });
 
 function completeDraft(): Draft {
@@ -265,62 +263,23 @@ describe('exact decimal adjustment and offset shortcut', () => {
     }
   });
 
-  test('shared cap rounds down and remains within each selected conversion', () => {
-    const fitted: Regression = {
-      ...regression,
-      coefficients: [
-        { faultDip: 30, slope: 0.5020759691269575, intercept: -0.0051254736669561485, n: 10, r2: 1 },
-        { faultDip: 40, slope: 0.6453072800312353, intercept: -0.007145518549672714, n: 10, r2: 1 },
-      ],
-    };
-    const value = offsetShortcut([40, 30], fitted, manifest.slipWindowBounds.max);
-    assert.equal(value, '2.51');
-    for (const window of convertWindows(Number(value), [30, 40], fitted.coefficients)) {
-      assert.equal(rangeFlag(window, manifest.slipWindowBounds), 'in_range');
+  test('the shared cap rounds down within every selected geometric window', () => {
+    const max = 5.0135;
+    const value = offsetShortcut([40, 30], max);
+    assert.equal(value, '2.5');
+    for (const window of convertWindows(Number(value), [30, 40])) {
+      assert.equal(rangeFlag(window, { max, recordingStep: 0.0001 }), 'in_range');
     }
-    assert.equal(offsetShortcut([40], fitted, manifest.slipWindowBounds.max), '3.22');
+    assert.equal(offsetShortcut([40], max), '3.22');
+    assert.equal(offsetShortcut([30], 5), '2.5');
+    assert.equal(offsetShortcut([30], 0), '0');
+    assert.equal(offsetShortcut([30], 2000), '1000');
   });
 
-  test('no shortcut is offered without complete positive coefficients', () => {
-    assert.equal(offsetShortcut([], regression, 5), null);
-    assert.equal(offsetShortcut([999], regression, 5), null);
-    for (const slope of [0, -0.5, Number.NaN, Number.POSITIVE_INFINITY]) {
-      const bad = { ...regression, coefficients: [{ faultDip: 30, slope, intercept: 0, n: 10, r2: 1 }] };
-      assert.equal(offsetShortcut([30], bad, 5), null);
-    }
-  });
-
-  test('generated shortcuts obey the same inclusive 1000 m offset bound as typing', () => {
-    const fitted = (slope: number): Regression => ({
-      ...regression,
-      coefficients: [{ faultDip: 30, slope, intercept: 0, n: 10, r2: 1 }],
-    });
-    assert.equal(offsetShortcut([30], fitted(200), 5), '1000');
-    assert.equal(offsetShortcut([30], fitted(300), 5), null);
-  });
-
-  test('an upper coverage shortcut preserves a lower-end coverage warning', () => {
-    const fitted: Regression = {
-      ...regression,
-      coefficients: [{ faultDip: 30, slope: 0.5, intercept: 1, n: 10, r2: 1 }],
-    };
-    const value = offsetShortcut([30], fitted, 5);
-    assert.equal(value, '3.5');
-    const [window] = convertWindows(Number(value), [30], fitted.coefficients);
-    assert.deepEqual(window, { faultDip: 30, lo: -2, hi: 5 });
-    assert.equal(rangeFlag(window, { max: 5, recordingStep: 0.0001 }), 'partly_out');
-  });
-
-  test('finite coefficients cannot offer a shortcut with nonfinite cap or back-projection', () => {
-    const fitted = (slope: number, intercept: number): Regression => ({
-      ...regression,
-      coefficients: [{ faultDip: 30, slope, intercept, n: 10, r2: 1 }],
-    });
-    // Multiplication overflows before an offset can be offered.
-    assert.equal(offsetShortcut([30], fitted(Number.MAX_VALUE, 0), 5), null);
-    // The cap is the finite value 1, but its zero-offset endpoint
-    // back-projects to -Infinity. A syntactically valid cap is insufficient.
-    assert.equal(offsetShortcut([30], fitted(Number.MIN_VALUE, 1), 5), null);
+  test('no shortcut is offered for an invalid angle, limit or entry', () => {
+    assert.equal(offsetShortcut([], 5), null);
+    for (const dip of [NaN, Infinity, -20, 0, 999]) assert.equal(offsetShortcut([dip], 5), null);
+    for (const max of [NaN, Infinity, -1, 3000, Number.MAX_VALUE]) assert.equal(offsetShortcut([30], max), null);
   });
 });
 

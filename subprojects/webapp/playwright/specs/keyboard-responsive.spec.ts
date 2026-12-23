@@ -6,7 +6,9 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   MEASUREMENTS,
   Net,
+  checkbox,
   clearRecorded,
+  expectCount,
   gotoScenario,
   installRecorder,
   manifest,
@@ -224,8 +226,20 @@ test('mid-edit: a field export arriving during an edit keeps the draft, caret, f
   await expect(page.locator('#gre-summary')).toContainText(' · slip 0–2.5 m · ');
 });
 
-test('empty-state focus: an offset of 0 committed by clicking panel 1’s Cumulative radio focuses #gre-state', async ({ page }) => {
+test('zero offset includes each trial’s unclassified starting stage', async ({ page }) => {
   await gotoScenario(page);
+  await page.locator('input[name="gre-entry-mode"][value="offset"]').check();
+  await page.locator('#gre-offset-max').fill('0');
+  await page.locator('#gre-offset-max').press('Enter');
+  await expectCount(page, manifest().counts.trials);
+  await expect(page.locator('#gre-assist-body')).toContainText('fault slip 0.00–0.00 m');
+});
+
+test('empty-state focus: filtering out unclassified stages at zero offset focuses #gre-state', async ({ page }) => {
+  await gotoScenario(page);
+  // A specific class selection excludes the unclassified starting stages.
+  await checkbox(page, 'fieldset.gre-scarp-filter', 'Simple').uncheck();
+  await settle(page);
   await page.locator('input[name="gre-entry-mode"][value="offset"]').check();
   await page.locator('#gre-offset-max').fill('0');
   await page.locator('input[name="gre-scarp_height-view"][value="cumulative"]').click();

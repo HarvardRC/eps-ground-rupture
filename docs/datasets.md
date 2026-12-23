@@ -142,8 +142,15 @@ Notes:
 - `IdE` is a YYYYMMDD integer event id, not a date, despite what type
   inference does with it.
 
-Columns the dashboards use: `eq_name`, `FNC` (fault-normal component),
-`SH` (scarp height), `Latitude`, `Longitude`.
+The dashboards use `eq_name`, `FNC` (fault-normal horizontal component),
+`SH` (scarp height), `Latitude` and `Longitude`. SURE's `FNC` measures
+horizontal displacement perpendicular to the fault trace. In
+`unified_observations` and `historic_events`, **read `dzw` together with
+`source`**. A SURE row carries that displacement in the shared plotting
+column. Only FDHI and Kern County supply field widths. The workbooks
+identify the source quantity on each field mark. In `field_export`, the
+corresponding SURE rows carry `source_quantity = 'FNC'` and
+`limited_comparison = true`.
 
 ## Kern County (`Combine_BuwaldaFDHI_KernSDC.csv`)
 

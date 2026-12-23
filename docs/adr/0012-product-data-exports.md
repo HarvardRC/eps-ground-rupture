@@ -4,6 +4,10 @@
 - **Date**: 2026-10-15 (drafted with the HLDD, `docs/app/hldd.md`); rewritten in plain language and accepted 2026-10-28
 - **Deciders**: Michael Bouzinier (project owner)
 
+**Amendment for review, 2026-12-23.** [ADR-0023](0023-geometric-offset.md)
+replaces the fitted conversion in the Explorer. The published data-v1
+artifacts and their historical checks remain intact.
+
 ## Context
 
 The product needs compact, versioned data files made for it, because

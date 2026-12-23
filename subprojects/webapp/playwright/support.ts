@@ -94,6 +94,8 @@ export interface GoldenScenario {
     | readonly {
         readonly fault_dip: number;
         readonly range_flag: string;
+        readonly window_lo: number;
+        readonly window_hi: number;
         readonly window_lo_display: string;
         readonly window_hi_display: string;
       }[]
@@ -111,7 +113,16 @@ let references: References | null = null;
 /** The pinned reference results (§3.6) from the served tree, SHA-256 re-verified against the pointer, gunzipped with node:zlib. */
 export function reference(): References {
   if (references === null) {
-    references = JSON.parse(gunzipSync(servedData(pointerName('references-'))).toString('utf8')) as References;
+    const pinned = JSON.parse(gunzipSync(servedData(pointerName('references-'))).toString('utf8')) as References;
+    // data-v1's GS-1 predates ADR-0023. Tie the independent geometric
+    // reference to the exact same uncompressed scenario before using it.
+    const geometry = JSON.parse(readFileSync(join(WEBAPP_DIR, 'test', 'snapshots', 'geometry-reference.json'), 'utf8')) as References & { scenario_sha256: string };
+    const replacement = geometry.scenarios[0];
+    if (geometry.export_version !== pinned.export_version || replacement?.id !== 'GS-1' ||
+        geometry.scenario_sha256 !== sha256(gunzipSync(servedData(pointerName('scenario-'))))) {
+      throw new Error('Regenerate the geometric GS-1 reference for this scenario export.');
+    }
+    references = { ...pinned, scenarios: pinned.scenarios.map(item => item.id === 'GS-1' ? replacement : item) };
   }
   return references;
 }
@@ -124,6 +135,7 @@ export function gs(id: string): GoldenScenario {
 }
 
 export interface ServedManifest {
+  readonly counts: { readonly trials: number };
   readonly export_version: string;
   readonly export_date: string;
   readonly files: { readonly field_export: string; readonly regression_export: string; readonly scenario_artifact: string };

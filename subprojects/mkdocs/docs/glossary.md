@@ -41,7 +41,7 @@ Everything below is the vocabulary needed to read that.
 | **DZW** | Deformation Zone Width | How wide the disturbed ground is, in the simulations. |
 | **FZW** | Fault Zone Width | The field record's width measurement. |
 | **VS** | Vertical Separation | The field record's vertical-offset measurement. |
-| **FNC** | Fault-Normal Component | Displacement measured perpendicular to the fault trace. |
+| **FNC** | Fault-Normal Component | [Horizontal displacement](#fnc) across the fault in the SURE database. |
 | **SH** | Scarp Height | Height of the step at the surface. |
 | **Us** | — | Scarp height, in the paper's notation. |
 | **Ud** | — | Vertical uplift on the fault at depth. The dataset column `VD_HW` holds the same quantity. |
@@ -102,10 +102,10 @@ Everything below is the vocabulary needed to read that.
   fault would hang a lamp on one wall and stand on the other.
 
 **Fault dip (fault angle)** { #fault-dip }
-: The angle of the fault plane measured from horizontal. It describes the
-  fault's orientation. Fault dip is distinct from scarp dip. 20° is
-  gently inclined; 70° is close to vertical. The simulations cover 20, 30,
-  40, 45, 50, 60 and 70 degrees.
+: How steeply the fault is tilted, measured in degrees from horizontal.
+  In this study, faults are shallow at 20° and 30°, moderately dipping
+  at 40° and 45°, and steep at 50° or more. The steep angles tested were
+  50°, 60° and 70°. Fault dip is distinct from scarp dip.
 
 **Fault slip** { #slip }
 : The displacement observed between the two sides of a fault as they move
@@ -161,6 +161,10 @@ Figure 5 is the real thing — see [The paper](paper.md).*
   height, so a pressure ridge can include uplift above the undeformed
   (flat) hanging-wall surface. Scarp height is therefore not always the
   same as the vertical displacement across the fault.[^measured]
+  In data-v1, every negative scarp height occurs at less than 0.5 m of
+  [fault slip](#slip). Small negative heights can reflect particle-scale
+  resolution, smoothing, or compaction at low slip. The recorded values
+  are retained.
 
 **Deformation zone width (DZW)** { #dzw }
 : The width of the primary surface-rupture deformation zone across the
@@ -207,6 +211,12 @@ These are the experiment settings, and they appear as dashboard controls.
 : Whether the sediment is one uniform material top to bottom
   (*homogeneous*), or layered with different strengths (*heterogeneous*, for
   example a cohesive crust over weaker material).
+  Random Heterogeneous and Alternating Strong-Weak are case studies of
+  conditions engineers may encounter in the field. Both cover only dense
+  sediment 10 m deep. The study tested randomly varying strength at all
+  seven fault angles and alternating strong and weak layers at 20°, 40°
+  and 60° only. These examples cannot represent the full range of
+  layered ground.
 
 **Cohesion** { #cohesion }
 : How strongly the simulated particles are bonded to one another — the
@@ -231,11 +241,14 @@ not map one-to-one onto the simulations'.
 : The vertical offset across a rupture measured in the field — how much
   higher one side ended up than the other.
 
-**Fault-normal component (FNC)** { #fnc }
-: The horizontal part of the displacement, measured perpendicular to the
-  line of the fault at the surface — how much the two sides moved *apart or
-  together* rather than *up*. Recorded by the SURE compilation, and the
-  subject of one panel on the
+**Fault-normal horizontal component (FNC)** { #fnc }
+: The [SURE](#sure) database's fault-normal horizontal component measures
+  how far the two sides moved together or apart, perpendicular to the
+  line of the fault at the surface. [Distributions](dashboards/distributions.md)
+  and [Model vs reality](dashboards/model-vs-reality.md) flag this
+  displacement separately when comparing it with simulated widths.
+  [Deformation zone width](#dzw) measures the span of disturbed ground,
+  a different quantity. SURE displacements also appear on the
   [per-event boxplots](dashboards/per-event-boxplots.md).
 
 | Simulation | Field record | Relationship |
@@ -309,7 +322,7 @@ outside these categories.
 : "A worldwide and unified database of surface ruptures … for fault
   displacement hazard analyses" — a public compilation of surface-rupture
   observations across many historical earthquakes.[^sure] It is the source
-  of the fault-normal-component and scarp-height panels on the
+  of the [fault-normal horizontal component](#fnc) and scarp-height panels on the
   [per-event boxplots](dashboards/per-event-boxplots.md), and its
   measurements appear as reference lines on the
   [distributions](dashboards/distributions.md) histograms. Note the database
@@ -333,7 +346,7 @@ This is the part that makes the dashboards click.
   angle *d*, the *vertical* part of that movement is `1 × sin(d)`. A shallow
   20° fault turns only about a third of its slip into uplift; a steep 70°
   fault turns almost all of it into uplift. Fitting each dip's simulations
-  separately recovers exactly this — fitted slopes of 0.34, 0.50, 0.65,
+  separately gives nearly the same result — fitted slopes of 0.34, 0.50, 0.65,
   0.71, 0.77, 0.87 and 0.94 for dips of 20° to 70°, against sines of 0.34,
   0.50, 0.64, 0.71, 0.77, 0.87 and 0.94.[^fits] That is a consistency check
   rather than a discovery: the simulations drive the hanging wall along a
@@ -341,17 +354,22 @@ This is the part that makes the dashboards click.
   relationship because it lets model and field be compared directly.[^eq2]
 
 **Running it backwards (back-projection)** { #back-projection }
-: Because the relationship is so tight, it can be inverted: given a vertical
-  displacement measured in the field, estimate the slip that must have
-  produced it — `slip = (vertical − intercept) / slope` for the fit at the
-  chosen fault dip. The [slip regression](dashboards/slip-regression.md)
-  dashboard does exactly this, and lets you vary the dip. The paper does this for Kern County and arrives at up to about
-  3 m of near-surface slip, consistent with independent published
-  estimates.[^kern] One assumption rides along — what is measured in the
-  field is scarp height, and the inversion treats that as equal to vertical
-  displacement.[^kern] For simple and monoclinal scarps that holds closely;
-  for pressure ridges scarp height runs higher, which is what Us − Ud
-  measures.
+: The [Explorer](explore.md) uses geometry to estimate fault slip from a
+  vertical surface offset. For each selected fault angle it calculates
+  `slip = vertical offset / sin(fault dip)`. At 30°, the vertical movement
+  is half the slip, so a 1 m offset gives an estimate of 2 m of slip.
+
+    The [slip regression](dashboards/slip-regression.md) dashboard uses
+    the line fitted to the simulations at the chosen angle. It calculates
+    `slip = (vertical displacement − intercept) / slope`. The two methods
+    can give slightly different estimates.
+
+    The paper estimates up to about 3 m of near-surface slip for Kern
+    County, consistent with independent estimates.[^kern] Using scarp
+    height as the vertical displacement assumes the two are equal. This
+    holds closely for simple and monoclinal scarps. A pressure ridge can
+    rise higher, so using its full height can overestimate slip. See
+    [additional uplift](#us-ud).
 
 **Magnitude** { #magnitude }
 : A measure of an earthquake's total energy, on a logarithmic scale — each

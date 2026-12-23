@@ -1,10 +1,8 @@
 // The guided page owns its interaction state. Scientific selection,
 // statistics, chart geometry, and downloads remain shared with /scenario/.
 import * as config from '../config';
-import { convertWindows, rangeFlag } from '../convert/convert';
+import { convertWindows, rangeFlag, verticalFraction } from '../convert/convert';
 import type { Vintage } from '../decode/decode';
-import type { Regression } from '../decode/fields';
-import { storedBounds } from '../engine/query';
 import type { VersionStamps } from '../download/package';
 import { readDecimal, compareDecimals } from '../state/parse';
 import { defaultDisplayState, type MeasurementName, type SedimentPair } from '../state/state';
@@ -21,7 +19,7 @@ import { statsRows, unclassifiedLine } from '../views/stats-table';
 import { computeResult } from './compute';
 import { rasterizeSvg } from './rasterize';
 import { guidedArchive } from './report';
-import { CHART_EXPORT_BUTTON, CHART_EXPORT_FAILED, CHART_EXPORT_READY, CHART_SIDECAR_BLOCKED, DOWNLOAD_CONTENTS, DOWNLOAD_FAILED, matchingStages, measurementsUsed, NEGATIVE_HEIGHT_NOTE, negativeHeights, REPORT_FAILED } from './wording';
+import { CHART_EXPORT_BUTTON, CHART_EXPORT_FAILED, CHART_EXPORT_READY, CHART_SIDECAR_BLOCKED, DOWNLOAD_CONTENTS, DOWNLOAD_FAILED, matchingStages, measurementsUsed, NEGATIVE_HEIGHT_NOTE, negativeHeights, PROFILE_CASE_STUDIES, REPORT_FAILED } from './wording';
 import { buildChartExport, caveatTexts, type ChartKind } from './chart-export';
 import { densityOrder, densityRank, panelCoverageNotes, resultsBlock, RESULTS_COVERAGE_HEADING, REVIEW_COVERAGE_HEADING, REVIEW_COVERAGE_HINT, REVIEW_REST, reviewLines, siteNote } from './coverage';
 import { DEFINITIONS, type DefinitionKey } from './glossary';
@@ -33,7 +31,6 @@ import { echoText, FULL_RANGE, fullRangeName, isRangeField, RANGE_EMPTY_HINT, RA
 export interface ExplorerOptions {
   vintage: Vintage;
   stamps: VersionStamps;
-  loadRegression(): Promise<Regression>;
   signal: AbortSignal;
   /** The tab's session storage, or null when it is unavailable (guided DDD §9.2). */
   storage: Storage | null;
@@ -174,9 +171,6 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
   let restoreError = '';
   // The one-time width log-scale off-adjustment status (guided DDD §9.3).
   let logOffNotice = false;
-  let regression: Regression | null = null;
-  let regressionPromise: Promise<boolean> | null = null;
-  let regressionError = '';
   let busy = false;
   /** The download's own busy flag (§13.1), released when delivery or failure settles. */
   let downloading = false;
@@ -579,22 +573,16 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
   }
 
   function siteView(): string {
-    return `${heading('Describe the geological site conditions', 'Choose one or more values for each condition.')}${sampleNoticeView()}<div class="gx-site-grid">${rangeGroup('faultDip', 'Fault angle', `How steeply the fault is dipping, measured from the horizontal. Also called fault dip. ${RANGE_IF_UNKNOWN}`, 'fault-dip')}${rangeGroup('depth', 'Sediment depth', `Thickness of the sediment above bedrock. ${RANGE_IF_UNKNOWN}`, 'sediment-depth')}${siteGroup('density', 'Sediment density', `How tightly the sediment is packed. ${IF_UNKNOWN}`, 'sediment-strength')}${siteGroup('sediment', 'Sediment strength and structure', `Choose uniform material or a layered profile. You can include more than one possibility. ${IF_UNKNOWN}`, 'set')}</div>${readiness('site')}<footer class="gx-footer">${button('intro', 'Back')}${reached.has('review') && !sampleWalk ? button('review', 'Return to review', true) : `<div>${reached.has('review') ? button('review', 'Return to review') : ''}${button('site-next', 'Continue to fault slip', true)}</div>`}</footer>`;
+    return `${heading('Describe the geological site conditions', 'Choose one or more values for each condition.')}${sampleNoticeView()}<div class="gx-site-grid">${rangeGroup('faultDip', 'Fault angle', `How steeply the fault is dipping, measured from the horizontal. Also called fault dip. ${RANGE_IF_UNKNOWN}`, 'fault-dip')}${rangeGroup('depth', 'Sediment depth', `Thickness of the sediment above bedrock. ${RANGE_IF_UNKNOWN}`, 'sediment-depth')}${siteGroup('density', 'Sediment density', `How tightly the sediment is packed. ${IF_UNKNOWN}`, 'sediment-strength')}${siteGroup('sediment', 'Sediment strength and structure', `Choose uniform material or a layered profile. ${PROFILE_CASE_STUDIES} You can include more than one possibility. ${IF_UNKNOWN}`, 'set')}</div>${readiness('site')}<footer class="gx-footer">${button('intro', 'Back')}${reached.has('review') && !sampleWalk ? button('review', 'Return to review', true) : `<div>${reached.has('review') ? button('review', 'Return to review') : ''}${button('site-next', 'Continue to fault slip', true)}</div>`}</footer>`;
   }
 
   function numeric(field: 'slipMin' | 'slipMax' | 'offsetMax', label: string, required: boolean): string {
     return `<div class="gx-numeric"><label for="gx-${field}">${label} (m)${required ? ' <span class="gx-required">Required</span>' : ''}</label><div class="gx-stepper">${button('minus', '−', false, `data-field="${field}" aria-label="Decrease ${label.toLowerCase()} by 0.1 m"`)}<input type="text" inputmode="decimal" autocomplete="off" id="gx-${field}" data-number="${field}" value="${escape(draft[field])}" aria-describedby="gx-error-${field} gx-feedback-${field}" ${issue(field) ? 'aria-invalid="true"' : ''} required>${button('plus', '+', false, `data-field="${field}" aria-label="Increase ${label.toLowerCase()} by 0.1 m"`)}</div>${issueHtml(field)}<p class="gx-field-error" id="gx-feedback-${field}" hidden></p></div>`;
   }
 
-  function regressionStatus(): string {
-    if (regression) return '';
-    if (regressionPromise) return '<p class="gx-hint" role="status">Loading the offset conversion…</p>';
-    return `<div class="gx-warning"><p>${escape(regressionError || 'The offset conversion is not loaded yet.')}</p>${button('retry-regression', 'Retry offset conversion')}</div>`;
-  }
-
   function movementView(): string {
-    const shortcut = regression ? offsetShortcut(draft.faultDip, regression, manifest.slipWindowBounds.max) : null;
-    return `${heading('Specify fault slip or surface offset', 'Choose what you want to specify, then enter the range you want to investigate.')}${sampleNoticeView()}<fieldset class="gx-modes"><legend>What are you specifying?</legend><label><input type="radio" id="gx-mode-slip" name="gx-mode" value="slip" ${draft.mode === 'slip' ? 'checked' : ''}><span><strong>Fault slip at depth</strong><span>Movement of one side relative to the other along the fault plane.</span></span></label><label><input type="radio" id="gx-mode-offset" name="gx-mode" value="offset" ${draft.mode === 'offset' ? 'checked' : ''}><span><strong>Vertical surface offset</strong><span>The vertical difference across the rupture at the ground surface.</span></span></label></fieldset><p class="gx-hint">Your entries are kept when you switch modes.</p>${sampleFill && sampleModeNote ? `<p class="gx-sample-mode-note" id="gx-sample-mode-note">${escape(MODE_NOTE)}</p>` : ''}${draft.mode === 'slip' ? `<section class="gx-movement"><h3>${term('slip', 'Fault-slip range')}</h3><p>Modeled fault slip: ${escape(manifest.slipWindowBounds.min)}–${escape(manifest.slipWindowBounds.max)} m. Stages are recorded about every ${displayRound(manifest.stageSpacing.mean, 2)} m of slip.</p>${help('What is fault slip?', FAULT_SLIP_HELP, 'slip')}<div class="gx-number-row">${numeric('slipMin', 'Minimum', true)}${numeric('slipMax', 'Maximum', true)}</div>${annotationSlot('slip')}${button('slip-shortcut', 'Set maximum to 5 m')}</section>` : `<section class="gx-movement"><h3>${term('offset', 'Surface-offset range')}</h3><p>The range starts at 0 m and ends at the maximum you enter.</p>${help('How is surface offset related to fault slip?', 'Surface offset is a vertical difference at the ground surface. The app estimates a corresponding fault-slip range for each selected fault angle; pressure ridges can make that estimate too large.', 'vertical-separation')}${numeric('offsetMax', 'Maximum', true)}${annotationSlot('offsetMax')}${regression ? (shortcut !== null ? button('offset-shortcut', `Set maximum to ${escape(shortcut)} m`) : '') : regressionStatus()}<div id="gx-offset-feedback"></div></section>`}<p class="gx-hint gx-spaced">Type a value or use − / + to change it by 0.1 m. The maximum buttons use the modeled coverage; they are not recommendations for your site.</p><p>${link('../dashboards/slip-regression/', 'See the slip-regression dashboard')} for the broader simulation relationship.</p>${readiness('movement')}<footer class="gx-footer">${button('site', 'Back')}${button('review', reached.has('review') ? 'Return to review' : 'Review scenario', true)}</footer>`;
+    const shortcut = offsetShortcut(draft.faultDip, manifest.slipWindowBounds.max);
+    return `${heading('Specify fault slip or surface offset', 'Choose what you want to specify, then enter the range you want to investigate.')}${sampleNoticeView()}<fieldset class="gx-modes"><legend>What are you specifying?</legend><label><input type="radio" id="gx-mode-slip" name="gx-mode" value="slip" ${draft.mode === 'slip' ? 'checked' : ''}><span><strong>Fault slip at depth</strong><span>Movement of one side relative to the other along the fault plane.</span></span></label><label><input type="radio" id="gx-mode-offset" name="gx-mode" value="offset" ${draft.mode === 'offset' ? 'checked' : ''}><span><strong>Vertical surface offset</strong><span>The vertical difference across the rupture at the ground surface.</span></span></label></fieldset><p class="gx-hint">Your entries are kept when you switch modes.</p>${sampleFill && sampleModeNote ? `<p class="gx-sample-mode-note" id="gx-sample-mode-note">${escape(MODE_NOTE)}</p>` : ''}${draft.mode === 'slip' ? `<section class="gx-movement"><h3>${term('slip', 'Fault-slip range')}</h3><p>Modeled fault slip: ${escape(manifest.slipWindowBounds.min)}–${escape(manifest.slipWindowBounds.max)} m. Stages are recorded about every ${displayRound(manifest.stageSpacing.mean, 2)} m of slip.</p>${help('What is fault slip?', FAULT_SLIP_HELP, 'slip')}<div class="gx-number-row">${numeric('slipMin', 'Minimum', true)}${numeric('slipMax', 'Maximum', true)}</div>${annotationSlot('slip')}${button('slip-shortcut', 'Set maximum to 5 m')}</section>` : `<section class="gx-movement"><h3>${term('offset', 'Surface-offset range')}</h3><p>The range starts at 0 m and ends at the maximum you enter.</p>${help('How is surface offset related to fault slip?', 'Surface offset is a vertical difference at the ground surface. For each fault angle, divide the offset by the sine of that angle. At 30°, half the movement along the fault is vertical, so 1 m of offset suggests 2 m of slip. Pressure ridges can make this estimate too large.', 'vertical-separation')}${numeric('offsetMax', 'Maximum', true)}${annotationSlot('offsetMax')}${shortcut !== null ? button('offset-shortcut', `Set maximum to ${escape(shortcut)} m`) : ''}<div id="gx-offset-feedback"></div></section>`}<p class="gx-hint gx-spaced">Type a value or use − / + to change it by 0.1 m. The maximum buttons use the modeled coverage; they are not recommendations for your site.</p><p>${link('../dashboards/slip-regression/', 'See the slip-regression dashboard')} for the broader simulation relationship.</p>${readiness('movement')}<footer class="gx-footer">${button('site', 'Back')}${button('review', reached.has('review') ? 'Return to review' : 'Review scenario', true)}</footer>`;
   }
 
   function selectionSummary(value: Draft): string {
@@ -611,28 +599,21 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
 
   /** The offset conversion: its table and hint, its partial-coverage warning, or both (the default). */
   function coverage(value: Draft, part: 'all' | 'table' | 'warning' = 'all'): string {
-    if (value.mode !== 'offset' || !regression) return '';
+    if (value.mode !== 'offset') return '';
     const number = readDecimal(value.offsetMax);
     if (number.kind !== 'decimal') return '';
-    const windows = convertWindows(Number(number.value), value.faultDip, regression.coefficients);
+    const windows = convertWindows(Number(number.value), value.faultDip);
     const rows = windows.map(w => {
       const flag = rangeFlag(w, manifest.slipWindowBounds);
       return `<tr><th scope="row">${w.faultDip}°</th><td>≈ ${displayRound(w.lo, 2)}–${displayRound(w.hi, 2)} m</td><td>${flag === 'in_range' ? 'Within range' : flag === 'partly_out' ? 'Partly covered' : 'Outside modeled range'}</td></tr>`;
     }).join('');
     const warnings = windows.filter(w => rangeFlag(w, manifest.slipWindowBounds) !== 'in_range').map(w => {
-      const [lo, hi] = storedBounds(w.lo, w.hi, manifest.slipWindowBounds.recordingStep);
-      const max = Math.round(manifest.slipWindowBounds.max / manifest.slipWindowBounds.recordingStep);
-      const coefficient = regression!.coefficients.find(c => c.faultDip === w.faultDip)!;
-      const cap = coefficient.slope * manifest.slipWindowBounds.max + coefficient.intercept;
-      if (hi < 0) return `<p>At ${w.faultDip}°, the estimated slip range lies entirely below 0 m, outside the modeled range. There are no matching stages for this angle.</p>`;
-      if (lo > max) return `<p>At ${w.faultDip}°, the estimated slip range lies entirely above the modeled maximum. There are no matching stages for this angle.</p>`;
-      const lower = lo < 0 ? `Part of the estimated slip range lies below 0 m, outside the modeled range. ` : '';
-      const upper = hi > max ? `The simulations cover offsets up to approximately ${displayRound(Math.max(0, cap), 2)} m; your ${escape(value.offsetMax)} m maximum exceeds that coverage.` : '';
-      return `<p>At ${w.faultDip}°: ${lower}${upper}</p>`;
+      const cap = verticalFraction(w.faultDip) * manifest.slipWindowBounds.max;
+      return `<p>At ${w.faultDip}°, the simulations cover offsets up to approximately ${displayRound(cap, 2)} m. Your ${escape(value.offsetMax)} m maximum exceeds that coverage.</p>`;
     }).join('');
     const warningHtml = warnings ? `<div class="gx-warning"><strong>The simulations do not cover the full requested range</strong>${warnings}<p>Results describe only the part covered by the simulations.</p></div>` : '';
     if (part === 'warning') return warningHtml;
-    return `<h4>Estimated fault slip at depth</h4><table class="gx-conversions"><thead><tr><th>Fault angle</th><th>Slip range</th><th>Coverage</th></tr></thead><tbody>${rows}</tbody></table><p class="gx-hint">Modeled slip: ${escape(manifest.slipWindowBounds.min)}–${escape(manifest.slipWindowBounds.max)} m. Conversion is approximate. Pressure ridges can cause it to overestimate fault slip. ${glossary('back-projection', 'How offset is converted to slip')}</p>${part === 'all' ? warningHtml : ''}`;
+    return `<h4>Estimated fault slip at depth</h4><table class="gx-conversions"><thead><tr><th>Fault angle</th><th>Slip range</th><th>Coverage</th></tr></thead><tbody>${rows}</tbody></table><p class="gx-hint">Modeled slip: ${escape(manifest.slipWindowBounds.min)}–${escape(manifest.slipWindowBounds.max)} m. Estimated slip = vertical offset ÷ sin(fault angle). Conversion is approximate. Pressure ridges can cause it to overestimate fault slip. ${glossary('back-projection', 'How offset is converted to slip')}</p>${part === 'all' ? warningHtml : ''}`;
   }
 
   /**
@@ -772,11 +753,11 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
       input.classList.toggle('gx-over-range', warn);
     }
     const offset = $('#gx-offset-feedback');
-    if (offset && regression) {
+    if (offset) {
       offset.innerHTML = coverage(draft);
       const reading = readDecimal(draft.offsetMax);
       const input = $<HTMLInputElement>('#gx-offsetMax');
-      const warn = reading.kind === 'decimal' && convertWindows(Number(reading.value), draft.faultDip, regression.coefficients).some(window => rangeFlag(window, manifest.slipWindowBounds) !== 'in_range');
+      const warn = reading.kind === 'decimal' && convertWindows(Number(reading.value), draft.faultDip).some(window => rangeFlag(window, manifest.slipWindowBounds) !== 'in_range');
       input?.classList.toggle('gx-over-range', warn);
       if (input) input.setAttribute('aria-describedby', 'gx-error-offsetMax gx-offset-feedback');
     }
@@ -901,15 +882,10 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
     busy = true; restoring = true; restoreError = ''; render();
     const checked = validateDraft(target, manifest);
     if (!checked.scenario) { busy = false; restoring = false; restoreError = 'The results of your confirmed scenario could not be recalculated.'; render(); return; }
-    if (target.mode === 'offset') {
-      const loaded = await ensureRegression();
-      if (superseded()) return;
-      if (!loaded) { busy = false; restoring = false; restoreError = 'The offset-conversion data could not be loaded, so the results of your confirmed scenario could not be recalculated.'; render(); return; }
-    }
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     if (superseded()) return;
     try {
-      const computed = computeResult(vintage, checked.scenario, sequence + 1, regression);
+      const computed = computeResult(vintage, checked.scenario, sequence + 1);
       confirmed = target; result = computed; sequence += 1; busy = false; restoring = false; restoreTarget = null; restoreError = '';
       adjustLogScale(computed);
       restoredNotice = true;
@@ -975,10 +951,8 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
   }
 
   /**
-   * Cancel pending async work (§9.2, step 3: a restore in flight is cancelled
-   * exactly as a review request). A pending restore releases its busy state
-   * here rather than when its conversion fetch settles, so Show results is
-   * available at once; its late continuation then leaves every shared flag alone.
+   * Release an interrupted restore immediately. Its animation-frame
+   * continuation checks navigationVersion before committing results.
    */
   function invalidate(): void {
     navigationVersion += 1;
@@ -997,28 +971,6 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
     // Staying on it (its own entry in the step list) keeps the attempt.
     if (next !== step) issues = issues.filter(item => item.step !== step);
     step = next; reached.add(next); generalError = ''; alert.textContent = ''; render('gx-heading', true);
-    if (next === 'movement' && draft.mode === 'offset') void ensureRegression();
-  }
-
-  async function ensureRegression(): Promise<boolean> {
-    if (regression) return true;
-    if (regressionPromise) return regressionPromise;
-    regressionError = '';
-    const pending = options.loadRegression().then(value => {
-      if (!alive()) return false;
-      regression = value; regressionError = ''; return true;
-    }).catch(error => {
-      if (!alive()) return false;
-      console.error('Guided offset conversion:', error);
-      regressionError = 'The offset-conversion data could not be loaded. Retry, or use fault-slip entry. Your entries have been kept.';
-      alert.textContent = regressionError; return false;
-    }).finally(() => {
-      if (regressionPromise === pending) regressionPromise = null;
-      if (alive() && (step === 'movement' || step === 'review')) render();
-    });
-    regressionPromise = pending;
-    if (alive() && step === 'movement') render();
-    return pending;
   }
 
   function showIssues(found: Issue[]): void {
@@ -1041,23 +993,14 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
     }
   }
 
-  async function goReview(): Promise<void> {
+  function goReview(): void {
     const guideWasActive = guideIndex !== null;
     guideIndex = null;
     if (guideWasActive) render();
-    const version = navigationVersion;
     generalError = '';
     const judgment = validateDraft(draft, manifest);
     if (judgment.issues.length) { showIssues(judgment.issues); return; }
     issues = [];
-    if (draft.mode === 'offset') {
-      const loaded = await ensureRegression();
-      if (!alive() || version !== navigationVersion) return;
-      if (!loaded) { setStep('movement'); return; }
-    }
-    if (!alive() || version !== navigationVersion) return;
-    const latest = validateDraft(draft, manifest);
-    if (latest.issues.length) { showIssues(latest.issues); return; }
     setStep('review');
   }
 
@@ -1066,11 +1009,6 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
     const version = navigationVersion;
     const judgment = validateDraft(draft, manifest);
     if (!judgment.scenario) { showIssues(judgment.issues); return; }
-    if (draft.mode === 'offset') {
-      const loaded = await ensureRegression();
-      if (!alive() || version !== navigationVersion) return;
-      if (!loaded) { setStep('movement'); return; }
-    }
     if (!alive() || version !== navigationVersion) return;
     busy = true; generalError = ''; render();
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -1081,7 +1019,7 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
       const snapshot = cloneDraft(draft);
       const checked = validateDraft(snapshot, manifest);
       if (!checked.scenario) { busy = false; showIssues(checked.issues); return; }
-      const computed = computeResult(vintage, checked.scenario, sequence + 1, regression);
+      const computed = computeResult(vintage, checked.scenario, sequence + 1);
       confirmed = snapshot; confirmedFill = sampleFill ? { ...sampleFill } : null;
       result = computed; sequence += 1; busy = false; issues = []; refineOpen = false; guideIndex = null; alert.textContent = '';
       restoreTarget = null; restoring = false; restoreError = ''; restoredNotice = false; logOffNotice = false;
@@ -1291,15 +1229,15 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
       else if (action === 'site-next') {
         const invalid = validateDraft(draft, manifest).issues.filter(item => item.step === 'site');
         if (invalid.length) showIssues(invalid); else { issues = []; setStep('movement'); }
-      } else if (action === 'review') void goReview();
+      } else if (action === 'review') goReview();
       else if (action === 'confirm') void confirm();
-      else if (action === 'step') { const next = target.dataset.step as Step; if (next === 'review') void goReview(); else if (reached.has(next)) setStep(next); }
+      else if (action === 'step') { const next = target.dataset.step as Step; if (next === 'review') goReview(); else if (reached.has(next)) setStep(next); }
       else if (action === 'guide-start') { refineOpen = false; moveGuide(0); }
       else if (action === 'guide-exit') leaveGuide();
       else if (action === 'guide-back' && guideIndex !== null && guideIndex > 0) moveGuide((guideIndex - 1) as 0 | 1 | 2 | 3);
       else if (action === 'guide-next' && guideIndex !== null) {
         if (guideIndex < 4) moveGuide((guideIndex + 1) as 1 | 2 | 3 | 4);
-        else if (dirty()) void goReview();
+        else if (dirty()) goReview();
         else leaveGuide();
       }
       else if (action === 'refine') { refineOpen = !refineOpen; render(); }
@@ -1322,8 +1260,7 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
       else if (action === 'plus' || action === 'minus') { invalidate(); const field = target.dataset.field as 'slipMin' | 'slipMax' | 'offsetMax'; draft[field] = stepDecimal(draft[field], action === 'plus' ? 1 : -1); issues = issues.filter(item => item.field !== field); render(); status.textContent = `${field === 'slipMin' ? 'Minimum' : 'Maximum'}: ${draft[field]} m.`; }
       else if (action === 'full-range' && isRangeField(target.dataset.field ?? '')) { const field = target.dataset.field as RangeField; setRange(field, rangeValues(field)); }
       else if (action === 'slip-shortcut') { invalidate(); draft.slipMax = '5'; issues = issues.filter(item => item.field !== 'slipMax'); render('gx-slipMax'); }
-      else if (action === 'offset-shortcut' && regression) { invalidate(); const cap = offsetShortcut(draft.faultDip, regression, manifest.slipWindowBounds.max); if (cap !== null) draft.offsetMax = cap; issues = issues.filter(item => item.field !== 'offsetMax'); render('gx-offsetMax'); }
-      else if (action === 'retry-regression') { $('#gx-offsetMax')?.focus(); void ensureRegression(); }
+      else if (action === 'offset-shortcut') { invalidate(); const cap = offsetShortcut(draft.faultDip, manifest.slipWindowBounds.max); if (cap !== null) draft.offsetMax = cap; issues = issues.filter(item => item.field !== 'offsetMax'); render('gx-offsetMax'); }
       else if (action === 'download') void download();
       else if (action === 'chart-export') void exportChartImage();
     } catch (error) {
@@ -1397,7 +1334,7 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
       const noteNow = sampleFill !== null && !sampleModeNote;
       if (sampleFill) sampleModeNote = true;
       render();
-      if (noteNow) status.textContent = MODE_NOTE; if (draft.mode === 'offset') void ensureRegression(); return; }
+      if (noteNow) status.textContent = MODE_NOTE; return; }
     if (input.name === 'gx-population') { draft.population = input.value as Draft['population']; render(); return; }
     const field = input.dataset.all ?? input.dataset.choice;
     if (!field) return;
@@ -1501,6 +1438,5 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
     else if (found.kind === 'restore') applyRecord(found.record);
   }
   render();
-  if (((step as Step) === 'movement' || (step as Step) === 'review') && draft.mode === 'offset') void ensureRegression();
   if (restoreTarget) void restoreResults();
 }

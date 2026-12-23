@@ -12,9 +12,10 @@ covers a separate set of materials.
 1. May we use “Ridge” for “Pressure Ridge”, alongside “Ramp” for
    “Monoclinal” and “Step” for “Simple”? Can a crest stand above
    both sides without this being required for every pressure ridge?
-2. Do you prefer specific angles or “low-angle fault” to “shallow
-   fault”? Are the possible mechanisms illustrated in Lessons 3 and 4
-   appropriate for these examples?
+2. Are the possible mechanisms illustrated in Lessons 3 and 4
+   appropriate for these examples? [Kristen’s December reply](../../notes/research-group-questions.md)
+   clarified the words for fault dip and the context for 30°.
+   The explanation of the shapes still needs review.
 3. What does a collapse label at a single saved stage tell us? At
    stages 74, 76 and 98 in Lesson 2 the next label returns to Pressure
    Ridge. Is the distinction between the label and recovery clear?
@@ -109,7 +110,7 @@ Please flag any missing qualifications.
 | [Distributed shear](../../subprojects/mkdocs/docs/glossary.md#monoclinal) | Many small shifts spread across a band of ground. Imagine a stack of cards with each card slid a little farther than the one below. Together their edges make a slope. |
 | [Rock block](../../subprojects/mkdocs/docs/glossary.md#fault) | A large piece of rock that moves as a unit. A fault separates the two blocks in the drawings. |
 | [Surface rupture](../../subprojects/mkdocs/docs/glossary.md#scarp) | Movement along a fault reaches the ground surface. It can leave a crack, a step or a broader bend. |
-| [Fault angle · Fault dip](../../subprojects/mkdocs/docs/glossary.md#fault-dip) | How far the fault tilts up from a level line underground. A 20° fault is gentle and a 70° fault is steep. |
+| [Fault angle · Fault dip](../../subprojects/mkdocs/docs/glossary.md#fault-dip) | How steeply the fault is tilted, measured from horizontal. In these experiments, 20° and 30° are shallow, 40° and 45° are moderately dipping, and angles of 50° or more are steep. |
 | [Fault slip](../../subprojects/mkdocs/docs/glossary.md#slip) | How far the rocks slide past each other along the fault. Imagine a stripe crossing the break. Measure the gap between its two halves along the break. |
 | [Upward movement](../../subprojects/mkdocs/docs/glossary.md#vd-hw) | How far one block of rock rises relative to the other. If the block slides up a gentle slope, only a small part of the slide is upward. |
 | [Fault tip](../../subprojects/mkdocs/docs/glossary.md#unruptured-sediment) | The end of a fault. Here it means the upper end of the break that the researchers put into the model before any movement. |

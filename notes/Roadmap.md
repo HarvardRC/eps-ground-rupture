@@ -536,6 +536,10 @@ drills, is retired: the drills run against a stub `gh` instead.
   sign-off), naming the approved texts, the `data_tag`, and the
   `app.js` and `app.css` SHA-256s; a later change to any of them needs
   a new record.
+  [Kristen’s December reply](research-group-questions.md) resolves the
+  offset rule, dip terminology, negative-height note, SURE comparison
+  label and availability of the two case studies. She still needs to
+  check the language. Include these edits in the next wording review.
   The owner chose to include the unlisted course for review in
   0.4.1 with a notice and disclaimer. Also check the
   [course review inventory](../docs/app/morphology-review.md) and

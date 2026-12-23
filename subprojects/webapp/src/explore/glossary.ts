@@ -5,7 +5,7 @@
 export const DEFINITIONS = {
   faultDip: {
     source: 'fault-dip',
-    text: 'How steeply the fault is tilted, measured in degrees from horizontal. A smaller angle describes a shallower fault.',
+    text: 'How steeply the fault is tilted, measured in degrees from horizontal. In this study, faults are shallow at 20° and 30°, moderately dipping at 40° and 45°, and steep at 50° or more.',
   },
   depth: {
     source: 'sediment-depth',
@@ -25,7 +25,7 @@ export const DEFINITIONS = {
   },
   offset: {
     source: 'vertical-separation',
-    text: 'The vertical difference across a rupture at the ground surface: how much higher one side ends up than the other. This differs from movement along the fault underground.',
+    text: 'How much higher one side of a rupture ends up than the other at the ground surface. The Explorer estimates slip along the fault by dividing this offset by the sine of each selected fault angle.',
   },
   stages: {
     source: 'model-stage',

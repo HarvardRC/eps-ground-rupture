@@ -5,11 +5,11 @@
 // the reader supersedes it (G-16).
 
 import { expect, test } from '@playwright/test';
-import { pointer } from '../support';
+import { Net, pointer } from '../support';
 import {
   INTRO_HEADING, MOVEMENT_HEADING, RESULTS_HEADING, REVIEW_HEADING, SESSION_KEY, SITE_HEADING,
   action, confirmGolden, confirmedCount, countText, explorerReady, gotoExplore, heading, setChecked, expectStepClosed, stepButton, storedRecord,
-  REGRESSION, holdRegression, pickSample, settleFrames, typeEntry,
+  holdRestoreFrame, pickSample, settleFrames, typeEntry,
 } from '../explore-support';
 
 test.describe.configure({ timeout: 120_000 });
@@ -160,27 +160,43 @@ test('a save failing mid-session clears the older record, so reload starts fresh
   }
 });
 
+test('retrying the simulation data load restores the offset scenario without a regression request', async ({ page }) => {
+  const net = await new Net(page).install();
+  net.abort('regression-');
+  await gotoExplore(page);
+  const ref = await confirmGolden(page, 'GS-1');
+  net.fail404('scenario-');
+  await page.reload();
+  const loading = page.locator('#gre-explore .gx-loading');
+  await expect(loading.locator('[role="alert"]')).toContainText('could not be loaded or read');
+  await loading.getByRole('button', { name: 'Try loading again' }).click();
+  await explorerReady(page);
+  await expect(page.locator('.gx-restored')).toHaveText(RESTORED);
+  await expect(confirmedCount(page)).toHaveText(countText(ref.counts.matching_records));
+  expect(net.requested('regression-')).toBe(0);
+  await expect(page.locator('.gx-restore-retry')).toHaveCount(0);
+});
+
 // G-16: a stalled restore must not hold the busy state once the reader
-// supersedes it. The regression response is held for the whole test;
-// navigation cancels the restore at once (§9.2, step 3).
+// supersedes it. Hold the local calculation's frame across navigation.
+// Navigation cancels the restore at once (§9.2, step 3).
 const INTERRUPTED = 'Restoring the results was interrupted.';
 
-test('superseding a stalled restore releases Show results at once, and the late fetch changes nothing', async ({ page }) => {
+test('superseding a stalled restore releases Show results at once, and the late calculation changes nothing', async ({ page }) => {
   await gotoExplore(page);
   await confirmGolden(page, 'GS-1');
-  const release = await holdRegression(page);
+  const release = await holdRestoreFrame(page);
   await page.reload();
   await explorerReady(page);
   await expect(page.locator('.gx-restoring')).toHaveText('Recalculating the results of your confirmed scenario…');
 
-  // Navigate while the conversion fetch is still held: the restore is
-  // cancelled now, not when the fetch settles.
+  // Navigate while the calculation frame is still held.
   await stepButton(page, 'movement').click();
   await expect(heading(page)).toHaveText(MOVEMENT_HEADING);
   await expect(page.locator('.gx-restoring')).toHaveCount(0);
   await expect(page.locator('.gx-restore-retry')).toContainText(INTERRUPTED);
 
-  // A slip-mode draft needs no conversion data, so Show results works while the fetch is still held.
+  // A slip-mode draft can be confirmed while the previous restore is still held.
   await setChecked(page, '#gx-mode-slip', true);
   await typeEntry(page, 'slipMin', '0');
   await typeEntry(page, 'slipMax', '1');
@@ -196,13 +212,10 @@ test('superseding a stalled restore releases Show results at once, and the late 
   await expect(page.locator('.gx-restore-retry')).toHaveCount(0);
 
   // The late continuation leaves every shared flag alone.
-  release();
-  await page.waitForResponse(REGRESSION);
+  await release();
   await settleFrames(page);
   await expect(heading(page)).toHaveText(RESULTS_HEADING);
   await expect(page.locator('.gx-restored')).toHaveCount(0);
-  // Prove the held response was processed before the remaining checks: the
-  // offset conversion table renders only once the regression has loaded.
   await stepButton(page, 'movement').click();
   await setChecked(page, '#gx-mode-offset', true);
   await page.locator('#gx-offset-feedback table').waitFor();
@@ -214,7 +227,6 @@ test('superseding a stalled restore releases Show results at once, and the late 
   await expect(page.locator('.gx-restored')).toHaveCount(0);
   await expect(page.locator('.gx-restoring')).toHaveCount(0);
   await expect(page.locator('.gx-restore-retry')).toHaveCount(0);
-  await page.unroute(REGRESSION);
   await stepButton(page, 'review').click();
   await expect(action(page, 'Show results')).toBeEnabled();
 });
@@ -224,7 +236,7 @@ test('typing during a stalled restore cancels it in place', async ({ page }) => 
   await confirmGolden(page, 'GS-1');
   await stepButton(page, 'movement').click();
   await expect(heading(page)).toHaveText(MOVEMENT_HEADING);
-  const release = await holdRegression(page);
+  const release = await holdRestoreFrame(page);
   await page.reload();
   await explorerReady(page);
   await expect(heading(page)).toHaveText(MOVEMENT_HEADING);
@@ -233,15 +245,12 @@ test('typing during a stalled restore cancels it in place', async ({ page }) => 
   await expect(page.locator('#gx-offsetMax')).toBeFocused();
   await expect(page.locator('.gx-restoring')).toHaveCount(0);
   await expect(page.locator('.gx-restore-retry')).toContainText(INTERRUPTED);
-  release();
-  await page.waitForResponse(REGRESSION);
-  // Prove the held response was processed: the conversion table renders only once the regression has loaded.
+  await release();
   await page.locator('#gx-offset-feedback table').waitFor();
   await settleFrames(page);
   await expect(page.locator('.gx-restore-retry')).toContainText(INTERRUPTED);
   await expect(page.locator('.gx-restored')).toHaveCount(0);
   await expectStepClosed(page, 'results');
-  await page.unroute(REGRESSION);
   await page.locator('#gx-retry-restore').click();
   await expect(stepButton(page, 'results')).toBeEnabled();
 });

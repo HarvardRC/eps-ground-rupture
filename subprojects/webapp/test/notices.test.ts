@@ -88,7 +88,6 @@ function inputOf(spec: InputSpec): RenderInput {
     vintage,
     windows: spec.windows ?? null,
     flags: spec.flags ?? null,
-    regression: null,
     field: null,
     sequence: 0,
     histogramLog: null,
@@ -239,17 +238,17 @@ describe('selectNotices: the caveats in their order', () => {
     assert.deepEqual(keys(plan.caveats), [SCARP_DIP]);
   });
 
-  /** Converted windows of 30°, 40°, 50°, and 60°, ending above the modeled range at 30° and 50°. */
+  /** GS-1 upper limits at 30° and 40° plus synthetic windows to exercise notice ordering. */
   const windowsAt = (lo: number): PerDipWindows => [
-    { faultDip: 30, lo, hi: 5.985399936373104 },
-    { faultDip: 40, lo, hi: 4.660021065319635 },
+    { faultDip: 30, lo, hi: 6 },
+    { faultDip: 40, lo, hi: 4.667171480581238 },
     { faultDip: 50, lo, hi: 5.0251 },
     { faultDip: 60, lo: 0.0102, hi: 3.9 },
   ];
   const offset: ScenarioWindow = { mode: 'offset', offsetMax: '3' };
 
   test('a converted window of a selected dip below t_s fires it', () => {
-    const plan = selectNotices(inputOf({ window: offset, faultDip: [30, 40], windows: windowsAt(0.010208562014765728) }), config);
+    const plan = selectNotices(inputOf({ window: offset, faultDip: [30, 40], windows: windowsAt(0) }), config);
     assert.deepEqual(keys(plan.caveats), [SCARP_DIP, LOW_SLIP]);
   });
 
@@ -268,7 +267,7 @@ describe('selectNotices: the caveats in their order', () => {
   });
 
   test('a per-dip line, its {Y} from windows, for exactly the partly_out entries of flags, by ascending dip', () => {
-    const windows = windowsAt(0.010208562014765728);
+    const windows = windowsAt(0);
     const plan = selectNotices(
       inputOf({
         window: offset,
@@ -285,10 +284,10 @@ describe('selectNotices: the caveats in their order', () => {
     assert.deepEqual(keys(plan.caveats), [SCARP_DIP, LOW_SLIP, PER_DIP, PER_DIP]);
     assert.deepEqual(plan.caveats[2].slots, { Dip: '30', Y: displayRound(windows[0].hi, 2) });
     assert.deepEqual(plan.caveats[3].slots, { Dip: '50', Y: displayRound(windows[2].hi, 2) });
-    assert.equal(plan.caveats[2].slots.Y, '5.99');
+    assert.equal(plan.caveats[2].slots.Y, '6.00');
     assert.equal(
       noticeText(plan.caveats[2]),
-      '30°: converted slip ≈ 5.99 m — beyond the modeled range (approximately 0–5 m). Coverage for this dip is partial; matching simulations exist only up to the modeled maximum (≈5 m of slip).',
+      '30°: converted slip ≈ 6.00 m — beyond the modeled range (approximately 0–5 m). Coverage for this dip is partial; matching simulations exist only up to the modeled maximum (≈5 m of slip).',
     );
   });
 
@@ -310,7 +309,7 @@ describe('selectNotices: the caveats in their order', () => {
   });
 
   test('the caveats coexist with the empty state and with every tier', () => {
-    const windows = windowsAt(0.010208562014765728);
+    const windows = windowsAt(0);
     const flags = [{ faultDip: 30, rangeFlag: 'partly_out' as const }];
     const empty = selectNotices(
       inputOf({ valid: { scarp_height: 0, dzw: 0, scarp_dip: 0 }, matching: 0, diagnosed: ['window'], window: offset, faultDip: [30], windows, flags }),

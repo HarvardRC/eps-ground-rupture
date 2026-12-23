@@ -45,7 +45,7 @@
     "key": "pdd5.6.assistText",
     "source": "docs/app/pdd.md#56-conversion-assist-fr-s5-d-3",
     "part": 0,
-    "text": "You entered an anticipated vertical surface offset of {X} m. For each selected fault dip, this converts to the fault slip at depth shown here, using the ensemble's tested dip-specific relationship. The conversion assumes scarp height is approximately equal to vertical surface displacement — closest for Simple and Monoclinal scarps; Pressure Ridge scarps stand higher than the fault's vertical displacement, so the conversion tends to overstate slip where they dominate.",
+    "text": "You entered an anticipated vertical surface offset of {X} m. For each selected fault dip, this converts to the fault slip at depth shown here. We divide the vertical offset by the sine of the fault dip. Zero offset gives zero estimated slip. The conversion assumes scarp height is approximately equal to vertical surface displacement — closest for Simple and Monoclinal scarps; Pressure Ridge scarps stand higher than the fault's vertical displacement, so the conversion tends to overstate slip where they dominate.",
     "slots": ["X"]
   },
   {
@@ -73,7 +73,7 @@
     "key": "pdd5.7.widthDefault",
     "source": "docs/app/pdd.md#57-field-overlay-framing-cr-6-fr-o5",
     "part": 1,
-    "text": "Width overlays default to measurements under the paper's 50 m criterion; larger field widths may include distributed, multi-strand deformation the model does not represent.",
+    "text": "On the width chart, the SURE fault-normal horizontal component measures how far the two sides of the fault moved across it. Other sources measure the width of the disturbed ground. The default comparison uses the paper's 50 m limit. Larger widths may include deformation along several breaks.",
     "slots": []
   },
   {
@@ -535,7 +535,7 @@
     "key": "pdd4.4.sureFaultNormalComponent",
     "source": "docs/app/pdd.md#44-field-overlay-fr-o5-d-18-proposed",
     "part": 7,
-    "text": "SURE fault-normal component",
+    "text": "SURE fault-normal horizontal component",
     "slots": []
   },
   {
@@ -724,7 +724,7 @@
     "key": "pdd5.11.glossaryFnc",
     "source": "docs/app/pdd.md#511-labels-units-and-glossary-links-fr-g3-cr-3-cr-7",
     "part": 22,
-    "text": "fault-normal component `#fnc`",
+    "text": "fault-normal horizontal component `#fnc`",
     "slots": []
   },
   {
@@ -899,8 +899,8 @@
     "key": "ddd5.5.provenanceLine",
     "source": "docs/app/ddd.md#55-offset-to-slip-conversion-assist",
     "part": 1,
-    "text": "{Dip}° — {back_projection}, inverting {form} with slope {slope} and intercept {intercept} m.",
-    "slots": ["Dip", "back_projection", "form", "slope", "intercept"]
+    "text": "Estimated slip = vertical offset ÷ sin({Dip}°).",
+    "slots": ["Dip"]
   },
   {
     "key": "ddd5.7.entryModeLegend",
@@ -1337,6 +1337,13 @@
     "slots": []
   },
   {
+    "key": "ddd5.9.offsetMethod",
+    "source": "docs/app/ddd.md#59-downloads",
+    "part": 20,
+    "text": "Estimated slip = vertical offset ÷ sin(fault dip), calculated separately for each angle.",
+    "slots": []
+  },
+  {
     "key": "pdd6.1.downloadButton",
     "source": "docs/app/pdd.md#61-download-package-fr-d1",
     "part": 0,
@@ -1397,13 +1404,6 @@
     "source": "docs/app/ddd.md#510-failure-states",
     "part": 7,
     "text": "the page is missing information it needs to load the data",
-    "slots": []
-  },
-  {
-    "key": "ddd5.10.reasonCoefficients",
-    "source": "docs/app/ddd.md#510-failure-states",
-    "part": 8,
-    "text": "the conversion coefficients could not be loaded",
     "slots": []
   },
   {

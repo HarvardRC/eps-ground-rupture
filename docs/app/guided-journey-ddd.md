@@ -73,12 +73,11 @@ cloneDraft(draft: Draft): Draft;
 draftChanged(draft: Draft, confirmed: Draft | null): boolean;
 validateDraft(draft: Draft, manifest: Manifest): Judgment;
 stepDecimal(raw: string, direction: -1 | 1): string;
-offsetShortcut(dips: readonly number[], regression: Regression,
-               slipMax: number): string | null;
+offsetShortcut(dips: readonly number[], slipMax: number): string | null;
 ```
 
 `Scenario`, `Population` and `SedimentPair` are existing state types;
-`Manifest` and `Regression` come from `decode/fields.ts`. Mutable arrays
+`Manifest` comes from `decode/fields.ts`. Mutable arrays
 belong only to Draft. Clone before saving a confirmation or restoring
 it. Canonicalize set order for comparisons; array order alone is not a
 change. Raw movement text, including inactive entries, counts as a
@@ -118,14 +117,11 @@ the boundary. If the result cannot fit the decimal grammar, preserve
 the input rather than round it.
 
 `offsetShortcut` calculates each selected angle's
-`slope * slipMax + intercept`, takes the smallest nonnegative cap, and
-rounds down to 0.01 m. Return null for missing/nonpositive coefficients,
-a negative cap, or no dips. Format as a canonical decimal and reject
+`verticalFraction(dip) * slipMax`, takes the smallest nonnegative cap, and
+rounds down to 0.01 m. Return null for a negative cap or no dips. Format as a canonical decimal and reject
 it if `judgeOffset` rejects it or `convertWindows` yields any upper
 endpoint above the modeled slip maximum. It sets the upper coverage
-limit, not a plausibility limit. A fit whose intercept makes the
-converted lower endpoint negative still needs the ordinary lower-end
-coverage warning. Slip shortcut sets only the maximum to exactly `'5'`.
+limit, not a plausibility limit. Slip shortcut sets only the maximum to exactly `'5'`.
 
 ## 3. Transitions and validation display
 
@@ -174,12 +170,12 @@ ranges are warnings, not invented hard bounds; results explain coverage.
 
 ## 4. Shared scientific pipeline
 
-Export `computeResult(vintage, scenario, sequence, regression)` from
+Export `computeResult(vintage, scenario, sequence)` from
 `explore/compute.ts`, returning `RenderInput` with `field: null`.
 Use precisely the orchestration in legacy `main.ts` `compute`: in offset
 mode convert all manifest dips, derive selected-angle flags, then query;
 use `validValues`, `summarize`, and `histogram` for each measurement and
-`histogramLog` for width. Missing offset regression throws. Pure tests
+`histogramLog` for width. Pure tests
 compare all derived values with the existing functions and fixtures.
 
 Use the existing query's last-stage-before-class-filter rule. Never
@@ -336,9 +332,9 @@ site's fixed header does not cover the focused heading or control.
 
 All review actions end the guide before validation, including when
 validation fails. Render normal results immediately when ending an
-active guide for review, before awaiting offset-conversion data.
+active guide for review. Offset conversion is synchronous.
 Guide start, Back, Next, and exit increment `navigationVersion` so
-they cancel an older asynchronous review request. `showIssues` must
+they cancel a pending confirmation or restore. `showIssues` must
 also clear the guide before its
 direct step assignment, so the existing normal refinement error and
 focus path remain valid. Navigation to a different main journey step
@@ -393,12 +389,8 @@ explorer links available. Do not embed Tableau in the guided page.
 Mount `#gre-explore`. The generated script `#gre-explore-app` carries
 `data-manifest`, `data-software-version`, and `data-data-version`.
 Resolve `data-manifest` against the script's absolute `src`; the
-staged value is `../scenario/data/<manifest-name>`. Resolve the
-manifest's regression filename against the manifest URL. Call existing
-`loadVintage` with expected data version; preserve mismatch refusal.
-Load regression on entry to offset mode or before offset review; failed
-loading offers retry and preserves draft. A direct-slip scenario remains
-usable when only regression loading fails.
+staged value is `../scenario/data/<manifest-name>`. Call `loadVintage` with the expected data version. Preserve mismatch
+refusal. Offset conversion is local under [ADR-0023](../adr/0023-geometric-offset.md).
 
 Probe APIs used by the guided page before constructing its application.
 An unavailable capability produces an explicit update-browser message
@@ -535,13 +527,10 @@ On mount, including §7's `pageshow` remount, when a record exists:
    An incomplete or invalid working draft and inactive-mode strings
    are valid to restore (D-30).
 3. Restore draft, display choices, and step. A non-null `confirmed`
-   recomputes through the ordinary confirmation pipeline, including
-   the regression load in offset mode, before Results renders real
-   values; the busy state is §3's. A regression or data failure
-   keeps the restored draft, shows the §7 retry affordance, and
-   leaves Results unavailable until retry succeeds.
-   `navigationVersion` cancellation applies to a restore in flight
-   exactly as to review requests.
+   recomputes locally through the ordinary confirmation pipeline.
+   Navigation or an edit before the calculation frame releases the
+   busy state and offers a retry. Ignore the cancelled frame when
+   it arrives.
 4. After a successful restore, show one `role="status"` line near
    the heading — `Restored the work in this tab.` — cleared on the
    next navigation or edit. Never claim a restoration that did not
@@ -615,8 +604,10 @@ with real pinned data and fixture scenarios:
 6. Continuity: reload restores work and says so; an injected
    corrupt or version-mismatched record requires the explicit
    fresh-start choice; a new context starts fresh (§9.2).
-7. The offset-review race: delay the regression response, navigate
-   away, and assert no stale review applies (`navigationVersion`).
+7. Review and restore offset inputs without fetching coefficients.
+   Check the 30° and 40° windows and the common coverage shortcut.
+   Confirm that leaving during a pending result calculation keeps
+   the reader on the step they chose.
 8. The walkthrough's five stops, exits, empty-type review block,
    and focus targets (§5.2).
 9. The width log-scale offer, captions, note, and the
@@ -1420,14 +1411,18 @@ report labels, and the glossary link text. CR-3 is amended and
 the PRD swept; the sandbox registry keeps the hyphenated baseline
 until the registry moves.
 
-### 15.8 Negative-height note (assembled; D-46)
+### 15.8 Negative-height note (D-46, revised by D-57)
 
 When the scarp-height panel's matched minimum is below zero, a
 note joins the panel and the report's scarp-height section:
 
-> Small negative heights are at the model's resolution — single
-> particles are about 0.02 m — and can reflect smoothing or extra
-> compaction at low slip, not measured subsidence.
+> Small negative heights can reflect particle-scale resolution,
+> smoothing, or compaction at low slip. The recorded values are retained.
+
+Reuse this note in the chart export and the archive's column guide.
+The site glossary records that all negative heights in data-v1 occur
+at less than 0.5 m of fault slip. This observation describes that
+release only. Keep all measurements in the data and statistics.
 
 ### 15.9 Glossary content (the review's definitions)
 
@@ -1543,6 +1538,41 @@ strings.
    introduction. Held for pending research-group answers: the
    fault-steepness word choice (the glossary keeps its baseline
    wording) and every R1/R2/R5/R7 change — none ships in G-33.
+
+### 15.13 December research corrections (D-57)
+
+[Kristen's reply](../../notes/research-group-questions.md) resolves
+the fault-angle wording held in §15.12. Keep “dipping” in the §15.3
+hint. The floating definition and the `fault_dip` entry in §18 share
+the same explanation.
+
+> How steeply the fault is tilted, measured in degrees from horizontal.
+> In this study, faults are shallow at 20° and 30°, moderately dipping
+> at 40° and 45°, and steep at 50° or more.
+
+After “Choose uniform material or a layered profile.” the sediment hint
+adds the following sentence. Keep the release-specific notes in §19.2.
+
+> Random Heterogeneous and Alternating Strong-Weak are case studies of
+> conditions engineers may encounter in the field.
+
+The floating explanation for the offset field reads as follows.
+
+> How much higher one side of a rupture ends up than the other at the
+> ground surface. The Explorer estimates slip along the fault by
+> dividing this offset by the sine of each selected fault angle.
+
+The disclosure “How is surface offset related to fault slip?” explains
+the same calculation with an example.
+
+> Surface offset is a vertical difference at the ground surface. For
+> each fault angle, divide the offset by the sine of that angle. At
+> 30°, half the movement along the fault is vertical, so 1 m of offset
+> suggests 2 m of slip. Pressure ridges can make this estimate too large.
+
+The conversion table's hint includes “Estimated slip = vertical offset
+÷ sin(fault angle).” The linked glossary distinguishes the geometric
+estimate from the fitted line on the slip regression dashboard.
 
 ## 16. Chart-image export (D-14, FR-D2)
 
@@ -1737,7 +1767,8 @@ exception to D-39's byte-identity (the owner's confirmation of
 The owner asked on 2026-11-09 for a README in the download, so a
 reader who receives the archive without having used the page knows
 what each file is and what its columns mean. The owner approved
-the text below on 2026-11-10.
+the original text on 2026-11-10. The current text incorporates
+the amendments in §§15.8, 15.13 and 19.7.
 
 `README.txt` is the first member of the guided page's archive,
 before the four members of [DDD §5.9](ddd.md#59-downloads) and
@@ -1760,10 +1791,9 @@ this time, so the archive holds the data files without it."
 
 Sentences taken from the page's explanations and the glossary
 keep their wording. The rest is assembled text for the research
-group's sight (D-51), with two questions: what the trial
-identifiers encode, and whether the page's own fault-dip
-explanation ("A smaller angle describes a shallower fault")
-should follow the README's "more gently inclined".
+group's sight (D-51). The December reply resolves the original
+fault-dip question (§15.13). The question about what the trial
+identifiers encode is separate.
 
 The text, with the report present (the `provenance.txt` entry as
 amended by [PDD D-56](pdd.md#1-decision-register) on 2026-11-14,
@@ -1799,9 +1829,9 @@ records.csv columns
 trial
   The identifier of the simulation run. Rows with the same trial value belong to the same simulation.
 fault_dip
-  The fault’s angle from horizontal, in degrees. Smaller angles describe more gently inclined faults.
+  How steeply the fault is tilted, measured in degrees from horizontal. In this study, faults are shallow at 20° and 30°, moderately dipping at 40° and 45°, and steep at 50° or more.
 sediment_strength
-  The sediment-strength category or profile name. Weak, Moderate, and Strong occur in both uniform and layered simulations; read this column together with set. The other layered profiles are Alternating Strong-Weak, Cohesive Top Unit, and Random Heterogeneous. Strength describes how well sediment resists being pulled apart.
+  The sediment-strength category or profile name. Strength describes how well sediment resists being pulled apart. Weak, Moderate, and Strong occur in both uniform and layered simulations. Read this column together with set. Cohesive Top Unit is a layered profile. Random Heterogeneous and Alternating Strong-Weak are case studies of conditions engineers may encounter in the field.
 cohesion
   The model setting that controls how strongly the simulated particles are bonded to one another. For uniform sediment, a number in pascals (1.00E+05 is 0.1 MPa); for layered sediment, the profile’s code (such as K or R1).
 set
@@ -1813,7 +1843,7 @@ density
 slip
   Fault slip at this stage, in metres. How far the two blocks of rock move past each other along the fault. The simulations increase this movement step by step.
 scarp_height
-  Scarp height, in metres. The total height of the scarp above the undeformed ground on the lower side of the fault. Small negative heights are at the model’s resolution — single particles are about 0.02 m — and can reflect smoothing or extra compaction at low slip, not measured subsidence.
+  Scarp height, in metres. The total height of the scarp above the undeformed ground on the lower side of the fault. Small negative heights can reflect particle-scale resolution, smoothing, or compaction at low slip. The recorded values are retained.
 dzw
   Deformation zone width, in metres. The width from the first sign of vertical ground movement on the raised side to the base of the scarp on the lower side.
 scarp_dip

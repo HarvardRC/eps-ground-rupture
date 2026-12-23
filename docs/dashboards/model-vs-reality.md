@@ -4,20 +4,11 @@ Chart family 1; "Dashboard 1" in the Roadmap build order.
 
 ## Purpose
 
-Plots deformation-zone width against scarp height, with the DEM simulation
-cloud and a handful of well-measured real earthquakes on the same axes —
-the question being whether the simulation lands where the field data does.
-The site page
-([`subprojects/mkdocs/docs/dashboards/model-vs-reality.md`](../../subprojects/mkdocs/docs/dashboards/model-vs-reality.md))
-carries the science; what follows is the machinery.
-
-The fault does not tear along one clean line: it churns up a band of broken,
-warped soil and leaves a step behind. DZW is the width of that band, scarp
-height the height of the step. The dense faint cloud is simulation; the bold
-markers are Chi-Chi, Wenchuan, Kashmir and Kern County 1952 — a handful,
-because ruptures measured this thoroughly are rare. Real events falling
-inside the simulated cloud is the evidence that the model can be trusted
-where field measurements are too sparse to stand alone.
+Plots simulated scarp height against deformation zone width with a field
+overlay. The [site page](../../subprojects/mkdocs/docs/dashboards/model-vs-reality.md)
+explains how to interpret the shared axes. In particular, SURE horizontal
+displacements falling inside the simulated cloud cannot establish
+agreement on width.
 
 A second dashboard, **Viable Combinations**, ships in the same workbooks: a
 coverage matrix answering "which parameter pairings actually have data?"
@@ -44,6 +35,13 @@ cohesion, dem_set, latitude, longitude`), 329,124 rows in the current
 export (DEM 329,045 / SURE 56 / FDHI 17 / Kern 6). Only the 79 non-DEM rows
 carry lat/lon.
 
+The horizontal axis names both quantities in `dzw`. The `Field x quantity`
+calculation on Detail uses `source` to identify FDHI fault zone width,
+Kern County deformation zone width or the SURE database's fault-normal
+horizontal component (horizontal displacement perpendicular to the fault
+trace). Keep this flag on the stars. The same earthquake can appear in
+more than one source.
+
 Produced by the `unified_observations` view (`views.py`,
 `build_duckdb_views`): a four-branch `UNION ALL` over `dem`, `fdhi_cleaned`,
 `sure` and `kern_combined`, each branch requiring **both** axes `> 0` —
@@ -57,6 +55,8 @@ Pinned by:
   FDHI sentinel nulled, SURE via config lookup, Kern pinned).
 - `test_smoke.py::test_build_duckdb_views_handles_apostrophe_in_path`
 - `test_smoke.py::test_athena_unified_view_sql_shape` — the parked Athena twin.
+- `test_historic_events.py` checks the field counts, SURE displacements
+  and source labels on the two public workbook overlays.
 - `test_sheets.py::test_real_unified_observations_load` — asserts **11
   columns**, which is the number the workbook's embedded text-scan schema
   must agree with.
@@ -75,6 +75,9 @@ column, `test_real_unified_observations_load` fails and tells you; the
   faint cloud, size 0.2959, transparency 153 ≈ 60 % opacity) coloured by `Point
   Color`; no trend line (removed 2026-08-17). Pane 2 is Shape marks forced
   to `:filled/asterisk` in `#000000` — the black field-overlay stars.
+  Before republishing, check the axis caption on both dashboard sizes
+  and hover over a SURE star and a width observation to verify the
+  source and quantity in their tooltips.
 - **Event Map** — symbol map, x = `AVG(longitude)`, y = `AVG(latitude)`,
   colour from `Source / Event`, shape from `Event`. A worksheet filter keeps
   `latitude` non-null, which is what excludes the ~329k DEM rows.

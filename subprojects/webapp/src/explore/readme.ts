@@ -11,6 +11,8 @@
 // file: no DOM global, no DOM type.
 
 import { RECORDS_CSV_COLUMNS } from '../decode/fields';
+import { DEFINITIONS } from './glossary';
+import { NEGATIVE_HEIGHT_NOTE, PROFILE_CASE_STUDIES } from './wording';
 
 export const README_MEMBER = 'README.txt';
 
@@ -34,14 +36,14 @@ function memberEntries(withReport: boolean): readonly Entry[] {
 /** The records.csv columns, in the file's order (RECORDS_CSV_COLUMNS). */
 export const RECORDS_COLUMN_TEXTS: Readonly<Record<(typeof RECORDS_CSV_COLUMNS)[number], string>> = {
   trial: 'The identifier of the simulation run. Rows with the same trial value belong to the same simulation.',
-  fault_dip: 'The fault’s angle from horizontal, in degrees. Smaller angles describe more gently inclined faults.',
-  sediment_strength: 'The sediment-strength category or profile name. Weak, Moderate, and Strong occur in both uniform and layered simulations; read this column together with set. The other layered profiles are Alternating Strong-Weak, Cohesive Top Unit, and Random Heterogeneous. Strength describes how well sediment resists being pulled apart.',
+  fault_dip: DEFINITIONS.faultDip.text,
+  sediment_strength: `The sediment-strength category or profile name. Strength describes how well sediment resists being pulled apart. Weak, Moderate, and Strong occur in both uniform and layered simulations. Read this column together with set. Cohesive Top Unit is a layered profile. ${PROFILE_CASE_STUDIES}`,
   cohesion: 'The model setting that controls how strongly the simulated particles are bonded to one another. For uniform sediment, a number in pascals (1.00E+05 is 0.1 MPa); for layered sediment, the profile’s code (such as K or R1).',
   set: 'Homogeneous or Heterogeneous: whether the sediment is one uniform material top to bottom, or layered with different strengths.',
   depth: 'Sediment depth, in metres. The thickness of the sediment above bedrock.',
   density: 'Sediment density (Dense, Medium, or Loose). How tightly packed the sediment is.',
   slip: 'Fault slip at this stage, in metres. How far the two blocks of rock move past each other along the fault. The simulations increase this movement step by step.',
-  scarp_height: 'Scarp height, in metres. The total height of the scarp above the undeformed ground on the lower side of the fault. Small negative heights are at the model’s resolution — single particles are about 0.02 m — and can reflect smoothing or extra compaction at low slip, not measured subsidence.',
+  scarp_height: `Scarp height, in metres. The total height of the scarp above the undeformed ground on the lower side of the fault. ${NEGATIVE_HEIGHT_NOTE}`,
   dzw: 'Deformation zone width, in metres. The width from the first sign of vertical ground movement on the raised side to the base of the scarp on the lower side.',
   scarp_dip: 'Scarp dip, in degrees. The angle of the scarp face from horizontal, from its top to its base. This is different from the angle of the fault underground.',
   scarp_class: 'Scarp type: one of the six shapes produced by the simulations — Monoclinal, Pressure Ridge, or Simple, each with or without Collapse. Blank for the zero-slip initial stages, which carry no scarp type.',

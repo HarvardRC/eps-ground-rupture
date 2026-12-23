@@ -83,9 +83,15 @@ test('GS-1: the summary, chart labels, tables, footer, and the downloaded packag
   }
   const download = await captureDownload(page, testInfo, 'gs1');
 
-  // scenario.json: the scenario deep-equals the reference GS-1 inputs.
+  // scenario.json carries the inputs and full-precision geometric windows.
   const json = scenarioJson(download);
   expect(json.scenario).toEqual(ref.inputs);
+  expect(json.converted_windows).toEqual(ref.converted_windows!.map((w) => ({
+    fault_dip: w.fault_dip,
+    window_lo: w.window_lo,
+    window_hi: expect.closeTo(w.window_hi, 12),
+    range_flag: w.range_flag,
+  })));
 
   // The independent ZIP reader: four members, stored and well formed, timestamps at provenance block 8's instant.
   expect(download.instant).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
@@ -95,7 +101,9 @@ test('GS-1: the summary, chart labels, tables, footer, and the downloaded packag
   const tokens = summary.split(' · ');
   const count = tokens.pop()!;
   const population = tokens.splice(5, 1)[0];
-  expect(provenanceBlock(download.provenance, 'Scenario settings')).toEqual([tokens.join(' · ')]);
+  expect(provenanceBlock(download.provenance, 'Scenario settings')).toEqual([
+    tokens.join(' · '), 'Estimated slip = vertical offset ÷ sin(fault dip), calculated separately for each angle.',
+  ]);
   expect(provenanceBlock(download.provenance, 'Population')).toEqual([population]);
 
   // Versions: the footer stamps, provenance blocks 3 and 4, and scenario.json name the same versions.

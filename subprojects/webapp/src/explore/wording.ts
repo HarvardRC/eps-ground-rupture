@@ -42,7 +42,10 @@ export const PROVENANCE_HEADING = 'Provenance';
  * research group's answer: shown on the scarp-height panel and in the
  * report's scarp-height section when the matched minimum is below zero.
  */
-export const NEGATIVE_HEIGHT_NOTE = "Small negative heights are at the model's resolution — single particles are about 0.02 m — and can reflect smoothing or extra compaction at low slip, not measured subsidence.";
+export const NEGATIVE_HEIGHT_NOTE = 'Small negative heights can reflect particle-scale resolution, smoothing, or compaction at low slip. The recorded values are retained.';
+
+/** Why the two profiles have limited coverage. The actual combinations come from the release. */
+export const PROFILE_CASE_STUDIES = 'Random Heterogeneous and Alternating Strong-Weak are case studies of conditions engineers may encounter in the field.';
 
 /** Whether a result's scarp-height panel carries the negative-height note: its matched minimum is below zero. */
 export const negativeHeights = (input: { readonly measurements: { readonly [m: string]: { readonly stats: { readonly min: number } | null } } }, m: string): boolean =>

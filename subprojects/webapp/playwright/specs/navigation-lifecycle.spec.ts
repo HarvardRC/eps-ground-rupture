@@ -186,14 +186,13 @@ test('reload recovery: the record is consumed once, and no re-entry re-reads or 
   }
 });
 
-test('an aborted restoring mount commits and announces nothing after the abort', async ({ page }) => {
+test('aborting offset restoration while the manifest is pending prevents any later commit or announcement', async ({ page }) => {
   const errors = pageErrors(page);
   await installRecorder(page);
   const net = await new Net(page).install();
   const gs1 = gs('GS-1');
   await seedRecovery(page, recoveryRecord(gs1.inputs));
-  // The regression export pending: the vintage loaded, the restored offset Scenario waiting.
-  const held = net.hold(manifest().files.regression_export);
+  const held = net.hold('manifest-');
   await page.goto('scenario/');
   await held.arrived;
   const root = await page.locator('#gre-root').elementHandle();

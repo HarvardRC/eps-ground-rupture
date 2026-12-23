@@ -106,7 +106,10 @@ export function provenanceText(input: RenderInput, stamps: VersionStamps, genera
       'ddd5.9.labelDataExport',
       [fillCopy('ddd5.9.dataExportLine', { export_version: manifest.exportVersion, export_date: manifest.exportDate })],
     ],
-    ['ddd5.9.labelScenarioSettings', [settingsText(state)]],
+    ['ddd5.9.labelScenarioSettings', [
+      settingsText(state),
+      ...(input.scenario.window.mode === 'offset' ? [copyText('ddd5.9.offsetMethod')] : []),
+    ]],
     ['ddd5.9.labelPopulation', [populationText(state)]],
     [
       'ddd5.9.labelCounts',

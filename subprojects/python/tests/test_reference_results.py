@@ -40,6 +40,8 @@ from eps_ground_rupture import config, reference_cases, views
 from eps_ground_rupture import product_export as pe
 from eps_ground_rupture.config import SCARP_CLASSES
 
+from .geometry_reference import FIXTURE, geometry_reference
+
 # --------------------------------------------------------------------------
 # Fixture lane: the §3.6 definitions on reference_cases.py inputs
 # --------------------------------------------------------------------------
@@ -719,6 +721,17 @@ def test_full_gs1_per_dip_range_flags(scenarios):
     in range."""
     flags = {w["fault_dip"]: w["range_flag"] for w in scenarios["GS-1"]["converted_windows"]}
     assert flags == {30: "partly_out", 40: "in_range"}
+
+
+def test_full_gs1_geometry_reference(dem):
+    """The app's offset case uses geometric slip on the same records as data-v1."""
+    reference = geometry_reference(dem)
+    windows = reference["scenarios"][0]["converted_windows"]
+    assert [w["fault_dip"] for w in windows] == [30, 40]
+    assert [w["window_lo"] for w in windows] == [0, 0]
+    assert [w["window_hi"] for w in windows] == pytest.approx([6, 4.667171480581238])
+    assert [w["range_flag"] for w in windows] == ["partly_out", "in_range"]
+    assert FIXTURE.read_bytes() == pe.canonical_json(reference)
 
 
 def test_full_gs2_warning_tier(scenarios):
