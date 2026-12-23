@@ -31,6 +31,24 @@ with that build, unlisted pages included. If a check fails, the live
 site stays as it was. Afterwards, check under Actions that the run's
 `deploy` job is green.
 
+A run can also fail because a server refused a download, with nothing
+wrong in the commit. The usual sign is a failed Gradle step (on
+2026-12-23 it was Webapp checks) whose log contains "Received status
+code 429 from server: Too Many Requests": Maven Central limits the
+requests it takes from one network address, and GitHub's machines share
+addresses. The live site stays as it was. Open the failed run, choose
+Re-run jobs → Re-run failed jobs, and confirm; on a manual run, the new
+attempt goes on to deploy if it passes. The workflow keeps Gradle's
+downloads in a cache between runs, which avoids most of these failures.
+A run that finds no saved copy it can use, for example after a change
+to a Gradle build file or after a week in which no run used the copy,
+has to download again and can still meet one
+([DDD §6.3 — CI workflows](../../docs/app/ddd.md#63-ci-workflows),
+Gradle download cache). If a Gradle step keeps failing when re-run and
+nothing in the commit explains it, delete the saved copies — under
+Actions → Caches, the entries whose names begin `setup-java-` — and run
+again; that run downloads fresh ones.
+
 Every such run publishes the eight-lesson course and its media. The
 course plan asks for two checks before a run: the
 [course review record](../../docs/app/morphology-review.md) and the
