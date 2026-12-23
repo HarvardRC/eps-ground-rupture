@@ -327,6 +327,28 @@ composed closing forms of guided DDD §19.3 (rules 2, 8 and 10) and
 the two Select-all lines in PDD §3.2. The pull request leaves the PDD
 untouched.
 
+**Owner decision, 2026-12-23 (Gradle download cache in CI, G-36).**
+Two Companion site runs of 2026-12-23 — a push run on `dev-v.0.4.x`
+and the owner's manual deploy — failed in **Webapp checks**: Maven
+Central answered HTTP 429 (Too Many Requests) while Gradle resolved
+the node-gradle plugin's dependencies. Each passed when its failed
+job was run again. No workflow cached anything, so the three jobs
+that run Gradle downloaded its distribution and the plugin with its
+dependencies on every run, and `webapp-test` and `webapp-bundle` the
+Node archive too. An AI session analysed the failures and recommended
+caching those downloads. Asked by that session "Want me to prepare
+the caching change as a draft pull request into the development
+branch?", the owner answered "Yes, please prepare the caching change
+into 0.4.x" (2026-12-23); that answer is the release. G-36 adds the
+cache
+([DDD §6.3 — CI workflows](ddd.md#63-ci-workflows), Gradle download
+cache), prepared as a draft pull request into `dev-v.0.4.x`. No
+reader-facing wording changes, so no PDD commit is needed. The
+mechanism — the `cache: gradle` option of the `actions/setup-java`
+step those jobs already run, with the action's default keys, rather
+than a separate caching action or a mirror of Maven Central — is the
+implementing session's choice, amendable by the owner on sight.
+
 | Task | Prerequisite | Exact work and authority | Completion |
 | --- | --- | --- | --- |
 | G-13 | Released 2026-11-05; guided DDD §13; PDD D-40 (P1.5 by D-48, release-blocking in v0.4, first in the band) and D-14 | Implement the result report exactly to guided DDD §13: `report.docx` composed beside the shared `packageTexts` and written by the shared `zip` writer into the FR-D1 download ZIP, the hint updated, no new control; document content, fixed chart set, `.docx` assembly, failure fallback, checker amendment, and strings per §§13.1–13.7 and [PDD §6.5](pdd.md#65-result-report-d-40-p2). | `report.docx` verified in the lane (outer members, nested parts, one image per non-suppressed chart, captions asserted); zipcheck covers the guided layout; Node tests cover the assembly and the failure fallback; the `/scenario/` bundles stay byte-identical; the owner's Word-open check is recorded in the evidence; the §6.1 content rules and D-14 caption fields apply unchanged. |
@@ -352,6 +374,7 @@ untouched.
 | G-33 | Released 2026-11-12 by the owner's commit of PDD D-55; after G-32's release | Land the site-review corrections with the planning session's repairs (guided DDD §13.1 correction and §15.12): the Tableau host and iframe sized before scaling, with per-embed ready dismissal and a regression test (review R3); one labelled `section` landmark in place of the nested `main` (R16, page portion); visible download preparation, ready, and partial-failure status beside the download (R17, archive portion); the guided archive's `statistics.csv` labels and `provenance.txt` through the D-51 overlay, superseding the G-25 split (R8); mode-specific movement labels and a mode-neutral step heading (R9); the scarp-dip release-verification wording on guided surfaces and the Distributions footnote (R6); and verified editorial corrections (figure count, Figure 2 pointers, SDC expansion, range hint, glossary introduction). The pull request leaves the PDD untouched: PDD D-55 and its §5.4 note land by the owner's commit. Held, not in this task: the fault-steepness word choice and every R1, R2, R5, and R7 change (pending research-group answers); workbook edits (R10); layout proposals (R11). | The three repo checkers, both TypeScript configurations, the Node suite, and the strict builds pass; both lane projects pass, the seven edited specs among them; the `/scenario/` bundles stay byte-identical; the shipped strings equal PDD D-55's; the evidence section records the review disposition. |
 | G-34 | Released 2026-11-13 by the owner's answer in chat (owner decision above); after G-33 | Fix the download retry and bring the research-group briefing up to date (follow-up review R18, R19), changing no reader-facing wording: in `subprojects/webapp/src/explore/app.ts`, a new download attempt clears an earlier whole-download failure (the general error and its alert) while any other general error stays, without re-rendering the page, so focus stays on the button; the failure text moves unchanged into `subprojects/webapp/src/explore/wording.ts` as a named constant; guided DDD §13.5 records the rule; a browser check covers failure, retry and success. `notes/research-group-questions.md` gains dated current-disposition notes where PDD D-52, D-53, D-54, D-10 and ADR-0017's amendment of 2026-11-08 replaced its statuses; question 13's conversion sentence stays as answered (held with R5 under D-55). The follow-up review joins the repository with the planning session's verification note appended. | The new browser check fails before the fix and passes after it: after a failed archive and a successful retry, no failure message or alert remains and the ready status shows; the unit and browser lanes, `tscCheck`, both strict builds and the three repository checkers pass; the `/scenario/` bundles stay byte-identical; the PDD is unchanged and no reader-facing string changes its text. |
 | G-35 | Released 2026-11-14 by the owner's commit `1050d25` of PDD D-56 and ADR-0021 (owner decision above); after G-34 | Explain sediment-profile coverage on the guided page and in saved results, exactly to guided DDD §19 and the §16.7 amendment: one explorer module, `subprojects/webapp/src/explore/coverage.ts`, derives each profile's available combinations from the loaded release's trial records and its represented combinations from the confirmed query; the site step shows the stable note beside each limited profile (2B); review shows the availability block and confirmed results the "Represented in these results" block and per-panel notes (1F); the chart strip and the Word report's captions read "Requested scenario: {summary}" with representation lines after the count line; the "Sediment-profile coverage" provenance block is added before Licences at the three guided sites (`provenance.txt`, the chart sidecar, the report's Provenance section); the README's `provenance.txt` entry gains the coverage item. Every sentence is PDD §3.2's verbatim. `download/package.ts`, `views/summary.ts`, `views/notices.ts` and `views/copy.json` stay unchanged. Out of scope: ADR-0021 2C–2G, result-count previews at review, and any change to query semantics, weights, `/scenario/` or display names. | Node tests and browser specs in both lane projects cover ADR-0021's verification list (guided DDD §19.9); the shipped strings equal PDD §3.2's character for character; `tscCheck`, the Node suite, both strict builds, both lane projects and the three repository checkers pass; the `/scenario/` bundles stay byte-identical; the PDD is unchanged. |
+| G-36 | Released 2026-12-23 by the owner's answer in chat (owner decision above); after G-35 | Cache Gradle's downloads in CI ([DDD §6.3 — CI workflows](ddd.md#63-ci-workflows), Gradle download cache): in `.github/workflows/tests.yml` (`webapp-test`) and `.github/workflows/mkdocs.yml` (`webapp-bundle`, `build`), add `cache: gradle` to the `actions/setup-java` step. Nothing else changes: the cache keys and paths are the action's defaults, no action is added, and every other step stays. `subprojects/mkdocs/DEPLOY.md` says what to do when a download is refused; `docs/setup.md` notes the cache. | On the pull request, the first run saves the two cache entries and a second run of the same commit restores both in each of the three jobs: its logs show both restore lines and no "Downloading https://services.gradle.org/…" line (the missing line speaks for the distribution only); CI is green on the pull request in both runs; the `webapp-dist` files are byte-identical between the two runs; after the merge, a run on `dev-v.0.4.x` saves that branch's entries and a later run restores them; the evidence quotes the cache lines. |
 
 Queued definitions and decisions, with their authorities:
 
@@ -4028,6 +4051,131 @@ the release does not list, the empty-state placement, and the doubled
 
 Not verified: browsers other than Chromium, and releases with
 irregular availability beyond the code-built fixtures.
+
+### Gradle download cache in CI, 2026-12-23 (G-36)
+
+G-36 ran under the owner's answer of 2026-12-23 ("Yes, please prepare
+the caching change into 0.4.x"; the record is the owner decision of
+that date above, the G-36 row, and
+[DDD §6.3 — CI workflows](ddd.md#63-ci-workflows), Gradle download
+cache).
+
+**Why.** Two Companion site runs of 2026-12-23 on commit `2122fc7`
+stopped in `webapp-bundle`'s **Webapp checks** with "Could not GET
+'https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.14.2/jackson-databind-2.14.2.pom'.
+Received status code 429 from server: Too Many Requests": the push
+run 51380505743 (attempt 1, 16:22Z) and the owner's manual deploy
+51383146875 (attempt 1, 16:34Z). Each passed on its second attempt.
+No workflow cached anything.
+
+**What changed** (PR #103, commit `d25d0db`).
+
+- **The cache.** The `actions/setup-java@v6` step of the three jobs
+  that run the wrapper sets `cache: gradle`:
+  - `tests.yml`'s `webapp-test`;
+  - `mkdocs.yml`'s `webapp-bundle`;
+  - `mkdocs.yml`'s `build`.
+
+  `@v6` resolved to v6.3.0 on that day. Keys and paths are the
+  action's defaults.
+- **Unchanged.** `pytest`, `links`, and `deploy` run no Gradle and are
+  untouched. No action is added, and every other step stays.
+- **Docs.** [DDD §6.3 — CI workflows](ddd.md#63-ci-workflows) gains
+  the Gradle download cache paragraphs;
+  `subprojects/mkdocs/DEPLOY.md` says what to do when a download is
+  refused; `docs/setup.md` notes the cache.
+
+**Local trial before the push** (macOS, JDK 17, the same 8.10.2
+wrapper).
+
+- **Empty Gradle home.** A fresh clone ran
+  `./gradlew :subprojects:webapp:check` in 76 s. Afterwards
+  `caches/` held 235 MB and `wrapper/` 145 MB.
+- **Filled Gradle home, offline.** A second fresh clone, given only
+  that Gradle home, passed `./gradlew --offline` for
+  `:subprojects:webapp:check` (30 s) and
+  `:subprojects:webapp:webappBundle`, and the offline dry run of
+  `:subprojects:webapp:webappParity` and of the `build` job's command.
+  `--offline` holds Gradle back, not npm.
+
+**Evidence from the logs** (image ubuntu-26.04 in all three Gradle
+jobs).
+
+- **First run of `d25d0db`** (17:19Z; Tests run 51392681415 and
+  Companion site run 51392681448, attempt 1).
+  - `webapp-test` (job 158791145280) and `webapp-bundle` (job
+    158791146201) started together. Each logged "gradle cache is not
+    found" and "gradle-wrapper cache is not found", then "Downloading
+    https://services.gradle.org/distributions/gradle-8.10.2-bin.zip".
+  - `webapp-bundle` finished first and saved both entries:
+    "gradle-wrapper cache saved with the key:
+    setup-java-Linux-x64-gradle-wrapper-e1f169ea…" (135,976,393 bytes)
+    and "Cache saved with the key:
+    setup-java-Linux-x64-gradle-43a69cf5…" (97,743,910 bytes).
+  - `webapp-test` came second and logged, for each key, "Failed to
+    save: Unable to reserve cache with key …, another job may be
+    creating this cache". The job stayed green, with no warning
+    annotation.
+  - `build` (job 158792150466) started after `webapp-bundle`, in the
+    same run. It logged "Cache restored from key:
+    setup-java-Linux-x64-gradle-43a69cf5…" and "gradle-wrapper cache
+    restored from key: setup-java-Linux-x64-gradle-wrapper-e1f169ea…",
+    and no "Downloading https://services.gradle.org/…" line. **Stage
+    scenario and guided explorer assets** took 14 s; in a run before
+    the change, without a cache (51380505743, attempt 2), it took 43 s.
+- **Second run of the same commit** (17:22Z; attempt 2 of both runs,
+  every job run again). `webapp-test` (job 158793467753),
+  `webapp-bundle` (job 158793475698), and `build` (job 158794028406)
+  each logged both restore lines, no "Downloading
+  https://services.gradle.org/…" line, and "Cache hit occurred on the
+  primary key …, not saving cache." **Webapp checks** took 24 s in
+  `webapp-test` (66 s in the first run) and 27 s in `webapp-bundle`
+  (52 s).
+- **Checks.** `pytest`, `webapp-test`, `webapp-bundle`, and `build`
+  are green in both runs. `links`, which runs no Gradle, ran once and
+  is green (Doc links run 51392681626). `deploy` was skipped.
+- **Entries.** After the second run the repository held exactly
+  those two entries, in the pull request's scope
+  `refs/pull/103/merge`. No JDK entry exists: each of the three jobs
+  logs "Resolved Java 21.0.13+2 from tool-cache".
+- **Bundle.** The four `webapp-dist` files are byte-identical in the
+  first run, in the second run, and in a run before the change,
+  without a cache (`2122fc7`, run 51380505743, attempt 2). Their
+  SHA-256 values begin `066e39f8` (`app.js`), `08bebc04` (`app.css`),
+  `f0d0e048` (`explore.js`), and `cb02ce90` (`explore.css`).
+
+**Review.** Four independent reviews and a verifier ran before the
+push, with no blocking finding. They covered:
+
+- the workflow change against the action's v6.3.0 source: keys, paths,
+  when an entry is saved, the race between two jobs, and the JDK
+  cache;
+- every added sentence against the logs, the source, and GitHub's
+  documentation;
+- the document rules and the precedents (G-31, G-34);
+- what the change could make worse: who can write an entry a
+  deploying run restores, and which runs still start without one.
+
+Their corrections were applied before the push. The main ones: the
+text now says that the `build` job never downloaded the Node archive,
+that a change to a build file leaves the distribution's entry in
+place, and which runs still start without an entry
+([DDD §6.3 — CI workflows](ddd.md#63-ci-workflows)). Two further
+readers then checked this section against the saved logs before it
+was committed; their corrections are applied too.
+
+Not verified:
+
+- a run on `dev-v.0.4.x` after the merge. That branch cannot read the
+  pull request's entries, so the cache helps there only once a run on
+  the branch has succeeded and saved its own; that a later run
+  restores those is not yet shown;
+- the owner's manual deploy with a restored cache;
+- a job whose cache restore fails or whose restored entry is damaged
+  (the only failure seen is a lost save race, which is logged while
+  the job goes on);
+- what the JDK cache would store if the runner image stopped carrying
+  JDK 21; today it stores nothing.
 
 ## Separate CI investigation
 
