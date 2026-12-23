@@ -153,8 +153,9 @@ regeneration requires the original presentation and macOS with Swift.
     that search, sitemap and main navigation omit it. Check that
     source archives build with figure links and omit the course.
     Before a manual development deployment, check the [review inventory](morphology-review.md)
-    and the scope of redistribution with the owner. For a tagged
-    release or a main-site link, follow the [release checklist](release-checklist.md)
+    and the scope of redistribution with the owner. Before publishing a
+    GitHub release that includes the course or linking the course from
+    the main site, follow the [release checklist](release-checklist.md)
     and record the decision and approvals for the reviewed revision.
 20. Run the repository documentation checks. Finish when the above
     checks pass, the embedded observations still match data-v1 and

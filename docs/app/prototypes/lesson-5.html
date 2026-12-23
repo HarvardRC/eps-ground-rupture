@@ -64,7 +64,7 @@
   <p class="intro">Imagine a steep sand bank. A piece breaks away and slides to the bottom. Most of the bank is still standing. Scientists call this kind of local failure a <strong>collapse</strong>.</p>
   <section class="panel" aria-labelledby="fall-title">
     <h2 id="fall-title">Follow the orange piece</h2>
-    <p>These sketches illustrate possible falls. We’ve kept the top still so you can follow the falling piece. Check the table below to see what happened to the measured height in each experiment.</p>
+    <p>These sketches illustrate possible falls. We’ve kept the top still so you can follow the falling piece. Use the table and gold dots below to check the actual measurements.</p>
     <div id="fall-pick" class="controls" role="group" aria-label="Choose a shape to explore">
       <button aria-pressed="true">Ramp</button><button aria-pressed="false">Ridge</button><button aria-pressed="false">Step</button>
     </div>
@@ -99,7 +99,7 @@
         <p id="fall-location"></p>
       </div>
     </div>
-    <p>Part of a slope can give way below the highest point. The measured height can still increase. These two readings alone can’t tell us what caused the difference.</p>
+    <p>Part of a slope can give way below the highest point. In these three experiments, the measured height increased between most pairs of neighboring stages, even when the shape label stayed the same. Two readings alone can’t tell us what caused a change.</p>
     <p class="small" id="fall-note"></p>
   </section>
   <section class="quiz">
@@ -136,7 +136,7 @@
       arrow:'M218 43Q309 57 347 121M319 112L347 121L351 93',
       pivot:[162,101], move:[163,68], turn:-Math.atan2(29,83)*180/Math.PI,
       guide:'On a ramp, part of the smooth slope can slide down. Look for a steeper drop where the piece came loose and a short shelf below it.',
-      context:'The width reading increased by 54 cm. The left edge of the disturbed ground was farther left in the second picture.',
+      context:'The width reading increased by 54 cm. The measured left edge was farther left at stage 55 than at stage 54.',
       note:'The label stays Monoclinal Collapse through the last reading, stage 100.',
       settings:'70° fault under 10 m of dense sediment with a cohesive top layer.'
     },
@@ -146,7 +146,7 @@
       old:'M218 53Q249 114 300 149',
       arrow:'M266 37Q291 91 359 116M331 127L359 116L346 89',
       pivot:[221,100], move:[108,69], turn:-Math.atan2(49,79)*180/Math.PI,
-      guide:'Find the crest of the ridge. A piece can break off the steep side below it while the crest stays in place.',
+      guide:'The sketch keeps the crest still so you can follow the orange piece. Now compare the two gold dots in the measurements below.',
       context:'The width reading fell by 5.6 cm. It fell by twice as much between stages 56 and 57, when both labels still said “Pressure Ridge.”',
       note:'The label stays Pressure Ridge Collapse through stage 100. In the different ridge experiment from Lesson 2, each collapse label lasted only one reading.',
       settings:'20° fault under 5 m of medium-density sediment with a cohesive top layer.'
@@ -214,7 +214,8 @@
     const offset = b.xt-a.xt;
     const location = offset === 0 ? 'at the same horizontal position' :
       `about ${Math.abs(offset).toFixed(1)} m farther ${offset < 0 ? 'left' : 'right'}`;
-    byId('fall-location').textContent = `In the second picture the highest point is ${location}. The dots don’t track a particular grain.`;
+    const comparison = offset === 0 ? 'as' : 'than';
+    byId('fall-location').textContent = `At stage ${b.stage} the highest point was ${location} ${comparison} at stage ${a.stage}. The dots don’t track a particular grain.`;
   }
   function choose(i) {
     pause();

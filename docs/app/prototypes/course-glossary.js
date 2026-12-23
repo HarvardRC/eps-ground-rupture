@@ -246,7 +246,7 @@
     } else if (event.key === 'Tab') {
       if (event.target === source && pinned && !event.shiftKey) {
         event.preventDefault();
-        link.focus({preventScroll:true});
+        link.focus();
       } else if (event.target === link && event.shiftKey) {
         event.preventDefault();
         close(true);
@@ -269,7 +269,7 @@
   const phrases = [...words.keys()].sort((a,b) => b.length-a.length).join('|').replaceAll(' ','\\s+');
   const pattern = new RegExp('\\b(?:'+phrases+')\\b','gi');
   const skip = 'a,button,summary,label,svg,canvas,video,output,select,textarea,code,script,style,' +
-    'noscript,nav,footer,.sr,[aria-hidden="true"],[role="img"],.word-guide,#records tbody,' +
+    'noscript,nav,footer,.citation,.sr,[aria-hidden="true"],[role="img"],.word-guide,#records tbody,' +
     '#time,#angle-trials,#case-source,#trial';
   function annotate(node) {
     const parent = node.parentElement;

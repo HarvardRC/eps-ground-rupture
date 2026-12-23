@@ -752,7 +752,7 @@ footer p+p {margin-top:10px}
     <figure>
       <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5"><img src="../../../subprojects/mkdocs/docs/images/fig-05-ml-model-measurements.jpg" alt="Figure 5. Monoclinal, pressure ridge and simple scarp at 3 m of slip. The top, boundaries of disturbed ground and slope are marked for each. Open the full study figure."></a>
       <figcaption>
-        <p><strong>Figure 5</strong> reproduced from the accepted manuscript of Chiama, K., Bednarz, W., Moss, R., Plesch, A., and Shaw, J. H., "Quantifying relationships between fault parameters and rupture characteristics associated with thrust and reverse fault earthquakes", <em>Earthquake Spectra</em> (41:5), pp. 3977–4014. Copyright © 2025 (The Author(s)). DOI: <a href="https://doi.org/10.1177/87552930251346434">10.1177/87552930251346434</a></p>
+        <p class="citation"><strong>Figure 5</strong> reproduced from the accepted manuscript of Chiama, K., Bednarz, W., Moss, R., Plesch, A., and Shaw, J. H., "Quantifying relationships between fault parameters and rupture characteristics associated with thrust and reverse fault earthquakes", <em>Earthquake Spectra</em> (41:5), pp. 3977–4014. Copyright © 2025 (The Author(s)). DOI: <a href="https://doi.org/10.1177/87552930251346434">10.1177/87552930251346434</a></p>
         <p>For non-commercial use without modification. Keep this citation with the figure. <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5">View full figure and terms</a>.</p>
       </figcaption>
     </figure>
@@ -763,7 +763,7 @@ footer p+p {margin-top:10px}
   <p>The earthquake introduction draws on Lisa Wald’s <a href="https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes?qt-science_center_objects=0">The Science of Earthquakes</a> for the US Geological Survey (<a href="https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits">US public domain</a>).</p>
   <p>We simplified the accounts of fault motion in Steven Earle’s <a href="https://opentextbc.ca/physicalgeology2ed/chapter/12-3-fracturing-and-faulting/">Physical Geology, section 12.3</a> (© 2019) and of grain interactions in Xiao-Fei Guo, Yosuke Aoki and Jiang-Hai Li’s <a href="https://www.mdpi.com/2076-3417/16/3/1265">study of near-surface rupture, section 2.1</a> (© 2026). Both texts are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The grain, contact and wall illustrations were created for this lesson.</p>
   <p>For the software labels, see Itasca’s references on <a href="https://docs.itascacg.com/pfc600/pfc/docproject/source/manual/numerical_simulations_with_pfc/pfc_formulation/force_displacement.html">contact rules</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/linearpbond/doc/manual/cmlinearpbond.html">bonds</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/linear/doc/manual/cmlinear.html">linear contacts</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/smoothjoint/doc/manual/cmsmoothjoint.html">smooth joints</a> and <a href="https://docs.itascacg.com/pfc600/pfc/docproject/source/manual/pfc_model_components/walls/walls.html">wall segments</a>.</p>
-  <p>Animation source · Research group, <em>DEM website GUI</em>, slide 8. The three movies follow the slide’s titles. The <a href="scarp-shapes-media/image18.gif" target="_blank" rel="noopener">original measurement GIF ↗</a> supplies all 99 frames of the fourth example. The recorded stages come from data-v1.</p>
+  <p>Animation source · Research group, <em>DEM website GUI</em>, slide 8. The three movies follow the slide’s titles and display the software credit “PFC2D 6.00 ©2020 Itasca Consulting Group, Inc.” The <a href="scarp-shapes-media/image18.gif" target="_blank" rel="noopener">original measurement GIF ↗</a> supplies all 99 frames of the fourth example. The recorded stages come from data-v1.</p>
   <p>Chiama, K., Bednarz, W., Moss, R., Plesch, A., and Shaw, J. H. (2025). <a href="https://doi.org/10.1177/87552930251346434">Quantifying relationships between fault parameters and rupture characteristics associated with thrust and reverse fault earthquakes</a>. <em>Earthquake Spectra</em>, 41(5), 3977–4014.</p>
   <p>Contains information from the <a href="https://doi.org/10.17603/ds2-xpq0-gw80">Homogeneous</a> and <a href="https://doi.org/10.17603/ds2-gfsj-pp60">Heterogeneous</a> 2D DEM Experiments (Chiama et al. 2024a, 2024b; DesignSafe-CI), which is made available here under the <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License (ODC-By 1.0)</a>.</p>
 </footer>
@@ -1219,7 +1219,7 @@ const examples = [
     quiz: {
       stage:48, question:'From stage 47 to 48, which end of the brown width line moves?',
       choices:['Left end','Right end'], answer:1,
-      reason:'Only the right end moves. Check stage 46, too. The width drops from 3.776 m to 3.500 m at stage 47, then returns to 3.813 m at stage 48. These readings alone cannot tell us whether a collapse widened the step.'
+      reason:'Only the right end moves. Check stage 46, too. The width drops from 3.776 m to 3.500 m at stage 47, then rises to 3.813 m at stage 48. These readings alone cannot tell us whether a collapse widened the step.'
     },
     note: 'The excerpt ends at stage 55. The label changes again at stage 56, to Monoclinal Collapse, and stays there through stage 100.'
   }
@@ -1571,9 +1571,22 @@ guideButtons.forEach(button => {
     showFrame(99, true);
   };
 });
+function frameDescription() {
+  return [$('#frame-number'), $('#frame-type'), $('#frame-slip')].map(el => el.textContent).join(', ');
+}
+// Repeated clicks advance from the last request, even while an image loads.
+function setTarget(number) {
+  frames.value = number;
+  $('#frame-prev').disabled = number === 1;
+  $('#frame-next').disabled = number === 99;
+}
 // Keep the visible image and its readings together until the next image is ready.
 async function showFrame(number, revealGuide = false) {
   if (number < 1 || number > 99) return;
+  if (!framePlaying) {
+    setTarget(number);
+    frames.setAttribute('aria-valuetext', 'Loading frame ' + number + ' of 99');
+  }
   const next = $('#frame').cloneNode(false);
   pendingFrame?.removeAttribute('src');
   pendingFrame = next;
@@ -1591,16 +1604,14 @@ async function showFrame(number, revealGuide = false) {
   if (pendingFrame !== next) return;
   pendingFrame = null;
   $('#frame').replaceWith(next);
-  frames.value = frameNumber = number;
+  frameNumber = number;
   $('#enlarge').href = $('#full-frame').href = next.src;
   $('#frame-number').textContent = 'Frame ' + number + ' of 99';
   $('#frame-type').textContent = frameLabel(number);
   $('#frame-slip').textContent = 'Slip ' + frameSlips[number - 1];
   framePlay.disabled = false;
-  $('#frame-prev').disabled = number === 1;
-  $('#frame-next').disabled = number === 99;
-  const description = [$('#frame-number'), $('#frame-type'), $('#frame-slip')].map(el => el.textContent).join(', ');
-  frames.setAttribute('aria-valuetext', description);
+  setTarget(number);
+  frames.setAttribute('aria-valuetext', frameDescription());
   if (framePlaying && number < 99) scheduleFrame();
   else pauseFrames();
   if (revealGuide) $('#dz-caption').scrollIntoView({block:'nearest'});
@@ -1613,7 +1624,8 @@ function pauseFrames() {
   framePlaying = false;
   pendingFrame?.removeAttribute('src');
   pendingFrame = null;
-  frames.value = frameNumber || 99;
+  setTarget(frameNumber || 99);
+  if (frameNumber) frames.setAttribute('aria-valuetext', frameDescription());
   markFrame();
   framePlay.textContent = frameNumber === 99 ? 'Play from start' : 'Play';
   $('#frame-status').textContent = frames.getAttribute('aria-valuetext');
@@ -1624,7 +1636,7 @@ framePlay.onclick = () => {
   framePlaying = true;
   framePlay.textContent = 'Pause';
   markFrame();
-  if (frameNumber === 99) showFrame(1);
+  if (frames.valueAsNumber === 99) showFrame(1);
   else if (!pendingFrame) scheduleFrame();
   $('#enlarge').scrollIntoView({block:'nearest'});
 };

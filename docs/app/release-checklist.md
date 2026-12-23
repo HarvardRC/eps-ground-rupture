@@ -40,8 +40,10 @@ For a release that includes it, extend [scientific sign-off](#item-6--success-cr
 to cover the [lesson and card inventory](morphology-review.md) and
 attach the media confirmation to item 9. Record the reviewed revision,
 reviewers, date and any exceptions. A link shared for review does not
-constitute approval. Recheck changed material before linking it from
-the main site or tagging a release containing it.
+constitute approval. Recheck changed material before linking the course
+from the main site or publishing a GitHub release that includes it.
+Creating a Git tag alone does not publish a release
+([ADR 0017](../adr/0017-unadvertised-prototype-before-public-release.md)).
 
 ## Checklist
 

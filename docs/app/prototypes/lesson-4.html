@@ -636,6 +636,7 @@
   });
   const requested = new URLSearchParams(location.search).get('slip');
   showPair(pairs.has(requested) ? requested : '2');
+  if (location.hash === '#method') $('method').open = true;
 })();
 </script>
 </body>

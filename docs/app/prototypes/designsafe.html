@@ -687,7 +687,7 @@ function draw() {
   }
   hints();
   $('pictures').hidden = $('transport').hidden = false;
-  $('explore').hidden = mode !== 0;
+  $('explore').hidden = $('match-help').hidden = mode !== 0;
   $('loading').hidden = true;
   display(index);
 }
@@ -735,9 +735,11 @@ function fail() {
 function initialize() {
   if (ready || movie.error) return;
   if (movie.videoWidth !== a.width || movie.videoHeight !== a.height * 3) return fail();
-  ready = true;
-  $('match-help').hidden = mode !== 0;
+  // seek() pauses and tries to paint the old frame. Keep drawing disabled
+  // until the preview seek has started, including on a retry.
+  painted = -1;
   seek(previewFrame,true,mode === 0 ? 'bend' : '');
+  ready = true;
 }
 function choose(index) {
   stopSlide();
@@ -749,9 +751,8 @@ function choose(index) {
   for (const id of ['intro','ask','next']) $(id).textContent = lesson[id];
   custom = null;
   guide = mode === 0 && (preview || painted === previewFrame) ? 'bend' : '';
-  $('explore').hidden = mode !== 0 || !ready;
+  $('explore').hidden = $('match-help').hidden = mode !== 0 || $('pictures').hidden;
   $('contact-note').hidden = mode !== 0;
-  $('match-help').hidden = mode !== 0 || !!movie.error;
   pictures.forEach(button => {
     button.disabled = mode === 1;
     if (mode) {
