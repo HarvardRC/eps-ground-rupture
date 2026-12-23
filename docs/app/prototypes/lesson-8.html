@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Lesson 8 · The mystery shape · Ground Rupture Explorer</title>
+<link rel="stylesheet" href="course.css">
+<script defer src="course-glossary.js"></script>
+<style>
+#challenge {scroll-margin-top:.8rem;overflow-wrap:anywhere}
+#challenge [hidden] {display:none!important}
+#rounds {display:flex;list-style:none;gap:6px;padding:0;margin:0 0 .85rem}
+#rounds li {flex:1;border-top:5px solid #d5e1ef;padding-top:.3rem;color:#415672;font-size:.9rem}
+#rounds li[aria-current] {border-color:#1b3858;font-weight:750;color:#1b3858}
+#rounds .done {border-color:#126760;color:#126760}
+#challenge h2 {margin:0 0 .45rem}
+#challenge h2:focus {outline:none}
+#cases {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:start}
+#cases figure {min-width:0;margin:0;background:#edf5fa;border-radius:10px;overflow:hidden}
+#cases figcaption {display:flex;justify-content:space-between;flex-wrap:wrap;padding:.55rem .75rem .15rem;gap:.1rem .6rem;color:#183b60;font-weight:650}
+#cases figcaption span {color:#126760;font-variant-numeric:tabular-nums}
+#cases svg {display:block;width:100%;max-height:12rem;margin:auto}
+#cases .measurements {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .75rem;font-size:.94rem;font-weight:650;padding:.5rem .7rem;background:#e3eef7;font-variant-numeric:tabular-nums}
+#cases .height {color:#99440e}
+#cases .width {color:#0a6561}
+#challenge .quiz {margin-top:.65rem}
+#task {font-weight:650}
+#case-answer:empty {display:none}
+#case-answer {margin:.65rem 0 0;max-width:76ch}
+#advance {margin-top:.65rem}
+#attempt {border-left:4px solid #126760;background:#edf7f5;padding:.6rem .9rem}
+#takeaways {padding-left:1.2rem}
+#takeaways li+li {margin-top:.55rem}
+@media (max-width:560px) {
+  #rounds li {font-size:.81rem}
+  #rounds li span {display:block}
+  #case-options button {flex:auto}
+  #cases {gap:.6rem}
+  #cases figcaption {font-size:.94rem}
+}
+</style>
+<body class="lesson" data-lesson="8">
+<header><div class="wrap">
+  <div class="brand">Ground Rupture Explorer</div>
+  <button id="larger" aria-pressed="false">A+ Larger text</button>
+</div></header>
+<main class="wrap">
+  <p class="eyebrow">Lesson 8 of 8 · The mystery shape</p>
+  <h1>Can you read a new stretch of ground?</h1>
+  <p class="intro">Try a new experiment from the study. Identify the shape, read a measurement and compare your evidence with a case you’ve seen before. You can try each question again.</p>
+  <section class="panel" id="challenge">
+    <ol id="rounds" aria-label="Three parts of the challenge">
+      <li>1 <span>Shape</span></li>
+      <li>2 <span>Size</span></li>
+      <li>3 <span>Compare</span></li>
+    </ol>
+    <h2 tabindex="-1" id="round-title"></h2>
+    <p id="instruction"></p>
+    <div id="cases"></div>
+    <p class="small" id="drawing-key"></p>
+    <div id="question-box" class="quiz">
+      <p id="task"></p>
+      <div class="controls" id="case-options" role="group" aria-labelledby="task"></div>
+      <p id="case-answer" role="status" aria-atomic="true"></p>
+      <button id="advance" class="primary" hidden>Continue</button>
+    </div>
+    <div id="recap" hidden>
+      <p id="attempt"></p>
+      <ul id="takeaways"></ul>
+      <div class="controls">
+        <button id="restart" class="primary">Try again</button>
+        <a href="course.html">Return to all eight lessons →</a>
+      </div>
+    </div>
+  </section>
+  <details>
+    <summary>Where did the drawings come from?</summary>
+    <p>We used the recorded highest point and the two edges of the disturbed ground, all at stage 40. The lines between them illustrate the shape. The researchers recorded the points and measurements, so we cannot reconstruct every detail of the surface.</p>
+    <p>Both experiments used 5 m of medium-density sediment with the same pattern of layer strengths. The initial break extended 1.25 m up from the base.</p>
+    <p id="case-source"></p>
+  </details>
+</main>
+<script src="course-data.js"></script>
+<script src="course.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const {mystery: sample,strength} = window.courseData;
+  const known = strength.flat().find(r => r.trial === 'M5_H_dip70_FS0.25' && r.stage === sample.stage);
+  const rounds = [...$('rounds').children];
+  const amount = m => m.toFixed(2)+' m';
+  const size = amount(sample.width), tall = amount(sample.height), slip = sample.slip.toFixed(3)+' m';
+  const questions = [
+    {
+      title:'Trace the surface',
+      prompt:'Start on the flat ground at the left. Follow the dark line past the gold dot and down to the right. Is the dot above both stretches of flat ground?',
+      ask:'Which shape did the researchers record?',
+      options:['Ramp','Ridge','Step'], correct:sample.shape,
+      hints:[
+        'On a ramp you would start going downhill from the upper flat stretch. Look again at the rise before the drop.',
+        '',
+        'A step has an abrupt edge. Here the ground rises gently to a hump first. Try another shape.'
+      ],
+      answer:'The highest point stands above the level ground on both sides. That raised crest makes a ridge. The study calls it a pressure ridge.',
+      next:'Measure this shape →'
+    },
+    {
+      title:'Read the two guides',
+      prompt:'The rocks slid '+slip+' along the buried fault. You want to know how far the change spread across the surface. Look for a guide that reaches both white dots.',
+      ask:'How wide is the disturbed ground?',
+      options:[tall,slip,size], correct:size,
+      hints:[
+        'That is the height. Follow the horizontal line between the two ends of the bend.',
+        'That is the underground slip. Look for the distance measured straight across at the surface.',
+        ''
+      ],
+      answer:'The horizontal bracket spans '+size+' from the start of the bend to the foot of the slope. The vertical guide measures the height, '+tall+'.',
+      next:'Compare two experiments →'
+    },
+    {
+      title:'Find what changed',
+      prompt:'Compare your ridge with the step in the stronger sediment from Lesson 4. Both experiments used the same sediment and '+slip+' of slip.',
+      ask:'Which condition changed between the two experiments?',
+      options:['Sediment strength','Fault angle','Amount of slip'], correct:'Fault angle',
+      hints:[
+        'Both experiments used the same strong sediment. Which setting is shown in degrees?',
+        '',
+        'The rocks slid '+slip+' in both experiments. Did they slide along equally steep faults?'
+      ],
+      answer:'At '+sample.dip+'° the ridge spans '+size+'. At '+known.dip+'° the step spans just '+amount(known.width)+'. The fault angle changed while the other settings stayed the same.',
+      next:'Review the evidence →'
+    }
+  ];
+  let round, mistakes, solved;
+  function profile(r,caption,showSize,showAngle) {
+    const figure = document.createElement('figure');
+    // Give both sketches the same horizontal and vertical scales.
+    const x = value => 290+30*(value-(r.x0+r.x1)/2);
+    const y = value => 181-74*value;
+    const l=x(r.x0),t=x(r.xt),e=x(r.x1),a=y(r.y0),b=y(r.yt),c=y(r.y1);
+    const step = r === known;
+    const path = step ? 'M0 '+b+'H'+t+' L'+l+' '+a+' L'+e+' '+c+' H580' :
+      'M0 '+a+' H'+l+' C'+(l+90)+' '+a+' '+(t-80)+' '+b+' '+t+' '+b+' C'+(t+70)+' '+b+' '+(e-70)+' '+c+' '+e+' '+c+' H580';
+    const desc = step ? 'The high ground ends at an abrupt edge that overhangs its base.' :
+      'The surface rises above the left level to its highest point, then slopes down to a lower level on the right.';
+    const guides = showSize ?
+      '<path d="M'+t+' '+b+'V181 M'+(t-10)+' 181h20 M'+t+' 181H580" stroke="#ad4f16" fill="none" stroke-width="4"/>'+
+      '<path d="M'+l+' '+a+'V214 M'+e+' '+c+'V214" stroke="#126760" stroke-dasharray="6 5" stroke-width="3"/>'+
+      '<path d="M'+l+' 214H'+e+' M'+l+' 203v22 M'+e+' 203v22" fill="none" stroke="#126760" stroke-width="5"/>' : '';
+    const marks = [[t,b,'#ffcf4c'],[l,a,'white'],[e,c,'white']].map(([cx,cy,fill]) =>
+      '<circle cx="'+cx+'" cy="'+cy+'" r="8" fill="'+fill+'" stroke="#1b3858" stroke-width="3.5"/>').join('');
+    figure.innerHTML = '<figcaption><strong>'+caption+'</strong>'+(showAngle ? '<span>'+r.dip+'° fault</span>' : '')+'</figcaption>'+
+      '<svg viewBox="0 0 580 '+(showSize ? 240 : 206)+'" role="img" aria-label="'+desc+'">'+
+      '<path d="'+path+' V199 H0Z" fill="#f3d4a2"/>'+
+      '<path d="'+path+'" transform="translate(0 12)" stroke="#b07c42" stroke-width="4" stroke-dasharray="2 11" fill="none"/>'+
+      '<path d="'+path+'" stroke="#1b3858" stroke-width="5" stroke-linejoin="round" fill="none"/>'+
+      guides+marks+'</svg>'+(showSize ? '<div class="measurements"><span class="height">↕ Height '+amount(r.height)+'</span><span class="width">↔ Width '+amount(r.width)+'</span></div>' : '');
+    return figure;
+  }
+  function panels() {
+    const compare = round >= 2;
+    const title = round === 0 && !solved ? 'Unknown shape' : 'Ridge · Pressure Ridge';
+    $('cases').replaceChildren(profile(sample,title,round > 0,compare));
+    if (compare) $('cases').append(profile(known,'Step · Simple',true,true));
+    $('drawing-key').textContent = (compare ? 'Both sketches use the same scales. ' : '')+
+      'White dots mark the edges of the disturbance. Gold marks the highest point. Heights are exaggerated to make the shapes easier to see.';
+  }
+  function answer(i) {
+    const q = questions[round];
+    if (q.options[i] !== q.correct) {
+      mistakes.add(round);
+      $('case-answer').textContent = q.hints[i];
+      return;
+    }
+    solved = true;
+    if (round === 0) panels();
+    $('case-answer').textContent = 'Yes. '+q.answer;
+    $('advance').hidden = false;
+    $('advance').textContent = q.next;
+    for (const b of $('case-options').children) {
+      b.setAttribute('aria-pressed',b.textContent === q.correct);
+      b.disabled = b.textContent !== q.correct;
+    }
+  }
+  function present(index,moveFocus=true) {
+    round = index;
+    solved = false;
+    const finished = index === questions.length;
+    const q = questions[index];
+    rounds.forEach((item,i) => {
+      item.classList.toggle('done',i < index);
+      if (i === index) item.setAttribute('aria-current','step');
+      else item.removeAttribute('aria-current');
+    });
+    $('question-box').hidden = finished;
+    $('recap').hidden = !finished;
+    $('advance').hidden = true;
+    $('case-answer').textContent = '';
+    $('case-options').replaceChildren();
+    $('round-title').textContent = finished ? 'You solved the mystery' : q.title;
+    $('instruction').textContent = finished ?
+      'You identified the ridge, measured its width and found the difference between two experiments.' : q.prompt;
+    panels();
+    if (finished) {
+      $('attempt').textContent = mistakes.size === 0 ? 'All three answers were right on your first try.' :
+        'You worked through all three questions. You took another look at '+new Intl.ListFormat('en').format([...mistakes].map(i=>['the shape','the width','the comparison'][i]))+'.';
+      $('takeaways').innerHTML = '<li><strong>Look for the crest.</strong> A ridge rises above both sides.</li>'+
+        '<li><strong>Follow the direction.</strong> The rocks slid '+slip+' underground. The affected surface spans '+size+'.</li>'+
+        '<li><strong>Check what stayed the same.</strong> In these two experiments, the steeper fault produced a narrower change. Other conditions can give different results.</li>';
+    } else {
+      $('task').textContent = q.ask;
+      q.options.forEach((text,i) => {
+        const b = document.createElement('button');
+        b.textContent = text;
+        b.onclick = () => answer(i);
+        $('case-options').append(b);
+      });
+    }
+    if (moveFocus) {
+      $('round-title').focus({preventScroll:true});
+      $('challenge').scrollIntoView({block:'start'});
+    }
+  }
+  function reset(focus) {
+    mistakes = new Set();
+    present(0,focus);
+  }
+  $('case-source').textContent = 'New experiment · '+sample.trial+'. Lesson 4 · '+known.trial+'.';
+  $('advance').onclick = () => { if (solved) present(round+1); };
+  $('restart').onclick = () => reset(true);
+  reset(false);
+})();
+</script>
+</body>
+</html>

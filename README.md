@@ -173,6 +173,7 @@ one that matches what you are taking.
 | **Field-data export** — the field-data file of each data vintage | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with attribution to each source — see [`data/REDISTRIBUTION.md`](data/REDISTRIBUTION.md) |
 | **Charts, chart images, and reports** produced from the data — on the companion site and in the explorer's downloads | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with the notice ODC-By 1.0 asks for where they draw on the DEM experiments — see [`data/REDISTRIBUTION.md`](data/REDISTRIBUTION.md) |
 | **Figures from the paper** — the pre-typeset originals shown on the companion site | © The Author(s) 2025. Shown under the publisher's author-sharing terms: **non-commercial use, no derivatives**, with the full citation alongside each figure. |
+| **Course animations and stills** | The [research group confirmed distribution rights](notes/research-group-questions.md#12-how-complete-must-the-animation-collection-be). See the credits in Lessons 1 and 2 for sources. These media are excluded from source release archives. |
 | **Third-party photographs** — historical and museum photographs shown with the guided explorer's sample stories | Each file under its own licence, named in the visible credit beside it — U.S. public domain or [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) — with author and source linked there. Not covered by the prose licence above. |
 
 Two things those terms do **not** cover:

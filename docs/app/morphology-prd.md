@@ -32,7 +32,33 @@ observation from a reader who reports little earthquake knowledge.
 The type was very small, the instruction to follow the upper edge was
 unclear and the labels “Contacts” and “Contact model name” had no
 obvious meaning. The reader asked for explanations where the terms
-appear. Other needs below remain hypotheses to test.
+appear. On a second reading, the same reader could not tell how
+“Ridge” related to “Pressure Ridge”, what the two sets of colors
+meant or what “dz” stood for. Moving the stage slider seemed to
+change only numbers. The reader asked for examples of how the rules
+for grains affect the result. The same reader then asked to see the
+curve change with each stage, keep the last earlier shape in view
+and learn how the measurements are made. On seeing the animated
+ramp at stage 100, the reader noticed it differed from the earlier
+sketch and said that questions were easy to mistake for explanation.
+When reviewing the eight lessons this reader asked for definitions
+throughout, including words such as “fault”, “ramp” and “ridge”,
+and suggested “sediment” as another possible stumbling point.
+In Lesson 3 the reader saw a moving line and circle but could
+not see the rock sliding. They need to see which rock moves and
+which stays in place even when looking away from the markers.
+The reader could compare the widths at 20° and 50° but asked why
+the shape changed. They wanted an explanation for every angle and
+the role of sediment strength in Lesson 4.
+In that lesson the reader mistook the height comparison at about
+1 m of slip for the one at about 3 m. Both differences round to
+9 cm, but a different surface is taller. The reader asked for
+two colored bars and optional detail about how the model produced
+the numbers. On seeing that comparison they preferred to see the
+surfaces before the bars. They valued the optional explanations but
+found them easy to overlook and asked for illustrations.
+These are observations from one reader. Other needs below remain
+hypotheses to test.
 
 **Someone learning to read a surface profile.** A student or interested
 reader may recognize a step in a landscape but have little experience
@@ -86,25 +112,134 @@ should be able to recognize a ramp, ridge and step in the three views
 of particle contacts, then pause the fourth example to read the
 measurement marks. The presentation gives no run identifiers. The
 learner must be able to tell which values come from the animation and
-which come from the separate recorded examples. Selection for this
-review leaves publication and coverage of all six shapes open.
+which come from the separate recorded examples. Coverage of all
+six shapes remains open.
 
-The first proposal covers the shape lesson and the explanation of
-measurements. [Suggestions based on a reader's results](prd.md#fr-d4-offer-representative-scarp-type-animations)
+For the next local review, let beginners follow changes in the ground
+and recognize which parts of a drawing have supporting measurements.
+Try a separate measurement lesson that someone can start without
+first learning the six names. The aim is to choose the right starting
+and ending points and explain why they matter. The place of this
+lesson in a longer course remains open.
+
+[Suggestions based on a reader's results](prd.md#fr-d4-offer-representative-scarp-type-animations)
 remain separate work. Looking up a movie for every individual simulation,
 new model runs, field photographs and changes to calculations are outside
 this proposal.
+
+## Comparing DesignSafe examples
+
+The reader asked how the thousands of movies differ and whether
+the sediment views could help someone learning about earthquakes.
+The same beginner found it difficult to follow a color key while
+the movie played, relate the two views and understand what changed
+when choosing the second comparison. The reader could not find
+the [slip](../../subprojects/mkdocs/docs/glossary.md#slip) reading
+or tell what the two colored bars measured. In a further review the
+reader found that identifying the view of a layer taught little.
+The arrow along the fault and the drawings of the surface still
+left the meaning of the two distances unclear.
+The reader also asked how the ridge changed later, why the lesson
+ended with the size of the movie collection and where each link
+back to the first lesson would lead.
+
+For this reader, the second lesson needs to explain what happens
+within the sediment as the surface rises. Our hypothesis is that
+recognizing one place in both views helps a learner connect the
+bend in a layer with what happens where grains meet. They also need
+to understand how a small movement underground can affect a much
+wider stretch of ground above it.
+
+The learner needs to distinguish a change on the side of the
+ridge from a change in the height of its top. They should be
+able to follow the observations of this one ridge to the end,
+recognize the limits of the observations and know when they are
+about to leave the example for a different experiment.
+
+For local review, keep the first lesson available and add two
+comparisons. A learner should be able to tell what changed when
+the same simulation is shown in different ways, then compare two
+simulations where only the [fault angle](../../subprojects/mkdocs/docs/glossary.md#fault-dip)
+changes among the selected inputs. They should be able to tell
+why different movies can come from the same experiment and why a
+single pair of results cannot establish a general rule.
+
+## Eight lessons for local review
+
+The reader has accepted the first two lessons for now and asked for
+the remaining six. They would like a way to find a lesson without
+competing with the main site navigation and prefer to avoid a second
+menu on the right. We expect a returning reader to need a way to
+resume a particular topic. A newcomer may instead want to work
+through the course in order. Both should know where they are, even
+if they arrived through a link into the middle of an activity.
+
+The course should help a beginner explain what can change a surface
+shape, measure a change and interpret evidence from several experiments.
+Each new lesson needs a distinct question, a visual example the learner
+can explore and feedback explaining their conclusion. The learner
+should be able to use what they learned on an unfamiliar example.
+Distinguish measurements from teaching sketches and class counts from
+predictions for real sites. Keep the two reviewed lessons and existing
+links usable.
+
+**Sharing the course for review.** The owner has asked to include
+the course and its images and clips in the companion site's GitHub
+Pages deployment on merge. A reader with the link should be able to
+play and step through the examples without a research archive account
+or a copy of the original presentation. This request does not record
+scientific approval or a decision to list the course in the main menu.
+
+For review, ask a reader to find any lesson, follow the whole sequence,
+return to a specific earlier exercise, explain which variable changed
+in a comparison, measure a new profile and defend a shape identification.
+Check the same tasks using a keyboard, large text and a narrow screen.
 
 ## How we will judge the lesson
 
 These are proposed checks for the next review. We have yet to test
 whether the revisions address the first reader's questions.
 
+In Lesson 4 ask a learner to compare the first and last readings
+without relying on color. Can they say which surface is taller at
+each amount of slip, which is wider in both, and how to check one
+height difference using the researchers’ measurements? The main
+comparison should make sense without opening the technical details.
+Can the learner find the optional explanation and point to where
+each distance was measured?
+
+In the second lesson, ask the learner to find the same place in
+either picture, explain the three bond colors and predict which
+picture will change when comparing angles. Ask them to find the
+two-meter slip example, point along the underground movement and
+then across the affected surface. Can they explain which distance
+is equal and which differs, without looking for a movie time?
+Can they explain why a visible stripe can contain broken bonds and
+why a ridge 26.8 m wide does not mean the rocks slid 26.8 m?
+Ask them to show what happened to height when part of the slope
+gave way. Can they say what the next shape name does and does
+not tell them, and predict where a review link will take them?
+
 Start with the first image. Ask the reader to point to the surface
 with the guide hidden, describe which side rose, and explain the
 difference between a contact and the rule used at that contact.
 Check whether the reader can enlarge the type and get help without
 losing their place.
+
+Ask the reader to find the pressure ridge, tell sliding from pulling
+in the movie key and explain what would change if the same model
+grains were pressed closer together. Can the reader find the two
+edges of the deformed ground and tell whether the measured height
+went up or down when the first collapse label appeared?
+
+Ask the reader to stop just after the label changes, identify the
+last earlier shape and tell which points came from the simulation.
+Ask what distinguishes the two ramp faces at stages 54 and 100
+and whether the location of the slump was measured. Can the reader
+find the questions that invite an answer without a hint?
+Then ask them to measure a practice ridge, explain why the full
+disturbed width can exceed the width of its sloping face and find
+the same marks in a research image.
 
 1. Show a learner previously unseen, reviewed model images in a different
    order. Ask them to match the ramp, ridge and step with their collapse
@@ -120,6 +255,16 @@ losing their place.
 4. Check all six explanations and images with a keyboard and with movies
    unavailable. Required information must remain accessible under the
    [existing accessibility requirements](prd.md#nfr-5-accessibility).
+5. Start in any lesson. A newcomer should be able to look up a word
+   from the text, a diagram or an answer choice, connect the classroom
+   name to the study name and reach the relevant part of the
+   [glossary](../../subprojects/mkdocs/docs/glossary.md).
+   Checking the meaning must leave their work intact.
+6. Ask the reader to explain how the same amount of movement can
+   leave a ridge or a ramp, then why stronger bonds can leave a step.
+   They should be able to find an example where increasing the angle
+   makes the disturbed strip wider and explain why the angle alone
+   cannot specify an exact width.
 
 For publication, every displayed asset needs documented
 [permission](prd.md#nfr-6-licensing) and credit, and the research group

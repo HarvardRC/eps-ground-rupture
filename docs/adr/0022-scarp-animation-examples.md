@@ -20,6 +20,120 @@ type is Simple at stages 36–47, Simple Collapse at 48–55 and
 Monoclinal Collapse at 56–100. Choosing the last label for the whole
 movie would hide the very comparison the lesson needs.
 
+## Comparing views in local review
+
+The [DesignSafe exercise](../app/morphology-pdd.md#from-layers-to-movement)
+compares images at the same elapsed movie time. The three clips
+each have 1,114 frames at 74 frames per second. Prepare the views
+together so a pause or a change of view keeps the same frame index.
+Use an identical crop to make small changes visible, with a separate
+key for each view. Keep the downloaded originals for verification.
+
+The movie files do not establish which frame corresponds to a
+particular saved observation. Use the data tables to compare equal
+slip. Keep this local exercise separate from the proposed public
+examples below, which require a verified match to stages.
+
+**How to point out a contact.** In the [lesson 2 review](../app/morphology-pdd.md#from-layers-to-movement),
+match a place in the two views of a single run. A fixed place
+can show different grains as they move. Point out specific colors
+only on an inspected still. Tiny purple and blue marks mix in the
+movie, so magnify the same area in each view and use the original
+key to explain the colors. Do not assign a bond state to a whole
+patch or infer one from a pixel chosen by a learner.
+
+**How to compare distances.** Replace the two isolated bars with
+side views of the surface on a common horizontal scale. Anchor
+each at the start of the disturbed ground so readers can compare
+widths directly. Show movement on the underground fault separately.
+The surface drawings need extra vertical scale for the shapes to be
+legible. Drawing the fault on that scale would distort its angle.
+
+**How to introduce slip.** An arrow alone left the reader unsure
+what moved. First show a separate teaching drawing with two rocks
+and a recognizable stripe crossing the break. Follow the ends of
+the stripe to show relative travel. Include the sediment above so
+the reader can see how a slide below can bend the surface. Use
+the 20° example for the final labels. The drawing illustrates the
+motion and has no common distance scale with the measured profiles.
+Only the end of this example has a recorded width. Assign no
+intermediate measurements, movie times or simulated grain paths
+to the illustration.
+
+**How to show the later changes.** Separate the meaning of each
+shape name from the measurements at individual stages. The first
+three named observations have zero recorded width, and at stage
+5 the highest point lies beyond the recorded end of the slope.
+Even the later landmarks cannot locate a slump. Use illustrative
+side views to show what can give way, and the recorded heights to
+show what changed across each set of three observations. A later
+ridge label gives no evidence that fallen material moved back.
+The [other ridge](#evidence-for-the-first-review) has a different
+history. Open that comparison at its first collapse label so the
+reader sees the relevant pair immediately.
+
+## Course for local review
+
+The [eight lessons](../app/morphology-pdd.md#eight-lessons-for-review)
+need stable destinations for individual activities. Use a local page
+per lesson and one list of destinations. Place it in the space used
+by the site's left navigation. Let the reader hide it to make room
+for two large diagrams. Keep the two established page addresses and
+their links into specific examples.
+
+Teach from original diagrams and a checked selection of observations.
+This keeps the added lessons usable without downloading more movies.
+For controlled comparisons, use matching slip and hold the other
+recorded inputs fixed. For a wider survey, count each experiment
+once at the same stage. Keep the small difference in slip visible.
+Give the last exercise an example the first seven lessons have not
+already identified individually. The local data selection is
+reproducible from the release and does not change its format.
+
+## Word meanings in the local course
+
+Keep one collection of beginner explanations beside the course.
+Each refers to a specific [study glossary](../../subprojects/mkdocs/docs/glossary.md)
+entry or a clearly identified related topic. This lets everyday and
+scientific names share an explanation even when the study only lists
+one name. It also keeps short definitions available offline and lets
+readers check a term in a movie or an exercise without operating it.
+
+## Showing slip in Lesson 3
+
+Move the upper block as one piece and leave the lower one in place.
+The earlier moving dot showed a distance but the reader could not
+see which rock carried it. A stripe across the break provides a
+reference like the one in Lesson 2.
+
+## Explaining the shapes in Lessons 3 and 4
+
+Pair original teaching drawings with the separate recorded profiles.
+The [study](https://doi.org/10.1177/87552930251346434) explains the
+main processes in the discussion of Figures 2, 11 and 12. Its surface
+measurements alone cannot reveal each underground break or explain
+the exact width of a particular run. Use the same visual conventions
+in both comparisons so the reader can follow the change in the layer
+when either the angle or the strength changes.
+
+## Comparing the two heights in Lesson 4
+
+Use one fixed height scale for all three observations. The original
+side views help readers judge width, but a few centimeters of height
+are hard to compare in separate drawings. Rounding to whole centimeters
+also hides the difference between the first and last comparisons.
+Show tenths of a centimeter for the arithmetic and explain the image
+resolution separately. Use a single selection for the drawings, the
+bars, the optional calculations and the link so a reader can return
+to the same evidence.
+
+Show the surfaces first and repeat the slip choice at the bars.
+On a small screen the original choice can be several screens away.
+Use small illustrated previews on the closed explanations so
+readers can see what each offers without opening all three.
+Keep the original image measurements distinct from enlarged
+teaching illustrations, especially when showing individual pixels.
+
 ## Proposed decision
 
 **Identify the example by its source simulation and the part being
@@ -61,7 +175,8 @@ Ridge and Simple Scarp. The fourth animation has its own measurement
 labels. We can inspect all four, but the slide gives no way to connect
 them to the runs below. Keep movie controls separate from the recorded
 stages. The slide supplies no verified timing for a collapse label.
-Keep the original files and any extracted frames local to the review.
+The first review kept these files local. The [Pages decision](#serving-the-course-on-github-pages)
+below supersedes that restriction for the selected examples.
 
 **Guide for the first-time reader.** For the [revised local
 review](../app/morphology-pdd.md#current-review), place a removable
@@ -70,6 +185,33 @@ frame would point to the wrong place as the ground moves. Keeping the
 guide separate also lets a reader try finding the surface unaided and
 preserves the original movie and its key. The line is a visual aid.
 It supplies no measurements or additional stage labels.
+
+**What can move with a saved stage?** For the [next local
+review](../app/morphology-pdd.md#moving-drawings-and-a-measurement-lesson)
+replace the fixed symbols with sketches through three points in
+the [original data](https://doi.org/10.17603/ds2-gfsj-pp60). The scarp top
+and both limits of the disturbed ground are recorded at every stage
+in these excerpts. This lets the reader see the area widen or the
+top rise. Several outlines could join the same points. Label the
+joining curves as illustrative and advance one record at a time.
+Smoothing the motion could suggest that the same grain traveled
+between successive high points.
+
+**How should the two faces differ?** In the first animated version
+one smooth curve made the two ramp faces look alike. Use the
+[Explorer’s shape drawings](../../subprojects/webapp/src/explore/app.ts)
+as a guide to the bends between measured points, including the
+flatter stretch in the slumped ramp. Where the sketch and the
+recorded points disagree, keep the points. For example, the top
+of the step extends past its base in both parts of this excerpt.
+Describe bends and debris as teaching examples. Their position
+and size cannot be recovered from these three measurements.
+
+**What can the reader measure?** Use a separate exercise with a
+known scale so a reader can count whole meters. The teaching
+animation has no verified link to a particular run. Place guides
+only on individually inspected frames and use them to identify
+landmarks and directions. Keep the study figure intact.
 
 These are **candidates from stage labels only**. The times, visible
 shapes, image quality and suitability for teaching await movie review.
@@ -97,6 +239,19 @@ ridge example. All three are layered experiments. They were selected
 for review and do not establish how often collapse occurs or which
 input causes a change.
 
+## Serving the course on GitHub Pages
+
+The owner requested [deployment with the companion site](../app/morphology-pdd.md#sharing-the-review).
+Keep the selected media with the lessons in version control. The
+[research group confirmed distribution rights](../../notes/research-group-questions.md#12-how-complete-must-the-animation-collection-be).
+The four movies, measurement animation and stills total about 90 MB.
+This makes builds reproducible without fetching from private folders
+or installing media tools on the build machine. It also increases
+checkout size. Limit the deployment to named lesson files. Keep
+original presentations, unrelated prototypes and private links out.
+Exclude the research media from source release archives like the
+paper's figures. The direct review link is public but unlisted.
+
 ## Consequences and outstanding choices
 
 Once the corresponding movies are identified, check **Simple** first.
@@ -105,9 +260,9 @@ only eight saved observations before the type changes again. If the
 change is unclear, prefer two well identified stills from separate runs
 over a misleading sequence. Label those as separate simulations.
 
-This proposal does not decide whether the lesson may ship with missing
-clips, where the media will be served, or how the Explorer will suggest
-examples. The [educational pages](../app/pdd.md#8-education-and-media-surfaces)
+The wider proposal leaves open whether a full library may ship with
+missing clips or how the Explorer will suggest examples.
+The [educational pages](../app/pdd.md#8-education-and-media-surfaces)
 and [suggestions with results](../app/pdd.md#64-animation-offer-and-dominance-fr-d4-p2-d-7-proposed)
 retain their separate decisions. Before implementation, reconcile the
 [current site-file plan](../app/ddd.md#64-product-pages-beyond-the-scenario-page-p2p3)

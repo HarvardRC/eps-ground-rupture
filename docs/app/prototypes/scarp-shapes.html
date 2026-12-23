@@ -2,13 +2,13 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' file:; media-src 'self' file: blob:; base-uri 'none'; form-action 'none'">
 <title>How earthquakes change the ground · Ground Rupture Explorer</title>
 <style>
 * {box-sizing:border-box}
 :root {font:137.5%/1.5 "Source Sans 3",system-ui,sans-serif;color:#1d2230;background:#f6f7f9;--accent:#295493;--line:#cbd6e3;--dim:#414f62;--navy:#193658}
 :root.large {font-size:165%}
-body,h1,h2,h3,p,figure,dl,dd {margin:0}
+body,h1,h2,h3,p,figure {margin:0}
 a {color:#295493;text-underline-offset:.17em}
 header {background:#1d2230;color:white}
 .wrap {max-width:1300px;padding-inline:clamp(14px,4vw,50px);margin:auto}
@@ -44,6 +44,12 @@ article,.player {background:white;border:1px solid var(--line);border-radius:12p
 #surface-label {position:absolute;inset:8% 0 auto;text-align:center;font-weight:650;color:#ffe06a;line-height:1.2;font-size:1.08rem}
 #stills {padding:12px 16px;margin:0;gap:8px}
 #stills label {display:flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;cursor:pointer}
+#ridge-reference {stroke:white;stroke-width:2.5;stroke-dasharray:10 7;vector-effect:non-scaling-stroke}
+#ridge-note {padding:10px 16px;background:#edf4fb}
+#shape-map {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#shape-map button {display:flex;flex-direction:column;font-size:1rem;line-height:1.35}
+#shape-map span {font-size:.91rem;font-weight:400}
+#stage-link {display:inline-block;margin:10px 0;font-weight:600}
 #trace {width:1.05rem;height:1.05rem;accent-color:var(--navy);margin:0}
 .guide {align-self:start;padding:16px 22px;min-width:0}
 .guide h2 {margin:6px 0 8px;font-size:1.45rem}
@@ -53,7 +59,26 @@ article,.player {background:white;border:1px solid var(--line);border-radius:12p
 #cue,#movie-help,#key>p+p,.grains h3 {margin-bottom:8px}
 #orientation {margin-bottom:8px}
 #begin {width:100%;margin-top:14px}
-#question-box {grid-column:1/-1;background:#edf4fb;border-top:1px solid var(--line);padding:16px 22px}
+.quiz-label {display:flex;align-items:center;gap:.45em;color:#105853;font-weight:750;font-size:.94rem;line-height:1.25;margin-bottom:8px}
+.quiz-label span {display:inline-grid;place-items:center;flex:none;width:1.4em;height:1.4em;background:#126760;border-radius:50%;color:white;font-weight:800}
+.quiz {background:#edf7f5;border-left:4px solid #126760;padding:14px 18px}
+#question-box {grid-column:1/-1;border-top:1px solid var(--line)}
+.quiz details {margin-top:5px}
+.quiz summary {width:fit-content}
+.quiz details[open] summary {margin-bottom:5px}
+.quiz details p {color:#1d2230}
+#stage-quiz .row {justify-content:flex-start}
+#stage-quiz .quiz-label {margin:0 auto 0 0}
+#stage-quiz {padding-block:10px}
+#prompt {flex:1 1 18em;font-weight:650}
+#stage-feedback:not(:empty) {margin-top:10px}
+#stage-answers {margin-top:8px}
+#show-pair {color:var(--accent);border-color:#a5b7ca}
+#show-pair[aria-current=true] {background:#e1edf8}
+.task-body .quiz-label {margin-top:16px}
+#measuring .quiz {margin-bottom:12px}
+.grids .quiz {margin-bottom:10px}
+.grids .quiz-label {margin-bottom:0}
 #question-box .row {justify-content:flex-start;gap:12px}
 #question {font-weight:650;margin-right:auto}
 #feedback:not(:empty) {margin-top:9px}
@@ -63,12 +88,29 @@ article,.player {background:white;border:1px solid var(--line);border-radius:12p
 .grains svg {display:block;width:100%;max-height:185px}
 .grains .controls {margin-top:8px}
 #grain-explanation {margin-top:12px}
-#legend {background:white;padding:9px 22px;border:1px solid var(--line);border-radius:10px}
-#legend p {margin:10px 0}
+#key h3 {margin:22px 0 6px}
+#key .grains h3 {margin-top:0}
+#legend {margin-block:16px}
+#legend p {margin:8px 0}
+.movie-colors {display:flex;flex-wrap:wrap;gap:5px 16px;font-weight:600}
+.key-list {display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}
+.key-list p {border-left:5px solid var(--tone);background:white;padding:10px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.key-list strong {display:block;margin-bottom:5px}
+#rule-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:16px;margin:16px 0}
+#rule-pair section {min-width:0;padding:clamp(12px,2vw,22px);background:white;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+#key #rule-pair h3 {margin:0;font-family:inherit;font-size:1rem;line-height:1.35;font-weight:650}
+#rule-pair svg {margin-top:auto;display:block;width:100%;height:auto;max-height:185px;background:#f6f8fb;border-radius:6px}
+#rule-pair .controls {margin:0}
+#rule-pair button {padding-inline:10px;flex:1 1 auto}
+#legend #rule-pair p {margin:0}
+#rule-pair [role=status] {color:var(--navy)}
+#movie-help {padding:12px 16px}
+#movie-help p+p {margin-top:6px}
+#key,#legend {scroll-margin-top:16px}
+.wall-example {display:flex;gap:24px;align-items:center;background:white;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:20px}
+.wall-example svg {width:min(30%,280px);flex:none}
+.wall-example p+p {margin-top:6px}
 .swatch {display:inline-block;width:.8em;height:.8em;border:1px solid #42506a;border-radius:50%;margin-right:.25em}
-.explain {font:inherit;color:#204f85;background:none;border:none;border-bottom:2px dotted currentColor;border-radius:0;padding:0;min-height:0;display:inline;text-align:inherit;line-height:1.14}
-.explain:hover:not(:disabled),.explain[aria-describedby] {background:#e0edff}
-#float {position:fixed;z-index:20;width:min(19rem,calc(100vw - 32px));background:#152c48;color:white;font-size:1rem;line-height:1.42;border-radius:10px;padding:14px 18px;box-shadow:0 6px 22px #122d4c35;overflow:auto;max-height:calc(100dvh - 24px)}
 .glossary-note {margin-top:12px}
 .glossary-note a {margin-right:.75em}
 .table-scroll {overflow:auto;max-height:25rem}
@@ -76,22 +118,49 @@ article,.player {background:white;border:1px solid var(--line);border-radius:12p
 .problem button {margin-top:12px}
 #compare {margin-bottom:5px}
 #compare+p {margin-bottom:14px}
+#comparison-heading {scroll-margin-top:16px}
+#comparison-heading p+p {margin-top:8px}
+.chart {margin:10px 8px 6px;position:relative;height:78px;background:linear-gradient(#f0f5fb,#f9fbfd);border-block:1px solid #b8c6d6}
+.chart svg {width:100%;height:100%;overflow:visible;display:block}
+.chart:before,.chart:after {content:"";position:absolute;top:0;bottom:0}
+.chart:before {left:var(--change);border-left:3px dashed #924d10}
+.chart:after {left:var(--stage);border-left:2px solid #162842;transform:translateX(-1px)}
+.chart i {position:absolute;z-index:1;left:var(--stage);top:var(--value);width:16px;height:16px;background:#173c70;box-shadow:0 0 0 2px white,0 0 0 3px #173c70;border-radius:50%;transform:translate(-50%,-50%)}
+.metric {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:0 12px}
+.metric strong {font-variant-numeric:tabular-nums;font-size:1.08rem}
+.chart-key {margin:7px 0 10px}
+.chart-key:before {content:"";display:inline-block;height:.9em;border-left:3px dashed #924d10;margin-right:8px;vertical-align:middle}
+#changes {margin-top:12px;border-top:1px solid var(--line);padding-top:10px;scroll-margin-top:8px}
+#stage-reading {background:#edf4fb;padding:10px 16px;margin:12px 0 6px;border-left:4px solid #305784}
+#stage-reading p+p {margin-top:6px}
+#stage-reading button {color:#143f73;min-height:44px;padding:5px 9px}
+#stage-reading button[aria-current=true] {background:#254773;color:white}
+#stage {font-weight:700}
+#ridge {scroll-margin-top:12px}
 .player :focus-visible {outline-offset:-3px}
 .pair,.grids {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .pair section {padding:17px 24px 18px;border-top:4px solid transparent;background:#fcfdfe}
 .pair section+section {border-left:1px solid var(--line)}
 .pair section.chosen {border-top-color:var(--color);background:color-mix(in srgb,var(--color) 5%,white)}
 .section-label {font-weight:650;font-size:.9rem;color:var(--dim);display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
-.section-label span {color:#244d81}
-.profile {display:block;width:100%;height:auto;max-height:132px;margin:4px 0 8px}
-.pair p {margin-top:7px;max-width:46ch}
+#profiles {scroll-margin-block:12px}
+#profile-note {padding:10px 22px;background:#f3f6fa;color:#213955}
+.pair section {min-width:0}
+.pair h3 {font-size:1.08rem;line-height:1.25;margin-top:6px}
+.pair .section-label {font-variant-numeric:tabular-nums;align-items:center;line-height:1.3}
+.section-label span {background:#e6edf6;color:#35485e;border-radius:5px;padding:3px 7px}
+.chosen .section-label span {background:#193658;color:white}
+.profile {display:block;width:100%;height:auto;max-height:202px;margin:4px auto}
+.profile-values {display:flex;justify-content:space-between;gap:0 10px;flex-wrap:wrap;font-size:.92rem;font-variant-numeric:tabular-nums}
+.profile-values span::before {content:"↕ ";font-weight:700;color:#9a370e}
+.profile-values span+span::before {content:"↔ "}
+#profiles .row {font-variant-numeric:tabular-nums}
+#profiles .row>span {margin-left:auto}
 .instrument {border-top:1px solid var(--line);padding:18px 24px 16px}
 .row {justify-content:space-between}
 #selected {font-weight:650}
 #context {margin:4px 0 12px}
-dl {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-variant-numeric:tabular-nums}
-dt {font-size:.96rem;color:var(--dim)}
-dd {font-size:1.35rem;font-weight:550;letter-spacing:-.02em}
+#slip {font-variant-numeric:tabular-nums}
 #scrub {width:100%;display:block;margin:8px 0 0;height:34px;accent-color:#1d2230;cursor:pointer;background:transparent}
 #scrub::-webkit-slider-runnable-track {height:9px;background:var(--timeline);border-radius:4px}
 #scrub::-webkit-slider-thumb {margin-top:-3px}
@@ -108,12 +177,32 @@ summary {cursor:pointer;color:var(--accent);font-weight:550;padding:6px 0}
 table {width:100%;min-width:28rem;border-collapse:collapse;font-size:.92rem;text-align:right;font-variant-numeric:tabular-nums}
 td,th {border-bottom:1px solid var(--line);padding:5px}
 th:nth-child(2),td:nth-child(2) {text-align:left}
-#prompt {margin:16px 0 7px}
 #note {margin-bottom:10px}
 #measure {padding-block:24px;border-top:1px solid var(--line);margin-top:26px;overflow-wrap:anywhere}
-#measuring {margin:16px 0 22px}
+.lesson-nav {margin-bottom:10px;color:var(--navy);font-size:.95rem}
+#measure h3+p,#measure .intro+.intro {margin-top:9px}
+#practice {margin:20px 0 28px;scroll-margin-top:16px}
+#worked-width {background:#edf4fb;border-left:4px solid var(--accent);padding:6px 16px}
+#worked-width p {margin-block:8px}
+#tasks,#answers {display:flex;gap:8px;flex-wrap:wrap}
+#tasks {padding:12px 18px;border-bottom:1px solid var(--line)}
+#tasks button,#answers button {flex:1 1 auto}
+.workbench {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.workbench figure {padding:20px;background:#f7fbff;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.workbench svg {width:100%;display:block;border:1px solid var(--line);background:white;border-radius:8px}
+.workbench figcaption {color:var(--navy)}
+.task-body {padding:20px}
+#ask {margin-bottom:8px;font-weight:650}
+#reason:not(:empty) {background:#edf4fb;border-left:4px solid var(--accent);padding:8px 12px;margin-top:12px}
+#advance {margin-top:12px}
+#measuring {margin:16px 0 22px;scroll-margin-top:12px}
+#measuring #frame-guides {margin:12px 0 0;display:flex}
+#frame-guides button {flex:1 1 auto}
+#enlarge.close-up>* {transform:scale(2.25);transform-origin:39.5% 23%}
 #frame {width:100%;height:auto;aspect-ratio:2785/800;display:block;background:#000}
-#enlarge {display:block}
+#enlarge {display:block;position:relative;overflow:hidden;scroll-margin-top:10px}
+#dz-guide {position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+#dz-caption {background:#152c48;color:white;padding:10px 16px;font-size:.95rem}
 #enlarge:focus-visible {outline-color:#f5ae44}
 .transport {padding:14px 20px}
 #frame-number,#frame-slip,#clip-position {font-variant-numeric:tabular-nums}
@@ -140,7 +229,7 @@ footer p+p {margin-top:10px}
   h1 {font-size:2rem;margin-top:15px;margin-bottom:6px}
   nav {margin:12px 0}
   .pair section {padding-block:12px}
-  .profile {max-height:85px}
+  .profile {max-height:160px}
   .instrument {padding-block:12px}
   .controls {margin-top:0}
   #context {margin:0 0 6px}
@@ -154,14 +243,27 @@ footer p+p {margin-top:10px}
   .guide #clip-controls {display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
   #begin {width:auto;margin-top:0}
   .guide .controls {margin:0}
-  .grains {grid-template-columns:1fr}
+  .grains,.workbench {grid-template-columns:minmax(0,1fr)}
+  .workbench svg {max-width:580px;align-self:center}
+  .workbench figure {padding:12px}
+  .task-body {padding:14px}
 }
 @media(max-width:760px) {
   :root {font-size:125%}
   :root.large {font-size:150%}
   header .row {flex-wrap:wrap;gap:12px}
   #clip {height:auto}
-  .pair section,.instrument,.transport,.guide,.grains,#legend,#question-box,#stills {padding:14px}
+  .pair section,.instrument,.transport,.guide,.grains,#question-box,#stills {padding:14px}
+  .quiz {padding:12px}
+  .quiz-label {font-size:.9rem}
+  #stage-answers button,#question-box .row button {flex:auto;min-width:0;overflow-wrap:anywhere}
+  #stage-answers #prompt,#question-box #question {flex-basis:100%}
+  .key-list {grid-template-columns:minmax(0,1fr)}
+  .wall-example {flex-direction:column;gap:12px;padding:14px}
+  .wall-example svg {width:100%;max-width:280px}
+  #shape-map {grid-template-columns:1fr}
+  #shape-map button {flex-direction:row;flex-wrap:wrap;gap:0 10px;justify-content:space-between;text-align:left;align-items:baseline}
+  .chart {height:64px}
   .guide .controls {margin-bottom:0}
   .guide h2 {font-size:1.3rem}
   .guide .small {margin-top:8px}
@@ -172,17 +274,38 @@ footer p+p {margin-top:10px}
   h1 {margin-top:18px}
   nav button {padding:6px 8px;flex:1 1 auto}
   .pair {grid-template-columns:1fr}
-  .pair section+section {border-left:0;border-top:1px solid var(--line)}
-  .pair section.chosen {border-left:4px solid var(--color);padding-left:10px;border-top-color:transparent}
-  .pair section {min-width:0}
-  .profile {margin:10px auto;max-height:84px}
-  dl {display:block}
-  dl div {display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-  dd {font-size:1.04rem;white-space:nowrap}
+  #stage-quiz .row {gap:7px}
+  .pair section+section {border-left:4px solid transparent;border-top:1px solid var(--line)}
+  .pair section.chosen {border-left:4px solid var(--color);border-top-color:transparent}
+  .pair section {padding:7px 10px;border-left:4px solid transparent}
+  .pair h3,.range-prefix,#profiles #stage {display:none}
+  .pair .section-label {font-size:.88rem}
+  .section-label span {padding:3px 5px}
+  .profile {margin:2px auto;max-height:98px}
+  .profile-values {font-size:.87rem;line-height:1.35}
+  .profile-values span::before {display:none}
+  #profile-note {padding:10px 12px}
+  #profiles .row {gap:3px 10px;line-height:1.3}
+  #profiles .row strong {white-space:nowrap}
+  #profiles #selected {font-size:.96rem;white-space:normal}
+  #profiles .controls {gap:5px}
+  #profiles button:not(.explain) {padding-inline:6px}
+  #measure h2 {font-size:1.28rem}
+  #profiles .row>span {margin-left:0}
+  #profiles .instrument {padding:9px 12px}
+  #tasks {padding:8px;gap:4px}
+  #tasks button,#answers button {padding:5px 6px}
+  .workbench figure {padding:7px}
+  .workbench svg text {font-size:32px}
+  .workbench figcaption {margin:4px}
   #ends button {text-align:left}
   #ends button+button {text-align:right}
   #context {overflow-wrap:anywhere}
-  #play {min-width:7.3em}
+  #play {min-width:0;flex:1 1 7em}
+  .metric button {flex-basis:100%}
+  .metric {gap:0 5px}
+  .metric strong {font-size:1rem}
+  .metric .small {font-size:.88rem}
   .controls button {padding:6px 10px}
   #clip {aspect-ratio:4/3;object-position:center top}
   #stills label {margin-left:0}
@@ -193,32 +316,44 @@ footer p+p {margin-top:10px}
   .guide .controls button {padding-inline:5px}
   #begin {width:100%}
   #frame-type {order:1;width:100%;font-size:1rem}
-  #measuring .controls {display:grid;grid-template-columns:repeat(3,1fr)}
-  #frame-play {min-width:0}
+  #measuring .controls:not(#frame-guides) {display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #frame-play {min-width:0;grid-column:1/-1}
+  #frame-prev,#frame-next {grid-column:span 3}
+  #measuring [data-frame] {grid-column:span 2}
   #full-frame {grid-column:1/-1}
 }
 @media(max-width:380px) {
   nav button,#measuring .controls button {padding-inline:3px}
-  #measuring .controls {grid-template-columns:repeat(3,minmax(0,1fr))}
-  .large #measuring .controls {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .large #frame-play,.large #measuring [data-frame="50"] {grid-column:1/-1}
-  .large #measuring [data-frame="50"] {grid-row:3}
+  #profiles .controls {display:grid;grid-template-columns:minmax(0,1fr) 44px 44px}
+  #profiles .controls a {grid-column:1/-1}
+  #profiles .controls button {min-width:0}
+  #profiles #play {font-size:.88rem;padding-inline:3px}
+  #profiles .row {font-size:.93rem}
+  #profiles .row>span {white-space:nowrap}
+  #profiles .pair .section-label {font-size:.85rem}
+  #frame-type {min-height:3em}
+  .large .metric strong {flex-basis:100%}
+  .large #measuring [data-frame] {grid-column:1/-1}
 }
 </style>
+<link rel="stylesheet" href="course.css">
+<script defer src="course-glossary.js"></script>
+<body data-lesson="1">
 <header id="top"><div class="wrap">
   <div class="brand"><i></i>Ground Rupture Explorer</div>
-  <div class="row"><a href="https://harvardrc.github.io/eps-ground-rupture/glossary/" target="_blank" rel="noopener">Glossary ↗</a>
-    <button id="larger" aria-pressed="false">A+ Larger text</button></div>
+  <button id="larger" aria-pressed="false">A+ Larger text</button>
 </div></header>
-<div role="tooltip" id="float" hidden></div>
+<div class="course-layout">
 <main class="wrap">
+<p class="course-first">Lesson 1 of 8 · Reading the surface</p>
 <h1>How earthquakes change the ground</h1>
 <p class="intro">During an earthquake, two blocks of rock suddenly slip past each other along a <button class="explain" data-term="fault">fault</button>. In these simulations, the rocks squeeze together and one side rises. A ramp, ridge or step can form at the surface. Scientists call this feature a <button class="explain" data-term="scarp">scarp</button>.</p>
-<p class="small glossary-note">Tap a dotted word for a quick explanation. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp" target="_blank" rel="noopener">Scarp in the glossary ↗</a></p>
+<p class="glossary-note"><a href="designsafe.html"><strong>Lesson 2 · Look beneath a ridge →</strong></a> Follow the sediment layers, then compare a shallow fault with a steep one.</p>
 <nav aria-label="Choose a ground shape" hidden>
-  <button aria-pressed="true" data-name="Monoclinal">Ramp</button><button aria-pressed="false" data-name="Pressure Ridge">Ridge</button><button aria-pressed="false" data-name="Simple">Step</button>
+  <button aria-pressed="true" data-name="Monoclinal">Ramp</button><button id="ridge" aria-pressed="false" data-name="Pressure Ridge">Ridge</button><button aria-pressed="false" data-name="Simple">Step</button>
   <a href="#key">What do the colors mean?</a>
-  <a href="#measure">How were these measured?</a>
+  <a href="#comparison-heading">Play stages ↓</a>
+  <a href="#measure">Measurement lesson ↓</a>
 </nav>
 <noscript>To explore the movies and recorded stages, enable JavaScript. You can also read about <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-classes">all six scarp types</a> and see the study figure below.</noscript>
 <section id="watch" class="player" aria-labelledby="clip-name" hidden>
@@ -226,6 +361,7 @@ footer p+p {margin-top:10px}
     <div class="controls" id="stills">
       <button id="before" aria-pressed="false">Before</button>
       <button id="after" aria-pressed="true">After</button>
+      <button id="ridge-zoom" aria-pressed="false" hidden>Zoom in</button>
       <label id="trace-control"><input type="checkbox" id="trace" checked>Show surface</label>
     </div>
     <div id="still" role="img" aria-describedby="cue">
@@ -234,6 +370,7 @@ footer p+p {margin-top:10px}
         <g id="surface" fill="none" stroke-linejoin="round" stroke-linecap="round">
           <polyline id="outline" stroke="#131a23" stroke-width="15"/>
           <polyline id="yellow-line" stroke="#ffe06a" stroke-width="8"/>
+          <path id="ridge-reference" d="M1100 624H1480" hidden/>
           <polyline id="leader" stroke="#ffe06a" stroke-width="5"/>
           <circle id="marker" r="13" fill="#ffe06a" stroke="#131a23" stroke-width="5"/>
         </g>
@@ -241,6 +378,22 @@ footer p+p {margin-top:10px}
       <span id="surface-label">Ground surface</span>
     </div>
     <video id="clip" controls playsinline preload="metadata" aria-describedby="cue contact-key" hidden></video>
+    <div class="small" id="movie-help" hidden>
+      <p class="movie-colors">
+        <span><i class="swatch" style="background:#ff2100"></i>Red · holding</span>
+        <span><i class="swatch" style="background:#a980ff"></i>Purple · broke by sliding</span>
+        <span><i class="swatch" style="background:#172dff"></i>Dark blue · broke by pulling</span>
+      </p>
+      <p class="movie-colors">
+        <span><i class="swatch" style="background:#00ffff"></i>Light blue · linear rule</span>
+        <span><i class="swatch" style="background:#00ff01"></i>Green · smooth joint rule</span>
+      </p>
+      <p><button class="explain" data-term="contacts">Contacts</button> · <button class="explain" data-term="model">Contact model name</button> · <button class="explain" data-term="facets">Facets</button> · <a href="#key">Try the examples ↓</a></p>
+    </div>
+    <div id="ridge-note" hidden>
+      <strong>Ridge is short for Pressure Ridge here.</strong> A ridge is a long raised area. When two sides move toward each other, the ground caught between them can buckle upward. That makes a pressure ridge.
+      <span id="crest-hint">The white dashes extend the flat ground on the left. Look just above them for the crest.</span>
+    </div>
     <div class="problem" id="clip-error" hidden>
       <p role="alert">This movie could not load. You can still compare the drawings and explore the recorded stages below.</p>
       <button id="retry-clip">Try movie again</button>
@@ -253,7 +406,6 @@ footer p+p {margin-top:10px}
       <p id="orientation">The colored area is a side view of the ground. You could walk along the yellow line, with open space above you.</p>
       <p id="cue"></p>
     </div>
-    <p class="small" id="movie-help" hidden>Tap a label from the movie key for help. <button class="explain" data-term="contacts">Contacts</button> · <button class="explain" data-term="model">Contact model name</button></p>
     <div id="clip-controls">
       <button class="primary" id="begin">Play from start</button>
       <div class="controls">
@@ -261,17 +413,26 @@ footer p+p {margin-top:10px}
         <button data-time="14.5">At 14.5 s</button>
       </div>
     </div>
+    <a id="stage-link" href="#comparison-heading"></a><br>
     <a class="small" id="original" target="_blank" rel="noopener">Open original movie ↗</a>
   </div>
-  <div id="question-box">
-    <div class="row"><p id="question"></p><button id="answer-a"></button><button id="answer-b"></button></div>
+  <div id="question-box" class="quiz">
+    <p class="quiz-label"><span aria-hidden="true">?</span>Test your knowledge</p>
+    <div class="row" role="group" aria-labelledby="question"><p id="question"></p><button id="answer-a"></button><button id="answer-b"></button></div>
     <p id="feedback" role="status"></p>
   </div>
 </section>
 <section id="key">
   <h2>What do the colors mean?</h2>
-  <p id="contact-key">Think of grains of sand. The computer builds the ground from small pieces called <button class="explain" data-term="particles">particles</button>. Where two pieces interact, they form a <button class="explain" data-term="contacts">contact</button>. A <button class="explain" data-term="bond">bond</button> can hold them together like a dab of glue.</p>
-  <p>In the movie, red marks bonds that still hold. Purple and dark blue show how bonds broke. Light blue and green show which rules the computer uses at other contacts.</p>
+  <p id="contact-key">Imagine looking through the glass side of a sandbox. In these simulations, scientists represent the soil with many small disks called <button class="explain" data-term="particles">particles</button>. Each disk can move like a grain of sand. The colors tell us what happens where the grains meet.</p>
+  <p>Where two grains touch, they can push on each other. That meeting place is a <button class="explain" data-term="contacts">contact</button>. One grain can touch several neighbors. The number beside “Contacts” counts the interactions in that part of the key.</p>
+  <h3>Did the bond hold?</h3>
+  <p>A <button class="explain" data-term="bond">bond</button> holds two grains together like a dab of glue. The movie calls the state of the bond <strong>Contact pb_state</strong>. “Unbonded” means the connection has broken. The grains themselves can still touch.</p>
+  <div class="key-list">
+    <p style="--tone:#ff2100"><strong><i class="swatch" style="background:var(--tone)"></i>Red · bonded</strong>The connection still holds the grains together.</p>
+    <p style="--tone:#a980ff"><strong><i class="swatch" style="background:var(--tone)"></i>Purple · unbonded, broke in shear</strong>Forces trying to slide one grain past the other broke the bond.</p>
+    <p style="--tone:#172dff"><strong><i class="swatch" style="background:var(--tone)"></i>Dark blue · unbonded, broke in tension</strong>Forces pulling the grains apart broke the bond.</p>
+  </div>
   <div class="player grains">
     <svg viewBox="0 0 370 170" role="img" aria-labelledby="grain-title">
       <title id="grain-title">Two model grains meet in the middle.</title>
@@ -285,6 +446,10 @@ footer p+p {margin-top:10px}
         <circle id="left-grain" r="53" cx="132" cy="85"/><circle id="right-grain" r="53" cx="238" cy="85"/>
       </g>
       <path id="bond" d="M185 66V104" stroke="#e23925" stroke-width="12" stroke-linecap="round"/>
+      <g fill="none" stroke-width="9" stroke-linecap="round">
+        <path id="pull-marks" stroke="#172dff" d="M157 75V95M213 75V95"/>
+        <path id="slide-marks" stroke="#a980ff" d="M194 48V64M176 106V122"/>
+      </g>
       <g stroke="#173d69" stroke-width="5" fill="none" marker-end="url(#arrow)">
         <path id="left-force"/><path id="right-force"/>
       </g>
@@ -299,40 +464,120 @@ footer p+p {margin-top:10px}
       <p id="grain-explanation" role="status"></p>
     </div>
   </div>
-  <p>The number beside <strong><button class="explain" data-term="contacts">Contacts</button></strong> counts the interactions in that part of the key. One grain can touch several neighbors, so it can have several contacts.</p>
-  <p><strong><button class="explain" data-term="model">Contact model name</button></strong> tells you which rule the computer uses to work out how the grains push against each other or slide.</p>
-  <details id="legend">
-    <summary>Read the movie key in large print</summary>
-    <p><strong>Contact pb_state</strong> tells you what happened to a bond.</p>
-    <p><i class="swatch" style="background:#ff2100"></i><strong>Red · Bonded.</strong> The bond is intact.</p>
-    <p><i class="swatch" style="background:#a980ff"></i><strong>Purple · Broke in shear.</strong> The force trying to slide the grains past one another broke the bond.</p>
-    <p><i class="swatch" style="background:#172dff"></i><strong>Blue · Broke in tension.</strong> The force pulling the grains apart broke the bond.</p>
-    <p><strong>Contact model name</strong> identifies the rule at a contact. “Active” means the computer is applying it now.</p>
-    <p><i class="swatch" style="background:#00f2fd"></i><strong>Light blue · linear.</strong> Think of a spring that pushes back harder when squeezed. Friction resists sliding.</p>
-    <p><i class="swatch" style="background:#39df19"></i><strong>Green · smoothjoint.</strong> This rule lets the computer model movement along a flat boundary between groups of grains.</p>
-    <p><strong>Wall fric</strong> describes friction at the edges of the model. <strong>Facets</strong> are the little segments that make up those edges.</p>
-  </details>
+  <section id="legend">
+    <h3>How do the grains push or slide?</h3>
+    <p>The key labeled <strong><button class="explain" data-term="model">Contact model name</button></strong> tells you which rule the computer uses at a contact. “Active” means the computer is applying that rule now. Light blue and green label rules. Dark blue above tells you how a bond broke.</p>
+    <p>Try changing one thing in each drawing. These examples illustrate the rules in isolation. They don’t change the recorded movie.</p>
+    <div id="rule-pair">
+      <section aria-labelledby="rule-linear">
+        <h3 id="rule-linear"><i class="swatch" style="background:#00ffff"></i>Light blue (cyan) · linear Active</h3>
+        <p>Imagine a tiny spring where two grains meet. Squeeze it and it pushes back. Longer arrows mean a stronger push. This rule also includes friction, which resists sliding.</p>
+        <svg viewBox="0 0 400 160" aria-hidden="true">
+          <g fill="#f6deb2" stroke="#684b2c" stroke-width="2.5">
+            <circle id="rule-left" cx="134" cy="80" r="42"/><circle id="rule-right" cx="266" cy="80" r="42"/>
+          </g>
+          <path id="rule-coil" transform="translate(176 80)" d="M0 0H4L8 -15 16 15 24 -15 32 15 40 -15 44 0H48" fill="none" stroke="#04596d" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <g id="rule-push" fill="#04596d" transform="translate(200 80)">
+            <path id="rule-arrow" d="M0 -4H-41V-13L-58 0 -41 13V4H0Z" transform="translate(-66 0)"/>
+            <use href="#rule-arrow" transform="scale(-1 1)"/>
+          </g>
+        </svg>
+        <div class="controls" role="group" aria-label="Spring compression">
+          <button type="button" aria-pressed="true">Small squeeze</button>
+          <button type="button" aria-pressed="false">Double the squeeze</button>
+        </div>
+        <p role="status">A small squeeze gives a small push. The two grains feel equal pushes in opposite directions.</p>
+      </section>
+      <section aria-labelledby="rule-joint">
+        <h3 id="rule-joint"><i class="swatch" style="background:#00ff01"></i>Green · smoothjoint Active</h3>
+        <p>A joint is a surface along which the two sides can slide. The rule follows the dashed line even when the grains meet at a different angle. The arrows show which way sliding could occur.</p>
+        <svg viewBox="0 0 400 160" aria-hidden="true">
+          <g fill="#f6deb2" stroke="#684b2c" stroke-width="2.5">
+            <circle cx="200" cy="44" r="36"/><circle cx="200" cy="116" r="36"/>
+          </g>
+          <g id="rule-plane" transform="translate(200 80)" fill="#165d3c">
+            <path d="M-182 0H182" stroke="#165d3c" stroke-width="4" stroke-dasharray="8 5"/>
+            <path d="M-126 -4H-48V4H-126V13L-146 0 -126 -13Z M126 -4H48V4H126V13L146 0 126 -13Z"/>
+          </g>
+        </svg>
+        <div class="controls" role="group" aria-label="Joint orientation">
+          <button type="button" aria-pressed="true">Level</button>
+          <button type="button" aria-pressed="false">Tilt the joint</button>
+        </div>
+        <p role="status">Sliding could be to the left or right. Whether the grains actually slide depends on the forces and the resistance along the joint.</p>
+      </section>
+    </div>
+  </section>
+  <h3>What are the walls and facets?</h3>
+  <div class="wall-example">
+    <svg viewBox="0 0 250 146" role="img" aria-label="A container seen from the side with three straight wall segments. Two sides and a floor hold a pile of round grains.">
+      <g fill="#f6deb2" stroke="#684b2c" stroke-width="2">
+        <circle cx="43" cy="109" r="20"/><circle cx="84" cy="109" r="20"/><circle cx="125" cy="109" r="20"/><circle cx="166" cy="109" r="20"/><circle cx="207" cy="109" r="20"/>
+        <circle cx="63" cy="74" r="20"/><circle cx="104" cy="74" r="20"/><circle cx="145" cy="74" r="20"/><circle cx="186" cy="74" r="20"/>
+        <circle cx="84" cy="39" r="20"/><circle cx="125" cy="39" r="20"/>
+      </g>
+      <path d="M18 10V134H232V10" stroke="#a62826" stroke-width="10" fill="none"/>
+      <g fill="white" stroke="#193658" stroke-width="3">
+        <circle cx="18" cy="10" r="7"/><circle cx="18" cy="134" r="7"/><circle cx="232" cy="134" r="7"/><circle cx="232" cy="10" r="7"/>
+      </g>
+    </svg>
+    <div>
+      <p>A wall keeps grains inside the model or pushes them. Each straight piece of the wall is a <button class="explain" data-term="facets">facet</button>. This drawing has three facets, one floor and two sides. “Facets (10)” in the movie counts ten segments in that group.</p>
+      <p><strong>Wall fric</strong> means friction against the wall. For the same push against the wall, it’s easier for a grain to slide along the <strong><i class="swatch" style="background:#ff2100"></i>0.3</strong> segments than along the <strong><i class="swatch" style="background:#80362d"></i>1</strong> segments. The “Wall” key below them shows the edges in dark red.</p>
+    </div>
+  </div>
   <p class="small glossary-note"><a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#dem" target="_blank" rel="noopener">How the simulation works ↗</a> <a href="#top">Return to the movie</a></p>
 </section>
 <div id="comparison-heading" hidden>
-  <h2 id="compare">Compare the recorded stages</h2>
-  <p>Sometimes part of the slope gives way. This is called <button class="explain" data-term="collapse">collapse</button>. Compare the two drawings, then move the slider to see when the name changes.</p>
-  <p class="small">These measurements belong to a separate example. Each <button class="explain" data-term="stage">stage</button> is a saved moment in that simulation. We don’t know which run made the movie, so its clock can’t tell us the stage.</p>
+  <h2 id="compare">How does the shape change?</h2>
+  <p>Your choice above carries over here. Each button pairs our short name with the name in the study.</p>
+  <div id="shape-map" role="group" aria-label="Choose a shape for the movie and the recorded stages">
+    <button>Ramp <span>Monoclinal</span></button>
+    <button>Ridge <span>Pressure Ridge</span></button>
+    <button>Step <span>Simple</span></button>
+  </div>
+  <p>Press <strong>Play stages</strong> or drag the slider. <span id="sequence"></span> The new label, <button class="explain" data-term="collapse">collapse</button>, means part of the slope has given way.</p>
+  <p class="small">The study recorded each shape name, the top (gold dot) and the edges of disturbed ground (white dots). Dots can overlap. Brown lines show height and width on separate scales.</p>
 </div>
 <article aria-label="Comparison of recorded stages" hidden>
-  <div class="pair"></div>
+  <div id="profiles">
+    <p id="profile-note" class="small"><strong>Reading the sketches</strong> · <span></span> The exact outline between the dots is unknown.</p>
+    <div class="pair"></div>
+    <div class="instrument">
+      <div class="row"><label for="scrub" id="stage"></label><button class="explain" id="selected"></button><span><button class="explain" data-term="slip">Fault slip</button> <strong id="slip"></strong></span></div>
+      <input type="range" id="scrub" min="10" max="100" step="1" aria-label="Simulation stage">
+      <div id="ends"><button id="earlier"></button><button id="later"></button></div>
+      <div class="controls">
+        <button class="primary" id="play">Play stages</button>
+        <button id="prev" aria-label="Previous stage">←</button><button id="next" aria-label="Next stage">→</button>
+        <a class="small" href="#measure">How do I measure this? ↓</a>
+      </div>
+    </div>
+  </div>
   <div class="instrument">
-    <div class="row"><strong id="selected"></strong><label for="scrub" id="stage"></label></div>
-    <p class="small" id="context"></p>
-    <dl><div><dt><button class="explain" data-term="slip">Fault slip</button></dt><dd id="slip"></dd></div><div><dt><button class="explain" data-term="height">Scarp height</button></dt><dd id="height"></dd></div><div><dt><button class="explain" data-term="width">Deformation zone width</button></dt><dd id="width"></dd></div></dl>
-    <input type="range" id="scrub" min="10" max="100" step="1" aria-label="Simulation stage">
-    <div id="ends"><button id="earlier"></button><button id="later"></button></div>
-    <div class="controls">
-      <button class="primary" id="play">Play stages</button>
-      <button id="prev" aria-label="Previous stage">←</button><button id="next" aria-label="Next stage">→</button>
-      <a class="small" href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-classes" target="_blank" rel="noopener">All six shapes in the glossary ↗</a>
+    <div id="stage-quiz" class="quiz">
+      <div class="row"><p class="quiz-label"><span aria-hidden="true">?</span>Test your knowledge</p><button id="show-pair">Show both stages</button></div>
+      <div class="row" id="stage-answers" role="group" aria-labelledby="prompt">
+        <p id="prompt"></p>
+        <button></button><button></button>
+      </div>
+      <p id="stage-feedback" role="status"></p>
+    </div>
+    <div id="stage-reading">
+      <p id="width-jump" hidden>Compare <button data-stop="34">Stage 34</button> and <button data-stop="35">Stage 35</button>. The left boundary shifts and the disturbed ground widens from 9.815 to 16.645 m. The right boundary stays in place.</p>
+      <p>Compare <button id="prior"></button> and <button id="first-collapse"></button>. <span id="height-change"></span></p>
     </div>
     <span class="sr" id="announce" role="status"></span>
+    <div id="changes">
+      <div class="metric"><button class="explain" data-term="height">Scarp height</button><span id="height-scale" class="small"></span><strong id="height"></strong></div>
+      <div id="height-chart" class="chart" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline stroke="#2b6394" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/></svg><i></i></div>
+      <div class="metric"><button class="explain" data-term="width">Deformation zone width</button><span id="width-scale" class="small"></span><strong id="width"></strong></div>
+      <div id="width-chart" class="chart" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline stroke="#2b6394" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/></svg><i></i></div>
+    </div>
+    <p class="small chart-key" id="chart-key"></p>
+    <p class="small" id="context"></p>
+    <p id="note" class="small"></p>
+    <p class="small"><a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-classes" target="_blank" rel="noopener">All six shapes in the glossary ↗</a></p>
     <details id="records"><summary>Inspect the recorded stages</summary>
     <p class="small" id="trial"></p>
     <div class="table-scroll" role="region" aria-label="Stage measurements" tabindex="0"><table><thead><tr><th>Stage</th><th>Scarp type</th><th>Slip (m)</th><th>Height (m)</th><th>Width (m)</th></tr></thead><tbody></tbody></table></div>
@@ -348,21 +593,116 @@ footer p+p {margin-top:10px}
     </details>
   </div>
 </article>
-<p id="prompt"></p>
-<p id="note" class="small"></p>
-<p class="small">The outlines are the Explorer’s symbols for each shape. “Play stages” advances the saved observations at a reading pace. The examples illustrate possible changes in simulated ground and cannot predict what will happen at a site.</p>
+<p class="small">Each <button class="explain" data-term="stage">stage</button> is a saved moment in one simulation. Playback runs at a reading pace. We can’t match these stages to the <a href="#top">movie above</a>. These examples cannot predict what will happen at a site.</p>
 <section id="measure">
+  <div class="row lesson-nav"><strong>Measurement lesson</strong><a href="#profiles">Back to the stages ↑</a></div>
   <h2>How the measurements are made</h2>
-  <p>A computer program examined images of the simulated ground surface at each saved stage. It located the top of the scarp and the edges of the disturbed ground. Some stages lack a measurement. The Explorer tells you how many values it used for each result.</p>
+  <p class="intro">Imagine looking at a ridge from the side. How high is its top? How much ground changed shape? How steep is the face? Each question calls for a different measurement.</p>
+  <section class="player" id="practice" aria-label="Measure a practice ridge" hidden>
+    <div id="tasks" role="group" aria-label="Choose a measurement">
+      <button>1. Height</button>
+      <button>2. Width</button>
+      <button>3. Angle</button>
+    </div>
+    <div class="workbench">
+      <figure>
+        <svg viewBox="0 0 576 304" role="img" aria-labelledby="grid-description">
+          <title id="grid-description">Side view of a practice ridge. Each square is one meter across and one meter tall. Starting two squares above lower ground, the surface bends up at horizontal mark 2, peaks at mark 7 three squares above lower ground, then slopes down to the foot at mark 10.</title>
+          <defs>
+            <pattern id="meter" patternUnits="userSpaceOnUse" width="44" height="44" x="24" y="16">
+              <path d="M0 44V0H44" stroke="#849ab2" stroke-width="1.6" fill="none"/>
+            </pattern>
+          </defs>
+          <path d="M0 148H112C190 148 254 104 332 104L464 236H576V304H0Z" fill="#e0eaf4"/>
+          <rect width="576" height="304" fill="url(#meter)"/>
+          <path d="M0 148H112C190 148 254 104 332 104L464 236H576" fill="none" stroke="#193658" stroke-width="5"/>
+          <g fill="#193658" font-weight="650" font-size="26" text-anchor="middle" stroke="#f7fbff" stroke-width="8" paint-order="stroke">
+            <text x="112" y="123">Start</text>
+            <text x="332" y="79">Top</text>
+            <text x="488" y="213">Foot</text>
+          </g>
+          <g fill="none" stroke="#a13c09" stroke-width="5">
+            <g data-ruler="height">
+              <path d="M332 236H464" stroke-width="3" stroke-dasharray="8 6"/>
+              <path d="M332 104V236m-11 0h22M323 148h18M323 192h18"/>
+            </g>
+            <g data-ruler="width" hidden>
+              <path d="M112 148V280M464 236V280" stroke-width="3" stroke-dasharray="8 6"/>
+              <path d="M112 280H464M112 268v24M464 268v24M156 273v14M200 273v14M244 273v14M288 273v14M332 273v14M376 273v14M420 273v14"/>
+            </g>
+            <g data-ruler="dip" hidden>
+              <path d="M332 104V236" stroke-width="3" stroke-dasharray="8 6"/>
+              <path d="M332 236H464L332 104"/>
+              <path d="M464 236H392A72 72 0 0 1 413.09 185.09Z" fill="#ffd27d" stroke-width="3"/>
+            </g>
+          </g>
+          <g fill="white" stroke="#193658" stroke-width="3.5">
+            <circle cx="112" cy="148" r="7"/><circle cx="464" cy="236" r="7"/>
+            <circle cx="332" cy="104" r="8" fill="#ffe06a"/>
+          </g>
+        </svg>
+        <figcaption><strong>Each square is 1 meter on each side.</strong> This practice ridge uses invented distances.</figcaption>
+      </figure>
+      <div class="task-body">
+        <h3 id="task-name"></h3>
+        <p id="method"></p>
+        <p class="quiz-label"><span aria-hidden="true">?</span>Test your knowledge</p>
+        <p id="ask"></p>
+        <div id="answers" role="group" aria-labelledby="ask"><button></button><button></button><button></button></div>
+        <p id="reason" role="status"></p>
+        <button id="advance" class="primary" hidden></button>
+      </div>
+    </div>
+  </section>
+  <h3>How do researchers find those points?</h3>
+  <p class="intro">The researchers used <strong>computer vision</strong>. A program examined a side view of the simulated ground at each saved stage. It found the top of the <button class="explain" data-term="scarp">scarp</button> and the edges of the main band of ground that changed shape. The study calls this band the <button class="explain" data-term="zone">deformation zone</button>, or <strong>DZ</strong>.</p>
+  <p class="intro">The program used the scale of the simulation to express distances in meters. In the ridge below, <strong>“dz begin”</strong> marks the start of the disturbance and <strong>“dz end”</strong> marks the foot of the slope.</p>
+  <details id="worked-width">
+    <summary>Where did the width of 9.815 m at ridge stage 34 come from?</summary>
+    <p>Imagine laying a tape measure horizontally across the simulation. The left edge of the disturbed ground lines up with 22.429 m on the tape. The right edge lines up with 32.244 m. Subtract the first reading from the second.</p>
+    <p><strong>32.244 m − 22.429 m = 9.815 m</strong></p>
+    <p class="small">These numbers come from the recorded ridge stages above. The animation below is a separate example.</p>
+  </details>
   <section class="player" id="measuring" aria-label="Measurement animation" hidden>
     <div class="transport">
-      <h3>Follow the measurement marks</h3>
-      <p class="small">Choose <strong>Middle</strong>. The mark at the top of the slope shows where to measure height. The two marks “dz begin” and “dz end” show how wide the disturbed ground is. Select <strong>Enlarge frame</strong> to read the small labels.</p>
+      <h3>Find the same marks in the simulation</h3>
+      <p class="small">Choose a guide to see a close-up of the final frame. The gold marks show where to measure. The frames in this animation are separate from the stages in the drawings.</p>
+      <div id="frame-guides" class="controls" role="group" aria-label="Show a measurement on the last frame">
+        <button data-guide="height">Height</button>
+        <button data-guide="width">Width</button>
+        <button data-guide="dip">Angle</button>
+        <button id="dz-jump">Width on frame 50</button>
+      </div>
     </div>
     <div id="frame-view">
       <a id="enlarge" target="_blank" rel="noopener" aria-label="Enlarge the current measurement frame in a new tab">
         <img id="frame" width="2785" height="800" alt="Side view of simulated ground with the scarp top and the limits of surface deformation marked.">
+        <svg id="dz-guide" viewBox="0 0 2785 800" aria-hidden="true" hidden>
+          <g id="middle-width" fill="none" stroke="#ffe06a" stroke-width="9">
+            <circle cx="900" cy="292" r="21"/><circle cx="1576" cy="334" r="21"/>
+            <path d="M900 313V716M1576 355V716" stroke-dasharray="18 10"/>
+            <path d="M900 673H1576M900 630V716M1576 630V716" stroke-width="13"/>
+          </g>
+          <g fill="none" stroke="#ffe06a" stroke-width="6">
+            <g id="final-height">
+              <circle cx="1295" cy="167" r="12"/>
+              <path d="M1295 179V341m-20 0h40"/>
+              <path d="M1295 341H1750" stroke-dasharray="12 7" stroke-width="4"/>
+            </g>
+            <g id="final-width">
+              <path d="M862 246a12 12 0 0 0 24 0"/><circle cx="1604" cy="334" r="12"/>
+              <path d="M874 258V424M1604 346V424" stroke-dasharray="10 6" stroke-width="4"/>
+              <path d="M874 424H1604M874 404V444M1604 404V444"/>
+            </g>
+            <g id="final-dip">
+              <path d="M1295 167L1604 334H1295"/>
+              <path d="M1604 334H1474A130 130 0 0 1 1489.63 272.19Z" fill="#ffe06a" fill-opacity=".4"/>
+              <circle cx="1295" cy="167" r="12"/><circle cx="1604" cy="334" r="12"/>
+            </g>
+          </g>
+        </svg>
       </a>
+      <p id="dz-caption" role="status" hidden></p>
       <div class="transport">
         <div class="row"><label id="frame-number" for="frames"></label><span id="frame-type"></span><span id="frame-slip"></span></div>
         <input type="range" id="frames" min="1" max="99" step="1" value="1" aria-label="Measurement animation frame">
@@ -372,8 +712,15 @@ footer p+p {margin-top:10px}
           <button data-frame="1">Start</button><button data-frame="50">Middle</button><button data-frame="99">End</button>
           <a id="full-frame" class="small" target="_blank" rel="noopener">Enlarge frame ↗</a>
         </div>
+
         <span class="sr" role="status" id="frame-status"></span>
-        <p class="small"><strong>Try this.</strong> Choose Middle and advance one frame. The label changes from Pressure Ridge to Pressure Ridge Collapse. It briefly returns to Pressure Ridge on frame 69 and frames 88–90.</p>
+        <div class="quiz">
+          <p class="quiz-label"><span aria-hidden="true">?</span>Test your knowledge</p>
+          <p>Choose <strong>Middle</strong> and advance one frame. Which word appears in the shape name?</p>
+          <details><summary>Check your answer</summary>
+            <p>“Collapse” appears. The label changes from Pressure Ridge on frame 50 to Pressure Ridge Collapse on frame 51. It briefly returns to Pressure Ridge on frame 69 and frames 88–90.</p>
+          </details>
+        </div>
         <p class="small">The animation shows slip without a unit. The study reports slip in meters. Below 0.5 m of slip, surface deformation can be hard to distinguish from model roughness. Interpret those measurements with caution.</p>
       </div>
     </div>
@@ -382,14 +729,23 @@ footer p+p {margin-top:10px}
       <button id="retry-frames">Try animation again</button>
     </div>
   </section>
+  <h3>Try it on three different shapes</h3>
   <div class="grids">
     <div>
-      <p><strong>Read Figure 5 from top to bottom.</strong> Each simulation shows 3 m of fault slip. Find the top of the scarp, then follow the marks labeled “DZ Begin” and “DZ End” at the edges of the deformation zone.</p>
+      <p>Read Figure 5 from top to bottom. Each simulation shows 3 m of fault slip.</p>
+      <div class="quiz">
+        <p class="quiz-label"><span aria-hidden="true">?</span>Test your knowledge</p>
+        <p>Which two marks tell you the width of the disturbed ground in each picture?</p>
+        <details><summary>Check your answer</summary>
+          <p>Find “DZ Begin” and “DZ End”. Measure horizontally between them. The top of the scarp can lie between those marks.</p>
+        </details>
+      </div>
       <p><button class="explain" data-term="height">Scarp height</button> measures the vertical distance from the undisturbed ground on the lower side to the top of the scarp. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-height">Glossary ↗</a></p>
       <p><button class="explain" data-term="width">Deformation zone width</button> measures how far the main disturbed area extends across the surface. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#dzw">Glossary ↗</a></p>
       <p><button class="explain" data-term="dip">Scarp dip</button> measures the slope of the scarp face from horizontal. The <button class="explain" data-term="angle">fault angle</button> describes the fault underground. <a href="https://harvardrc.github.io/eps-ground-rupture/glossary/#scarp-dip">Glossary ↗</a></p>
+      <p>Some stages lack a measurement. The Explorer tells you how many values it used for each result.</p>
       <p class="small">Scarp-dip results remain provisional while we confirm that this data release contains the approved corrections.</p>
-      <p><a href="#top">Return to scarp shapes</a></p>
+      <p><a href="#profiles">Return to your stage</a> · <a href="#top">Scarp shapes</a></p>
     </div>
     <figure>
       <a href="https://harvardrc.github.io/eps-ground-rupture/figures/#fig-5"><img src="../../../subprojects/mkdocs/docs/images/fig-05-ml-model-measurements.jpg" alt="Figure 5. Monoclinal, pressure ridge and simple scarp at 3 m of slip. The top, boundaries of disturbed ground and slope are marked for each. Open the full study figure."></a>
@@ -400,14 +756,15 @@ footer p+p {margin-top:10px}
 <footer>
   <h2>Sources and credits</h2>
   <p>The earthquake introduction draws on Lisa Wald’s <a href="https://www.usgs.gov/programs/earthquake-hazards/science-earthquakes?qt-science_center_objects=0">The Science of Earthquakes</a> for the US Geological Survey (<a href="https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits">US public domain</a>).</p>
-  <p>We simplified the accounts of fault motion in Steven Earle’s <a href="https://opentextbc.ca/physicalgeology2ed/chapter/12-3-fracturing-and-faulting/">Physical Geology, section 12.3</a> (© 2019) and of grain interactions in Xiao-Fei Guo, Yosuke Aoki and Jiang-Hai Li’s <a href="https://www.mdpi.com/2076-3417/16/3/1265">study of near-surface rupture, section 2.1</a> (© 2026). Both texts are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The two-grain drawing is an illustration created for this lesson.</p>
-  <p>For the software labels, see Itasca’s references on <a href="https://docs.itascacg.com/pfc600/pfc/docproject/source/manual/numerical_simulations_with_pfc/pfc_formulation/force_displacement.html">contact rules</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/linearpbond/doc/manual/cmlinearpbond.html">bonds</a> and <a href="https://docs.itascacg.com/pfc600/common/contactmodel/smoothjoint/doc/manual/cmsmoothjoint.html">smooth joints</a>.</p>
+  <p>We simplified the accounts of fault motion in Steven Earle’s <a href="https://opentextbc.ca/physicalgeology2ed/chapter/12-3-fracturing-and-faulting/">Physical Geology, section 12.3</a> (© 2019) and of grain interactions in Xiao-Fei Guo, Yosuke Aoki and Jiang-Hai Li’s <a href="https://www.mdpi.com/2076-3417/16/3/1265">study of near-surface rupture, section 2.1</a> (© 2026). Both texts are licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The grain, contact and wall illustrations were created for this lesson.</p>
+  <p>For the software labels, see Itasca’s references on <a href="https://docs.itascacg.com/pfc600/pfc/docproject/source/manual/numerical_simulations_with_pfc/pfc_formulation/force_displacement.html">contact rules</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/linearpbond/doc/manual/cmlinearpbond.html">bonds</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/linear/doc/manual/cmlinear.html">linear contacts</a>, <a href="https://docs.itascacg.com/pfc600/common/contactmodel/smoothjoint/doc/manual/cmsmoothjoint.html">smooth joints</a> and <a href="https://docs.itascacg.com/pfc600/pfc/docproject/source/manual/pfc_model_components/walls/walls.html">wall segments</a>.</p>
   <p>Animation source · Research group, <em>DEM website GUI</em>, slide 8. The three movies follow the slide’s titles. The <a href="scarp-shapes-media/image18.gif" target="_blank" rel="noopener">original measurement GIF ↗</a> supplies all 99 frames of the fourth example. The recorded stages come from data-v1.</p>
   <p>Chiama, K., Bednarz, W., Moss, R., Plesch, A., and Shaw, J. H. (2025). <a href="https://doi.org/10.1177/87552930251346434">Quantifying relationships between fault parameters and rupture characteristics associated with thrust and reverse fault earthquakes</a>. <em>Earthquake Spectra</em>, 41(5), 3977–4014.</p>
   <p>Contains information from the <a href="https://doi.org/10.17603/ds2-xpq0-gw80">Homogeneous</a> and <a href="https://doi.org/10.17603/ds2-gfsj-pp60">Heterogeneous</a> 2D DEM Experiments (Chiama et al. 2024a, 2024b; DesignSafe-CI), which is made available here under the <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License (ODC-By 1.0)</a>.</p>
   <p><a href="https://harvardrc.github.io/eps-ground-rupture/explore/#gre-explore-disclaimer">Full disclaimer</a></p>
 </footer>
 </main>
+</div>
 <script id="observations" type="application/json">
 {"D10_Q_dip70_FS0.25":[[10,0.5045,"Monoclinal",0.372,4.934],
 [11,0.5541,"Monoclinal",0.41,4.972],
@@ -610,10 +967,212 @@ footer p+p {margin-top:10px}
 [54,2.7072,"Simple Collapse",2.21,3.776],
 [55,2.7613,"Simple Collapse",2.247,3.887]]}
 </script>
+<script id="landmarks" type="application/json">
+{"D10_Q_dip70_FS0.25":[[24.727,0.372,24.727,29.662,0.055],
+[24.653,0.41,24.653,29.624,0.056],
+[23.666,0.466,23.666,29.606,0.056],
+[24.597,0.521,24.597,29.662,0.055],
+[23.536,0.559,23.536,29.699,0.056],
+[23.48,0.614,23.48,29.606,0.055],
+[23.536,0.651,23.666,29.606,0.055],
+[23.517,0.708,23.517,29.662,0.056],
+[23.48,0.745,23.48,29.569,0.056],
+[23.48,0.801,23.48,29.569,0.056],
+[23.48,0.838,23.48,29.606,0.056],
+[23.48,0.894,23.685,29.606,0.056],
+[23.48,0.931,23.48,29.55,0.056],
+[23.461,0.987,23.461,29.587,0.056],
+[23.498,1.043,23.498,29.42,0.056],
+[23.424,1.08,23.424,29.513,0.056],
+[23.424,1.136,23.424,29.513,0.056],
+[23.424,1.173,23.424,29.475,0.056],
+[23.424,1.21,23.424,29.494,0.055],
+[23.256,1.266,23.256,29.364,0.056],
+[23.219,1.322,23.685,29.475,0.056],
+[23.349,1.359,23.349,29.382,0.056],
+[23.312,1.415,23.312,29.401,0.056],
+[23.219,1.452,23.219,29.438,0.055],
+[22.418,1.508,22.418,29.55,0.056],
+[21.45,1.545,21.45,29.531,0.055],
+[21.245,1.601,21.245,29.55,0.055],
+[21.227,1.657,21.227,29.457,0.056],
+[21.152,1.694,21.152,29.382,0.055],
+[21.208,1.732,21.208,29.457,0.056],
+[21.134,1.788,21.134,29.382,0.056],
+[21.152,1.843,21.152,29.42,0.055],
+[21.096,1.899,21.096,29.401,0.056],
+[21.152,1.936,21.152,29.382,0.055],
+[21.134,1.974,21.134,29.364,0.056],
+[21.059,2.03,21.115,29.364,0.056],
+[21.041,2.067,21.096,29.345,0.056],
+[21.041,2.123,21.078,29.327,0.056],
+[21.003,2.179,21.003,29.327,0.056],
+[21.003,2.235,21.078,29.345,0.056],
+[21.003,2.272,21.003,29.364,0.056],
+[21.003,2.309,21.078,29.345,0.056],
+[21.022,2.365,21.115,29.401,0.056],
+[21.003,2.421,21.003,29.401,0.056],
+[21.022,2.458,21.115,29.401,0.056],
+[20.501,2.607,20.501,29.42,0.056],
+[20.501,2.644,20.501,29.42,0.056],
+[20.501,2.7,20.501,29.457,0.056],
+[20.501,2.756,20.501,29.42,0.056],
+[20.501,2.793,20.501,29.401,0.056],
+[20.501,2.849,20.501,29.382,0.056],
+[20.482,2.886,20.482,29.364,0.056],
+[20.482,2.942,20.482,29.382,0.056],
+[20.482,2.979,20.482,29.364,0.056],
+[20.482,3.035,20.482,29.345,0.056],
+[20.482,3.072,20.482,29.327,0.055],
+[20.501,3.128,20.501,29.345,0.056],
+[20.501,3.165,20.501,29.327,0.055],
+[20.501,3.221,20.501,29.327,0.056],
+[20.501,3.277,20.501,29.327,0.056],
+[20.501,3.314,20.501,29.308,0.055],
+[20.501,3.37,20.501,29.289,0.056],
+[20.501,3.407,20.501,29.308,0.055],
+[20.501,3.463,20.501,29.289,0.055],
+[20.501,3.501,20.501,29.271,0.056],
+[20.501,3.556,20.501,29.252,0.055],
+[20.501,3.594,20.501,29.233,0.056],
+[20.482,3.65,20.482,29.215,0.056],
+[20.482,3.687,20.482,29.196,0.056],
+[20.501,3.743,20.501,29.196,0.056],
+[20.501,3.78,20.501,29.178,0.056],
+[20.501,3.836,20.501,29.122,0.056],
+[20.501,3.892,20.501,29.14,0.056],
+[20.501,3.929,20.501,29.14,0.056],
+[20.501,3.985,20.501,29.122,0.056],
+[20.501,4.022,20.501,29.122,0.056],
+[20.501,4.078,20.501,29.122,0.056],
+[20.501,4.115,20.501,29.103,0.056],
+[20.501,4.171,20.501,29.084,0.056],
+[20.501,4.227,20.501,29.084,0.056],
+[20.482,4.264,20.482,29.047,0.056],
+[20.482,4.32,20.482,29.029,0.056],
+[20.482,4.357,20.482,28.991,0.056],
+[20.501,4.394,20.501,29.01,0.055],
+[20.501,4.45,20.501,29.01,0.056],
+[20.501,4.506,20.501,29.01,0.056],
+[20.501,4.543,20.501,28.991,0.055],
+[20.501,4.599,20.501,28.973,0.056],
+[20.501,4.655,20.501,28.954,0.056],
+[20.501,4.692,20.501,28.935,0.056],
+[20.501,4.748,20.501,28.917,0.056]],"M5_Q_dip20_FS0.75":[[29.483,0.187,30.49,31.89,0.056],
+[29.483,0.206,30.49,32.319,0.056],
+[29.464,0.224,30.49,32.3,0.056],
+[29.445,0.243,30.49,32.338,0.056],
+[29.464,0.262,30.509,32.282,0.056],
+[29.445,0.28,30.528,32.282,0.056],
+[29.427,0.299,30.49,32.282,0.056],
+[29.427,0.317,30.472,32.3,0.056],
+[29.408,0.316,30.453,32.45,0.055],
+[29.39,0.336,30.472,32.543,0.056],
+[29.39,0.355,30.434,32.506,0.056],
+[28.102,0.243,30.416,32.543,0.056],
+[22.896,0.391,30.397,32.468,0.055],
+[22.709,0.411,30.36,32.487,0.056],
+[22.467,0.429,30.304,32.45,0.056],
+[22.616,0.447,30.229,32.431,0.055],
+[22.56,0.467,30.173,32.412,0.056],
+[22.747,0.484,30.117,32.356,0.055],
+[22.541,0.504,30.099,32.375,0.056],
+[22.355,0.523,30.08,32.338,0.056],
+[22.56,0.541,30.005,32.356,0.056],
+[22.336,0.559,29.987,32.338,0.055],
+[22.504,0.579,29.949,32.3,0.056],
+[22.317,0.579,29.931,32.263,0.056],
+[22.429,0.616,29.875,32.244,0.056],
+[15.6,0.616,29.856,32.244,0.056],
+[15.581,0.635,29.819,32.188,0.056],
+[15.152,0.653,29.856,32.188,0.056],
+[15.003,0.672,29.837,32.151,0.056],
+[14.984,0.691,29.819,32.133,0.056],
+[14.965,0.709,29.781,32.151,0.056],
+[14.965,0.728,29.744,32.133,0.056],
+[14.891,0.747,29.744,32.095,0.056],
+[14.928,0.765,29.725,32.077,0.056],
+[14.928,0.765,29.707,32.021,0.056],
+[14.928,0.803,29.651,32.002,0.056],
+[14.891,0.803,29.613,32.002,0.056],
+[14.891,0.821,29.576,31.89,0.056],
+[14.835,0.84,29.539,31.853,0.056],
+[14.853,0.859,29.483,31.834,0.056],
+[14.816,0.896,29.427,31.778,0.056],
+[14.76,0.896,29.427,31.741,0.056],
+[14.797,0.915,29.371,31.685,0.056],
+[14.76,0.933,29.334,31.647,0.056],
+[14.629,0.952,29.278,31.591,0.056],
+[14.592,0.971,29.24,31.554,0.056],
+[14.443,0.989,29.184,31.498,0.056],
+[14.517,1.008,29.147,31.461,0.056],
+[14.499,1.027,29.091,31.405,0.056],
+[14.517,1.026,23.25,31.367,0.055],
+[14.499,1.045,23.213,31.33,0.056],
+[14.48,1.063,23.213,31.293,0.055],
+[14.35,1.083,23.194,31.237,0.056],
+[14.35,1.1,23.176,31.181,0.055],
+[14.368,1.12,23.194,31.144,0.056],
+[14.406,1.139,23.176,31.088,0.056],
+[14.387,1.157,23.157,31.05,0.056],
+[14.387,1.176,23.138,30.994,0.056],
+[14.368,1.193,23.157,30.976,0.055],
+[14.424,1.213,23.138,30.938,0.056],
+[14.424,1.231,23.138,30.901,0.055],
+[14.368,1.232,23.138,30.864,0.056],
+[14.387,1.269,23.12,30.845,0.056],
+[14.35,1.268,23.12,30.845,0.055],
+[14.331,1.306,23.12,30.845,0.056],
+[14.163,1.306,23.12,30.845,0.056],
+[14.2,1.343,23.101,30.864,0.055],
+[14.163,1.344,23.101,30.864,0.056],
+[14.331,1.362,23.082,30.845,0.056],
+[14.182,1.381,23.101,30.826,0.056],
+[14.163,1.4,23.082,30.808,0.056],
+[14.275,1.436,23.082,30.826,0.055],
+[14.163,1.437,23.082,30.864,0.056],
+[14.275,1.455,23.064,31.013,0.055],
+[14.163,1.474,23.064,30.92,0.056],
+[14.219,1.493,23.064,31.013,0.056],
+[14.144,1.492,23.064,30.957,0.055],
+[14.219,1.53,23.045,30.938,0.056],
+[14.144,1.529,23.026,30.957,0.055],
+[14.144,1.549,23.026,30.901,0.056],
+[14.144,1.586,23.008,30.882,0.056],
+[14.144,1.586,23.026,30.864,0.056],
+[14.182,1.624,23.008,30.733,0.056],
+[14.126,1.624,23.026,30.752,0.056],
+[14.144,1.642,23.008,30.752,0.056],
+[14.107,1.661,23.008,30.752,0.056],
+[14.107,1.68,22.989,30.752,0.056],
+[14.107,1.698,23.008,30.733,0.056],
+[14.107,1.716,22.989,30.677,0.055],
+[14.126,1.736,22.989,30.677,0.056],
+[14.088,1.736,22.97,30.584,0.056]],"D10_M_dip60_FS0.5":[[25.567,0.183,25.917,28.864,-0.001],
+[25.549,0.184,25.917,28.827,0.0],
+[25.493,0.183,25.935,28.938,-0.001],
+[25.346,0.183,25.935,28.901,-0.001],
+[25.327,0.184,25.917,28.901,0.0],
+[25.291,0.183,25.935,28.827,-0.001],
+[25.235,0.184,25.935,28.864,0.0],
+[25.18,0.183,25.917,28.772,-0.001],
+[25.18,0.183,25.935,28.846,-0.001],
+[25.051,0.184,25.935,28.846,0.0],
+[25.033,0.183,25.954,28.809,-0.001],
+[24.978,0.183,25.954,28.477,-0.001],
+[24.978,0.184,25.954,28.79,0.0],
+[25.014,0.183,25.972,28.864,-0.001],
+[24.996,0.184,25.972,28.643,0.0],
+[25.07,0.183,25.991,28.809,-0.001],
+[25.033,0.183,26.009,28.901,-0.001],
+[25.033,0.184,26.009,28.827,0.0],
+[25.033,0.183,25.917,28.809,-0.001],
+[24.996,0.183,25.935,28.883,-0.001]]}
+</script>
 <script>
 'use strict';
 // Product review only. Each row is [stage, slip in m, type, height in m, width in m].
-// See ADR-0022 for the selection method. Profiles come from the Explorer's SHAPES.
+// See ADR-0022 for the selection method. prepare-profiles.py checks the matching points.
 const examples = [
   {
     id: 'D10_Q_dip70_FS0.25', conditions: '70° fault · 10 m of dense sediment · Cohesive Top Unit',
@@ -622,9 +1181,12 @@ const examples = [
     mark: [1140,599], question: 'Which side ends up higher?', choices: ['Left','Right'], answer: 0,
     reason: 'Compare the two flat ends. The left end rises while the right end stays at its starting height.',
     term: 'monoclinal', colors: ['#009ffa', '#3f67b1'],
-    paths: ['M4 9H35C51 9 54 29 70 29H106', 'M4 9H33Q43 9 48 18L54 20L64 29H106'],
-    cues: ['The ground bends into a smooth ramp. Follow the broad change in slope.', 'Part of the ramp has slumped. Look for the break in the smooth slope.'],
-    prompt: 'Where does the smooth ramp bend? Where has part of the face slumped?',
+    sketch: 'Compare the smooth ramp with the short, flatter stretch on the second slope. That bend illustrates a slump.',
+    quiz: {
+      stage:100, question:'Between stages 54 and 100, which increased more?',
+      choices:['Height','Width'], answer:0,
+      reason:'The ramp grew 2.160 m taller and only 0.037 m wider. Part of a slope can give way while its top keeps rising.'
+    },
     note: 'This run keeps the Monoclinal Collapse label through its last saved stage.'
   },
   {
@@ -634,10 +1196,13 @@ const examples = [
     mark: [1242,604], question: 'Where is the highest point?', choices: ['Far left','On the bump'], answer: 1,
     reason: 'The bump rises a little higher than the flat ground on the left. This small crest makes it a ridge.',
     term: 'pressure-ridge', colors: ['#f47820', '#af773e'],
-    paths: ['M4 28H27L44 9L57 6L74 28H106', 'M4 28H27L44 9L57 8L65 19L80 28H106'],
-    cues: ['The ground rises into a mound. A pressure ridge can stand above the ground on the lifted side.', 'The ridge is still visible. Part of its steep face has given way.'],
-    prompt: 'Find the crest. How does the slope below the crest differ between the two examples?',
-    note: 'The ridge is already present at the start of this excerpt. The first five classified stages of the full run are Monoclinal.'
+    sketch: 'Find the crest of each ridge. The second drawing uses a bend in the descending face to illustrate a slump.',
+    quiz: {
+      stage:59, question:'At stage 59, where is the highest point compared with stage 58?',
+      choices:['Farther right','Farther left'], answer:1,
+      reason:'The gold dot is farther left. A different spot can become the highest. The dot does not track a single grain of soil.'
+    },
+    note: 'Before this excerpt, the ground first looked like a ramp (Monoclinal). By stage 10, it already had a ridge.'
   },
   {
     id: 'D10_M_dip60_FS0.5', conditions: '60° fault · 10 m of dense sediment · Layered, Strong',
@@ -646,15 +1211,21 @@ const examples = [
     mark: [1190,556], question: 'Where does most of the drop happen?', choices: ['Across a broad slope','At one steep edge'], answer: 1,
     reason: 'Almost the whole drop is at one steep edge. Compare the longer slope in Ramp.',
     term: 'simple', colors: ['#ed2024', '#9f1d20'],
-    paths: ['M4 9H48L55 29H106', 'M4 9H43L52 17L64 29H106'],
-    cues: ['The ground changes height abruptly along a steep step.', 'The face of the step has crumbled. Material collects near its base.'],
-    prompt: 'Find the steep step. How does the slope change near the base of the step?',
+    sketch: 'Both steps have an overhang. The small pile at the base of the second step illustrates how material can fall from the face.',
+    quiz: {
+      stage:48, question:'From stage 47 to 48, which end of the brown width line moves?',
+      choices:['Left end','Right end'], answer:1,
+      reason:'The right edge extends farther right while the left edge stays in place. The width increases from 3.500 m to 3.813 m.'
+    },
     note: 'The excerpt ends at stage 55. The label changes again at stage 56, to Monoclinal Collapse, and stays there through stage 100.'
   }
 ];
 const $ = selector => document.querySelector(selector);
 const observations = JSON.parse($('#observations').textContent);
+const landmarks = JSON.parse($('#landmarks').textContent);
 const buttons = [...document.querySelectorAll('nav [data-name]')];
+const shapeButtons = [...document.querySelectorAll('#shape-map button')];
+const stageStops = document.querySelectorAll('#stage-reading button, #show-pair');
 const slider = $('#scrub');
 const play = $('#play');
 let rows, position, change, timer, current;
@@ -667,84 +1238,6 @@ const frame = $('#frame');
 const framePlay = $('#frame-play');
 let frameTimer;
 
-// Short definitions stay in the lesson. The ordinary glossary links open independently.
-const definitions = {
-  fault: 'A break in rock where the two sides can move past each other. In these examples, squeezing pushes one side up over the other.',
-  scarp: 'A change in the level or slope of the ground caused by movement along a fault. From the side it may look like a ramp, a ridge or a step.',
-  particles: 'Small pieces in a computer model. Together they represent a layer of soil or rock. Each piece can move as its neighbors push on it.',
-  contacts: 'Think of two grains of sand pressing together. A contact is where they interact. One grain can have many contacts.',
-  bond: 'A connection that can hold two grains together. Too much pulling or sliding force can break it.',
-  model: 'A contact model is a rule for calculating forces. For instance, when two grains press together, the rule tells the computer how hard they push back.',
-  stage: 'One saved moment in a simulation. A single simulation has many stages, like photographs taken at different times.',
-  slip: 'How far the two sides of the fault have moved past each other along the break underground. The surface may rise by a different amount.',
-  height: 'The vertical distance from the flat, undisturbed ground on the lower side to the highest point of the scarp.',
-  width: 'The horizontal distance across the main area of disturbed ground, from the first change on the raised side to the base of the slope.',
-  angle: 'How steeply the fault tilts underground. A horizontal fault would be at 0° and a vertical one at 90°.',
-  sediment: 'Loose material like sand, gravel and clay above the rock. Density tells you how tightly the grains are packed.',
-  crust: 'A firm crust over weaker layers. The grains in the top layer are more strongly bonded than the ones underneath.',
-  layered: 'The model has layers of sediment. Strong describes how well this material resists being pulled apart.',
-  dip: 'How steep the face is, measured up from a level line. A larger angle means a steeper face.',
-  monoclinal: 'A smooth bend in the ground. The change in height is spread across a slope, like a ramp.',
-  'pressure-ridge': 'A mound where material has been squeezed upward. Look for a small crest above the flat ground on the raised side.',
-  simple: 'A sharp step where the ground has moved along the fault. The steep face can even lean out over its base.',
-  collapse: 'A steep part of the ground gives way. Pieces can slide down or break off and collect at the bottom.'
-};
-const tip = $('#float');
-let trigger, pinned, hideTimer, focusRequest;
-function closeHelp() {
-  cancelAnimationFrame(focusRequest);
-  clearTimeout(hideTimer);
-  if (trigger) trigger.removeAttribute('aria-describedby');
-  trigger = null;
-  pinned = false;
-  tip.hidden = true;
-}
-function openHelp(target, pin = false) {
-  if (pinned && !pin) return;
-  closeHelp();
-  trigger = target;
-  pinned = pin;
-  tip.textContent = definitions[target.dataset.term];
-  target.setAttribute('aria-describedby',tip.id);
-  tip.hidden = false;
-  const rect = target.getBoundingClientRect();
-  const left = Math.min(rect.left,document.documentElement.clientWidth - tip.offsetWidth - 12);
-  const below = rect.bottom + 8;
-  const top = below + tip.offsetHeight <= innerHeight - 12 ? below : rect.top - tip.offsetHeight - 8;
-  tip.style.left = Math.max(12,left) + 'px';
-  tip.style.top = Math.max(12,top) + 'px';
-}
-function delayedClose() {
-  if (!pinned) hideTimer = setTimeout(closeHelp,200);
-}
-document.addEventListener('pointerover',event => {
-  const term = event.target.closest('[data-term]');
-  if (term && event.pointerType === 'mouse') openHelp(term);
-});
-document.addEventListener('pointerout',event => {
-  if (event.target === trigger && event.pointerType === 'mouse') delayedClose();
-});
-tip.onpointerenter = () => clearTimeout(hideTimer);
-tip.onpointerleave = delayedClose;
-document.addEventListener('focusin',event => {
-  const term = event.target.closest('[data-term]');
-  if (!term || !term.matches(':focus-visible')) return;
-  closeHelp();
-  focusRequest = requestAnimationFrame(() => {
-    focusRequest = requestAnimationFrame(() => { if (term === document.activeElement) openHelp(term); });
-  });
-});
-document.addEventListener('focusout',event => {
-  if (event.target.closest('[data-term]')) closeHelp();
-});
-document.addEventListener('click',event => {
-  const term = event.target.closest('[data-term]');
-  if (term && !(pinned && term === trigger)) openHelp(term,true);
-  else if (!tip.contains(event.target)) closeHelp();
-});
-document.addEventListener('keydown',event => { if (event.key === 'Escape') closeHelp(); });
-window.addEventListener('resize',closeHelp);
-window.addEventListener('scroll',() => { if (trigger) closeHelp(); });
 $('#larger').onclick = () => {
   const large = document.documentElement.classList.toggle('large');
   $('#larger').setAttribute('aria-pressed',large);
@@ -755,9 +1248,9 @@ const grainExamples = {
   press: [[132,85],[238,85],'M15 85H63','M355 85H307',
     'The grains press against each other at the red mark. In this example a bond holds them together there.'],
   pull: [[105,85],[265,85],'M45 85H9','M325 85H361',
-    'Pulling stretches the bond. Scientists call this tension. Pull hard enough and the bond breaks, letting the grains separate.'],
+    'Dark blue marks a break in tension. Pulling stretched the bond until it broke and the grains separated.'],
   slide: [[142,54],[228,116],'M60 120V40','M310 50V130',
-    'Forces in opposite directions try to slide the grains past each other. This is shear. A bond can break even while the grains still touch.']
+    'Purple marks a break in shear. The grains slid past each other and the bond broke. They still touch.']
 };
 function moveGrains(mode) {
   const [left,right,a,b,text] = grainExamples[mode];
@@ -768,6 +1261,8 @@ function moveGrains(mode) {
   $('#left-force').setAttribute('d',a);
   $('#right-force').setAttribute('d',b);
   $('#bond').style.display = mode === 'press' ? '' : 'none';
+  $('#pull-marks').toggleAttribute('hidden',mode !== 'pull');
+  $('#slide-marks').toggleAttribute('hidden',mode !== 'slide');
   $('#grain-title').textContent = $('#grain-explanation').textContent = text;
   document.querySelectorAll('[data-grains]').forEach(button =>
     button.setAttribute('aria-pressed',button.dataset.grains === mode));
@@ -784,15 +1279,58 @@ function pauseOthers(active) {
   if (active !== slider && timer) show(position);
 }
 
+// These examples illustrate the rules independently of the recorded simulation.
+{
+  const bindRule = (id, draw) => {
+    const section = $(id).parentElement;
+    const buttons = section.querySelectorAll('button');
+    const output = section.querySelector('[role=status]');
+    const initial = output.textContent;
+    buttons.forEach((button, i) => button.addEventListener('click', () => {
+      pauseOthers();
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      output.textContent = draw(i) || initial;
+    }));
+  };
+  bindRule('#rule-linear', doubled => {
+    const gap = doubled ? 24 : 48;
+    const offset = 42 + gap / 2;
+    $('#rule-left').setAttribute('cx', 200 - offset);
+    $('#rule-right').setAttribute('cx', 200 + offset);
+    $('#rule-coil').setAttribute('transform', `translate(${200 - gap / 2} 80) scale(${gap / 48} 1)`);
+    $('#rule-arrow').setAttribute('transform', `translate(${-offset} 0) scale(${doubled ? 2 : 1} 1)`);
+    return doubled && 'Twice the squeeze gives twice the spring force. Both arrows are twice as long.';
+  });
+  bindRule('#rule-joint', tilted => {
+    $('#rule-plane').setAttribute('transform', `translate(200 80) rotate(${tilted ? -22 : 0})`);
+    return tilted && 'Sliding could now be up to the right or down to the left. Tilting the joint alone does not make the grains slide.';
+  });
+}
+
 // These traces belong only to the two stills from each movie.
+const zoom = $('#ridge-zoom');
 function guide(after) {
   pauseOthers();
   const example = examples[current];
   const points = after ? example.line : '542,669 1860,669';
-  const [x,y] = after ? example.mark : [1205,669];
+  const ridge = example.term === 'pressure-ridge';
+  const close = ridge && zoom.getAttribute('aria-pressed') === 'true';
+  zoom.hidden = !ridge;
+  zoom.textContent = close ? 'Full view' : 'Zoom in';
+  $('#still svg').setAttribute('viewBox',close ? '975 466 620 298' : '535 254 1340 644');
+  const center = close ? 1285 : 1205;
+  const [x,y] = after ? example.mark : [center,669];
+  $('#ridge-reference').toggleAttribute('hidden',!(ridge && after));
+  $('#surface-label').textContent = ridge && after ? 'Ridge crest' : 'Ground surface';
+  $('#crest-hint').hidden = !(ridge && after && $('#trace').checked);
+  $('#outline').setAttribute('stroke-width',close ? 7 : 15);
+  $('#yellow-line').setAttribute('stroke-width',close ? 4 : 8);
+  $('#leader').setAttribute('stroke-width',close ? 2.5 : 5);
+  $('#marker').setAttribute('r',close ? 6 : 13);
+  $('#marker').setAttribute('stroke-width',close ? 2 : 5);
   $('#poster').setAttribute('href', media + example.clip + (after ? '.png' : '-start.png'));
   for (const id of ['#outline','#yellow-line']) $(id).setAttribute('points',points);
-  $('#leader').setAttribute('points','1205,420 ' + x + ',' + y);
+  $('#leader').setAttribute('points',center + ',' + (close ? 545 : 420) + ' ' + x + ',' + y);
   $('#marker').setAttribute('cx',x);
   $('#marker').setAttribute('cy',y);
   $('#before').setAttribute('aria-pressed',!after);
@@ -809,7 +1347,12 @@ function guide(after) {
 }
 $('#before').onclick = () => guide(false);
 $('#after').onclick = () => guide(true);
+zoom.onclick = () => {
+  zoom.setAttribute('aria-pressed',zoom.getAttribute('aria-pressed') !== 'true');
+  guide($('#after').getAttribute('aria-pressed') === 'true');
+};
 $('#trace').onchange = () => {
+  $('#crest-hint').hidden = !$('#trace').checked || $('#ridge-reference').hasAttribute('hidden');
   $('#surface').style.display = $('#trace').checked ? '' : 'none';
   $('#surface-label').hidden = !$('#trace').checked;
   $('#orientation').hidden = !$('#trace').checked;
@@ -818,7 +1361,7 @@ function showMovie() {
   $('#still').hidden = true;
   $('#orientation').hidden = true;
   clip.hidden = false;
-  $('#trace-control').hidden = true;
+  zoom.hidden = $('#crest-hint').hidden = $('#trace-control').hidden = true;
   $('#movie-help').hidden = false;
   $('#before').setAttribute('aria-pressed',false);
   $('#after').setAttribute('aria-pressed',false);
@@ -844,7 +1387,11 @@ $('#answer-b').onclick = () => answer(1);
 function loadClip() {
   const example = examples[current];
   const name = buttons[current].dataset.name;
-  $('#clip-name').textContent = name + ' scarp';
+  const shortName = buttons[current].textContent;
+  $('#clip-name').textContent = shortName + ' · ' + name;
+  $('#stage-link').textContent = 'Explore the ' + shortName.toLowerCase() + ' stages ↓';
+  $('#ridge-note').hidden = example.term !== 'pressure-ridge';
+  zoom.setAttribute('aria-pressed',false);
   $('#clip-name').dataset.term = example.term;
   clip.setAttribute('aria-label',name + ' scarp simulation');
   $('#clip-error').hidden = true;
@@ -858,6 +1405,7 @@ function loadClip() {
   guide(true);
 }
 function clipError() {
+  $('#crest-hint').hidden = true;
   $('#orientation').hidden = $('#movie-help').hidden = true;
   clip.hidden = $('#original').hidden = $('#clip-controls').hidden = $('#stills').hidden = $('#still').hidden = true;
   $('#clip-error').hidden = false;
@@ -913,8 +1461,118 @@ function frameLabel(number) {
   if (number <= 50 || number === 69 || (number >= 88 && number <= 90)) return 'Pressure Ridge';
   return 'Pressure Ridge Collapse';
 }
+// The practice diagram uses a one-meter grid, independent of the simulation images.
+const tasks = [
+  {
+    key:'height', title:'Scarp height',
+    method:'Extend the flat lower ground to the left. From that level, count straight up to the gold dot at the top of the ridge.',
+    question:'How high is the top above the lower ground?',
+    choices:['1 m', '2 m', '3 m'], correct:2,
+    feedback:[
+      'That is the extra height above the raised ground on the left. Start at the level of the lower ground on the right.',
+      'That reaches the flat ground on the left. Count one more square to include the crest.',
+      'Yes. The left side is 2 m above the lower ground. The crest adds another meter, giving a total height of 3 m.'
+    ],
+    caption:'Height · Follow the vertical gold line from the level of the flat ground on the right up to the top of the ridge.'
+  },
+  {
+    key:'width', title:'Deformation zone width',
+    method:'Find where the flat ground first bends up on the left. Count straight across from that point to the foot of the slope, where the ground levels out again.',
+    question:'How wide is the disturbed ground?',
+    choices:['3 m', '8 m', '10 m'], correct:1,
+    feedback:[
+      'Three squares span just the steep face. Include the ground that rose to the left of the top, too.',
+      'Yes. Five squares from the start to the top and three more to the foot make 8 m across.',
+      'Two of those squares lie on flat ground before the bend. Start counting at the white dot on the left.'
+    ],
+    caption:'Width · The gold bar runs horizontally from “dz begin” to “dz end”. It includes both sides of the crest.'
+  },
+  {
+    key:'dip', title:'Scarp dip',
+    method:'At the foot, look from the horizontal line up to the line pointing toward the top. The face rises three squares in three squares across. That puts it halfway between level (0°) and vertical (90°).',
+    question:'What is the angle of this face?',
+    choices:['45°', '0°', '90°'], correct:0,
+    feedback:[
+      'Yes. The rise and horizontal distance are equal, so the angle is 45°. Only the three squares beneath the face matter for this angle.',
+      'That would be flat. Look at the highlighted angle where the face meets the horizontal line.',
+      'That would be a vertical wall. Here the line goes up as far as it goes across.'
+    ],
+    caption:'Scarp dip · Look at the gold angle at the foot. Its sides point horizontally left and up toward the crest. The fault underground has its own angle.'
+  }
+];
+const taskButtons = [...document.querySelectorAll('#tasks button')];
+const answers = [...document.querySelectorAll('#answers button')];
+const advance = $('#advance');
+function openTask(index) {
+  const task = tasks[index];
+  taskButtons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+  document.querySelectorAll('[data-ruler]').forEach(group =>
+    group.toggleAttribute('hidden', group.dataset.ruler !== task.key));
+  $('#task-name').textContent = task.title;
+  $('#method').textContent = task.method;
+  $('#ask').textContent = task.question;
+  $('#reason').textContent = '';
+  advance.hidden = true;
+  const next = taskButtons[index + 1];
+  advance.textContent = next ? 'Next · ' + tasks[index+1].title + ' →' : 'Find the marks in the simulation ↓';
+  advance.onclick = () => {
+    if (next) {
+      next.click();
+      next.focus({preventScroll:true});
+      $('#practice').scrollIntoView({block:'start'});
+    } else {
+      const target = $('#frame-error').hidden ? $('[data-guide="dip"]') : $('#retry-frames');
+      if ($('#frame-error').hidden) target.click();
+      target.focus({preventScroll:true});
+      $('#measuring').scrollIntoView({block:'start'});
+    }
+  };
+  answers.forEach((button,i) => {
+    button.textContent = task.choices[i];
+    button.setAttribute('aria-pressed',false);
+    button.onclick = () => {
+      pauseOthers();
+      answers.forEach(control => control.setAttribute('aria-pressed', control === button));
+      $('#reason').textContent = task.feedback[i];
+      advance.hidden = i !== task.correct;
+      (advance.hidden ? $('#reason') : advance).scrollIntoView({block:'nearest'});
+    };
+  });
+}
+taskButtons.forEach((button,i) => button.onclick = () => { pauseOthers(); openTask(i); });
+openTask(0);
+$('#practice').hidden = false;
+
+// Only the two inspected frames have guides. Keep the link to the original intact.
+const guideButtons = [...document.querySelectorAll('[data-guide]')];
+let frameGuide = tasks[0];
+function markFrame() {
+  const middle = !frameTimer && frames.valueAsNumber === 50;
+  const last = !frameTimer && frames.valueAsNumber === 99;
+  $('#dz-guide').toggleAttribute('hidden', !(middle || last));
+  $('#middle-width').toggleAttribute('hidden', !middle);
+  $('#enlarge').classList.toggle('close-up', last);
+  $('#dz-jump').setAttribute('aria-pressed', middle);
+  guideButtons.forEach(button => {
+    const selected = last && button.dataset.guide === frameGuide.key;
+    button.setAttribute('aria-pressed', selected);
+    $('#final-' + button.dataset.guide).toggleAttribute('hidden', !selected);
+  });
+  $('#dz-caption').hidden = !(middle || last);
+  if (!middle && !last) return;
+  $('#dz-caption').textContent = middle ? 'Width · The gold line spans the distance from “dz begin” on the left to “dz end” on the right.' : frameGuide.caption;
+}
+guideButtons.forEach(button => {
+  button.onclick = () => {
+    pauseOthers();
+    frameGuide = tasks.find(task => task.key === button.dataset.guide);
+    showFrame(99);
+    $('#dz-caption').scrollIntoView({block:'nearest'});
+  };
+});
 function showFrame(number) {
   frames.value = number;
+  markFrame();
   const src = media + 'frame-' + (number - 1) + '.png';
   frame.src = $('#enlarge').href = $('#full-frame').href = src;
   $('#frame-number').textContent = 'Frame ' + number + ' of 99';
@@ -925,12 +1583,13 @@ function showFrame(number) {
   const description = [$('#frame-number'), $('#frame-type'), $('#frame-slip')].map(el => el.textContent).join(', ');
   frames.setAttribute('aria-valuetext', description);
   if (!frameTimer) $('#frame-status').textContent = description;
-  framePlay.textContent = frameTimer ? 'Pause' : number === 99 ? 'Replay' : 'Play';
+  framePlay.textContent = frameTimer ? 'Pause' : number === 99 ? 'Play from start' : 'Play';
 }
 function pauseFrames() {
   clearInterval(frameTimer);
   frameTimer = null;
-  framePlay.textContent = frames.valueAsNumber === 99 ? 'Replay' : 'Play';
+  markFrame();
+  framePlay.textContent = frames.valueAsNumber === 99 ? 'Play from start' : 'Play';
   $('#frame-status').textContent = frames.getAttribute('aria-valuetext');
 }
 framePlay.onclick = () => {
@@ -942,22 +1601,33 @@ framePlay.onclick = () => {
     showFrame(frames.valueAsNumber + 1);
     if (frames.valueAsNumber === 99) pauseFrames();
   }, 200);
+  markFrame();
+  $('#enlarge').scrollIntoView({block:'nearest'});
+};
+$('#dz-jump').onclick = () => {
+  pauseOthers();
+  showFrame(50);
+  $('#dz-caption').scrollIntoView({block:'nearest'});
 };
 frames.oninput = () => { pauseOthers(); showFrame(frames.valueAsNumber); };
 $('#frame-prev').onclick = () => { pauseOthers(); showFrame(frames.valueAsNumber - 1); };
 $('#frame-next').onclick = () => { pauseOthers(); showFrame(frames.valueAsNumber + 1); };
 document.querySelectorAll('[data-frame]').forEach(button => {
-  button.onclick = () => { pauseOthers(); showFrame(Number(button.dataset.frame)); };
+  button.onclick = () => {
+    pauseOthers();
+    showFrame(Number(button.dataset.frame));
+    $('#enlarge').scrollIntoView({block:'nearest'});
+  };
 });
 $('#enlarge').onclick = $('#full-frame').onclick = pauseFrames;
 frame.onerror = () => {
   pauseFrames();
-  $('#frame-view').hidden = true;
+  $('#frame-guides').hidden = $('#frame-view').hidden = true;
   $('#frame-error').hidden = false;
 };
 $('#retry-frames').onclick = () => {
   $('#frame-error').hidden = true;
-  $('#frame-view').hidden = false;
+  $('#frame-guides').hidden = $('#frame-view').hidden = false;
   showFrame(frames.valueAsNumber);
   framePlay.focus();
 };
@@ -1003,18 +1673,147 @@ movie.onerror = () => {
 $('#movie').ontoggle = () => { if (!$('#movie').open) movie.pause(); };
 $('#clear').onclick = () => { clearMovie(); file.focus(); };
 const metres = (number, precision = 3) => number.toFixed(precision) + ' m';
+// Scale the face of each Explorer sketch to the measured endpoints.
+// The bends illustrate the class and do not locate a measured slump.
+function sketchFace(term, collapsed, a, ay, t, ty, b, by) {
+  const dx = b - t, dy = by - ty;
+  const point = (u,v) => (t + dx*u) + ' ' + (ty + dy*v);
+  if (term === 'monoclinal') {
+    const ramp = collapsed
+      ? 'Q' + point(10/31,0) + ' ' + point(15/31,.45) + ' L' + point(21/31,.55) + ' ' + point(1,1)
+      : 'C' + point(16/35,0) + ' ' + point(19/35,1) + ' ' + point(1,1);
+    return `M4 ${ay} H${a} L${t} ${ty} ${ramp}`;
+  }
+  if (term === 'pressure-ridge') {
+    const shoulder = `${a+(t-a)*17/30} ${ty+(ay-ty)*(collapsed ? 1/20 : 3/22)}`;
+    const face = collapsed ? point(8/23,11/20) + ' ' : '';
+    return `M4 ${ay} H${a} L${shoulder} ${t} ${ty} L${face}${b} ${by}`;
+  }
+  // The step folds back under the crest. Leave the measured low point in place.
+  const base = collapsed ? `L${point(.12,.78)} ${point(.34,.94)} ` : 'L';
+  return `M4 ${ty} H${t} L${a} ${ay} ${base}${b} ${by}`;
+}
+
+// Both panels use one scale for the whole excerpt. Only the dots are observed points.
+function prepareProfiles(example) {
+  const points = landmarks[example.id];
+  const left = Math.min(...points.map(p => p[0]));
+  const right = Math.max(...points.map(p => p[3]));
+  const highest = Math.max(...rows.map(row => row[3]));
+  const x = m => 46 + (m - left) * 308 / (right - left);
+  const y = m => 116 - m * 100 / highest;
+  $('#profile-note span').textContent = example.sketch;
+
+  $('#sequence').textContent = 'Watch the first drawing change through stage ' + rows[change - 1][0] +
+    '. It stays there while the second takes over at stage ' + rows[change][0] + '.';
+  $('.pair').innerHTML = example.colors.map((color, side) => {
+    const start = rows[side ? change : 0];
+    const end = rows[side ? rows.length - 1 : change - 1];
+    return `<section style="--color:${color}">
+      <div class="section-label"><div><b class="range-prefix">Stages </b>${start[0]}–${end[0]}</div><span></span></div>
+      <h3><i class="dot"></i><button class="explain" data-term="${side ? example.term + '-collapse' : example.term}">${start[2]}</button></h3>
+      <svg viewBox="0 0 400 153" class="profile" aria-hidden="true">
+        <defs><pattern id="dots${side}" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r=".8" fill="#253e59" opacity=".42"/>
+          <circle cx="6.5" cy="6.5" r=".8" fill="#253e59" opacity=".42"/>
+        </pattern></defs>
+        <path class="ground" fill="var(--color)" opacity=".2"/>
+        <path class="soil" fill="url(#dots${side})"/>
+        <g fill="none" stroke="#193658">
+          <path class="surface" stroke-width="3" stroke-linejoin="round"/>
+          <path class="guides" stroke-width="1.3" stroke-dasharray="4 3" opacity=".75"/>
+          <path class="rulers" stroke="#9a370e" stroke-width="2.4"/>
+        </g>
+        <g class="points" stroke="#193658" stroke-width="2.5" fill="white">
+          <circle r="4.6"/><circle r="4.6"/><circle r="5.6" fill="#ffe06a"/>
+        </g>
+      </svg>
+      <div class="profile-values">
+        <span><button class="explain" data-term="height">Height</button> <output aria-live="off"></output></span>
+        <span><button class="explain" data-term="width">Width</button> <output aria-live="off"></output></span>
+      </div>
+    </section>`;
+  }).join('');
+
+  return [...document.querySelectorAll('.pair section')].map((panel, side) => {
+    const [begin, end, top] = panel.querySelectorAll('.points circle');
+    const [height, width] = panel.querySelectorAll('.profile-values output');
+    const path = (name, d) => panel.querySelector('.' + name).setAttribute('d', d);
+    let shown;
+    return index => {
+      const active = side === Number(index >= change);
+      const i = side ? Math.max(index, change) : Math.min(index, change - 1);
+      const row = rows[i];
+      panel.classList.toggle('chosen', active);
+      panel.querySelector('.section-label span').textContent =
+        (active ? 'Now' : side ? 'Preview' : 'Held') + ' · ' + row[0];
+      if (shown === i) return;
+      shown = i;
+      const [xmin, yLeft, peak, xmax, yRight] = points[i];
+      const a = x(xmin), b = x(xmax), t = x(peak);
+      const ay = y(yLeft), by = y(yRight), ty = y(row[3]);
+      const face = sketchFace(example.term, side === 1, a, ay, t, ty, b, by);
+      const outline = face + ` Q${b+9} 116 ${b+22} 116 H396`;
+      path('surface', outline);
+      path('ground', outline + ' V130 H4 Z');
+      path('soil', outline + ' V130 H4 Z');
+      path('guides', `M${a} ${ay} V143 M${b} ${by} V143 M${t} 116 H396`);
+      path('rulers', `M${a} 143 H${b} M${a} 137 v12 M${b} 137 v12 M${t} ${ty} V116 m-5 0 h10`);
+      begin.setAttribute('transform', `translate(${a} ${ay})`);
+      end.setAttribute('transform', `translate(${b} ${by})`);
+      top.setAttribute('transform', `translate(${t} ${ty})`);
+      height.textContent = metres(row[3]);
+      width.textContent = metres(row[4]);
+    };
+  });
+}
+let profiles;
+
+const charts = [
+  {key:'height', column:3},
+  {key:'width', column:4}
+];
+const xPercent = i => 100 * i / (rows.length - 1);
+function plotSeries() {
+  $('#changes').style.setProperty('--change',xPercent(change) + '%');
+  for (const chart of charts) {
+    const values = rows.map(row => row[chart.column]);
+    const max = Math.ceil(Math.max(...values));
+    chart.y = values.map(value => 100 * (1 - value / max));
+    chart.element = $('#' + chart.key + '-chart');
+    chart.element.querySelector('polyline').setAttribute('points',
+      chart.y.map((y,i) => xPercent(i) + ',' + y).join(' '));
+    $('#' + chart.key + '-scale').textContent = 'Scale 0–' + max + ' m';
+  }
+  const prior = rows[change - 1], first = rows[change];
+  $('#chart-key').textContent = 'The dashed line marks the first collapse label at stage ' + first[0] +
+    '. The dots show your stage.';
+  $('#prior').dataset.stop = prior[0];
+  $('#first-collapse').dataset.stop = first[0];
+  $('#prior').textContent = 'Stage ' + prior[0];
+  $('#first-collapse').textContent = 'Stage ' + first[0];
+  // All three excerpts have an increase in height across this pair of rows.
+  const rise = (100 * (first[3] - prior[3])).toFixed(1);
+  $('#height-change').textContent = 'The label changes to ' + first[2] +
+    ', yet the height increases by ' + rise + ' cm. Part of a slope can give way while its highest point rises.';
+  $('#width-jump').hidden = examples[current].term !== 'pressure-ridge';
+}
 function paint(announce = false) {
   const [stage, slip, name, height, width] = rows[position];
-  const side = Number(position >= change);
-  document.querySelectorAll('.pair section').forEach((section,i) => {
-    section.classList.toggle('chosen', i === side);
-    section.querySelector('.section-label span').textContent = i === side ? 'Selected' : '';
-  });
-  $('#selected').textContent = name;
-  $('#stage').textContent = 'Stage ' + stage + ' · excerpt ' + rows[0][0] + '–' + rows.at(-1)[0];
+  for (const draw of profiles) draw(position);
+  const selected = $('#selected');
+  selected.textContent = name;
+  selected.dataset.term = examples[current].term + (position < change ? '' : '-collapse');
+  $('#stage').textContent = 'Stage ' + stage;
+  for (const button of stageStops) {
+    button.setAttribute('aria-current', Number(button.dataset.stop) === stage);
+  }
   $('#slip').textContent = metres(slip, 4);
-  $('#height').textContent = metres(height);
-  $('#width').textContent = metres(width);
+  $('#changes').style.setProperty('--stage',xPercent(position) + '%');
+  for (const chart of charts) {
+    chart.element.style.setProperty('--value',chart.y[position] + '%');
+    $('#' + chart.key).textContent = metres(rows[position][chart.column]);
+  }
   slider.value = stage;
   const summary = 'Stage ' + stage + ', ' + name + ', fault slip ' + metres(slip, 4) +
     ', scarp height ' + metres(height) + ', deformation zone width ' + metres(width);
@@ -1033,63 +1832,81 @@ function show(i) {
   position = Math.min(rows.length - 1, Math.max(0, i));
   paint(true);
 }
+function prepareStageQuestion(quiz) {
+  $('#show-pair').dataset.stop = quiz.stage;
+  $('#prompt').textContent = quiz.question;
+  const feedback = $('#stage-feedback');
+  const options = document.querySelectorAll('#stage-answers button');
+  feedback.textContent = '';
+  options.forEach((button,i) => {
+    button.textContent = quiz.choices[i];
+    button.setAttribute('aria-pressed',false);
+    button.onclick = () => {
+      pauseOthers();
+      options.forEach(option => option.setAttribute('aria-pressed',option === button));
+      feedback.textContent = (i === quiz.answer ? 'Yes. ' : 'Look again. ') + quiz.reason;
+      feedback.scrollIntoView({block:'nearest'});
+    };
+  });
+}
 function choose(index) {
   if (current === index) return;
   pauseOthers();
   clearMovie();
   current = index;
   loadClip();
-  $('#compare').textContent = buttons[index].dataset.name + ' and ' + buttons[index].dataset.name + ' Collapse';
+  $('#compare').textContent = 'How does the ' + buttons[index].textContent.toLowerCase() + ' change?';
   const example = examples[index];
   rows = observations[example.id];
   change = rows.findIndex(row => row[2] !== rows[0][2]);
-  buttons.forEach((button,i) => button.setAttribute('aria-pressed',i === index));
+  plotSeries();
+  for (const group of [buttons,shapeButtons]) {
+    group.forEach((button,i) => button.setAttribute('aria-pressed',i === index));
+  }
   slider.min = rows[0][0];
   slider.max = rows.at(-1)[0];
   const cut = 100 * (change - 0.5) / (rows.length - 1) + '%';
   slider.style.setProperty('--timeline', 'linear-gradient(to right,' + example.colors[0] + ' ' + cut + ',' + example.colors[1] + ' ' + cut + ')');
   const [angle,sediment,strength] = example.conditions.split(' · ');
-  $('#context').innerHTML = [ ['angle',angle], ['sediment',sediment], [strength === 'Cohesive Top Unit' ? 'crust' : 'layered',strength] ]
+  $('#context').innerHTML = [ ['angle',angle], ['conditions',sediment], [strength === 'Cohesive Top Unit' ? 'crust' : 'layered',strength] ]
     .map(([key,text]) => `<button class="explain" data-term="${key}">${text}</button>`).join(' · ');
   $('#run').textContent = example.id;
   $('#trial').textContent = 'Simulation ' + example.id + ' · data-v1 · Stage 0 is the starting point, before slip.';
-  $('.pair').innerHTML = example.paths.map((path,i) => {
-    const start = rows[i ? change : 0];
-    const end = rows[i ? rows.length - 1 : change - 1];
-    const term = i ? 'collapse' : example.term;
-    return `<section style="--color:${example.colors[i]}">
-      <div class="section-label">Stages ${start[0]}–${end[0]}<span></span></div>
-      <svg viewBox="0 0 110 40" class="profile" aria-hidden="true">
-        <defs><pattern id="dots${i}" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-          <circle cx="1" cy="1" r=".24" fill="#253e59" opacity=".48"/>
-          <circle cx="2.75" cy="2.75" r=".24" fill="#253e59" opacity=".48"/>
-        </pattern></defs>
-        <path d="${path}V37H4Z" fill="var(--color)" opacity=".17"/>
-        <path d="${path}V37H4Z" fill="url(#dots${i})"/>
-        <path d="${path}" fill="none" stroke="#1d3146" stroke-linejoin="round" stroke-width="1.15"/>
-      </svg>
-      <div><h3><i class="dot"></i><button class="explain" data-term="${term}">${start[2]}</button></h3>
-      <a class="small" href="https://harvardrc.github.io/eps-ground-rupture/glossary/#${term}" target="_blank" rel="noopener">Glossary ↗</a>
-      <p>${example.cues[i]}</p></div></section>`;
-  }).join('');
-  $('#earlier').textContent = 'Start at stage ' + rows[0][0];
-  $('#later').textContent = 'First collapse label in excerpt · ' + rows[change][0];
-  $('#prompt').textContent = example.prompt;
+  profiles = prepareProfiles(example);
+  $('#earlier').textContent = 'Start · ' + rows[0][0];
+  $('#later').textContent = 'End · ' + rows.at(-1)[0];
+  prepareStageQuestion(example.quiz);
   $('#note').textContent = example.note;
   $('#records').open = false;
   $('tbody').innerHTML = rows.map(([stage, slip, name, height, width]) =>
     `<tr><th scope="row">${stage}</th><td>${name}</td><td>${slip.toFixed(4)}</td><td>${height.toFixed(3)}</td><td>${width.toFixed(3)}</td></tr>`).join('');
   show(0);
 }
-buttons.forEach((button,i) => button.addEventListener('click',() => choose(i)));
+for (const group of [buttons,shapeButtons]) {
+  group.forEach((button,i) => button.addEventListener('click',() => choose(i)));
+}
 slider.addEventListener('input',() => show(Number(slider.value) - rows[0][0]));
 $('#prev').onclick = () => show(position - 1);
 $('#next').onclick = () => show(position + 1);
 $('#earlier').onclick = () => show(0);
-$('#later').onclick = () => show(change);
+$('#later').onclick = () => show(rows.length - 1);
+function alignProfiles() {
+  const profiles = $('#profiles');
+  const target = profiles.offsetHeight + 24 <= innerHeight ? profiles : $('.pair');
+  target.scrollIntoView({block:'start'});
+}
+stageStops.forEach(button => {
+  button.onclick = () => {
+    pauseOthers(slider);
+    show(Number(button.dataset.stop) - rows[0][0]);
+    alignProfiles();
+    if (button.getBoundingClientRect().bottom > innerHeight) slider.focus({preventScroll:true});
+  };
+});
 play.onclick = () => {
   pauseOthers(slider);
   if (timer) return show(position);
+  alignProfiles();
   if (position === rows.length - 1) position = 0;
   timer = setInterval(() => {
     position++;
@@ -1100,9 +1917,20 @@ play.onclick = () => {
 };
 document.addEventListener('visibilitychange',() => { if (document.hidden) pauseOthers(); });
 document.querySelectorAll('a[href^="#"]').forEach(link => link.onclick = () => pauseOthers());
-choose(0);
-showFrame(1);
+// Select the example before looking up its stage. Keep #ridge for movie links.
+const ridgeIndex = buttons.indexOf($('#ridge'));
+const reviewParams = new URLSearchParams(location.search);
+choose(location.hash === '#ridge' || reviewParams.get('shape') === 'ridge' ? ridgeIndex : 0);
+const requestedStage = reviewParams.get('stage');
+const requestedRow = rows.findIndex(row => String(row[0]) === requestedStage);
+if (requestedRow > 0) show(requestedRow);
+window.addEventListener('hashchange',() => {
+  if (location.hash === '#ridge') choose(ridgeIndex);
+});
+showFrame(99);
 $('nav').hidden = $('#watch').hidden = $('#comparison-heading').hidden = false;
 $('article').hidden = $('#measuring').hidden = false;
 </script>
+<script src="course.js"></script>
+</body>
 </html>

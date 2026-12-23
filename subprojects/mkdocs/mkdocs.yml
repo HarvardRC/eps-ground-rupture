@@ -162,6 +162,7 @@ draft_docs: |
 not_in_nav: |
   scenario.md
 hooks:
+  - hooks/course.py
   - hooks/site_checks.py
 
 validation:

@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="course.css">
+<script defer src="course-glossary.js"></script>
+<title>Lesson 4 · Sediment strength · Ground Rupture Explorer</title>
+<style>
+#grains-side {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-block:15px}
+#grains-side figure {min-width:0;padding:12px 15px;border-radius:10px;background:#eff5fa}
+#grains-side figcaption {display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-weight:650}
+#grains-side svg {display:block;width:100%;margin:6px auto 0;max-width:430px}
+#grains-side .state {display:inline-flex;align-items:center;gap:7px;padding:2px 9px;background:white;border:1px solid #bfd0df;border-radius:6px;font-size:.91rem}
+#grains-side .state::before {content:'';background:#d12f26;height:.77em;width:.77em;border-radius:50%;flex:none}
+#grains-side .broken::before {background:#283ee5}
+#pull-tools button {flex:auto}
+#pull-track label {display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:.93rem;font-weight:630}
+#pull-track input {display:block;width:100%;margin:0}
+#pull-note {border-left:4px solid #126760;background:#edf7f5;padding:12px 16px;margin-top:10px}
+#results {--brown:#994615;--green:#106652}
+.slip-choice {scroll-margin-top:12px}
+.slip-choice strong {margin-right:6px}
+.slip-choice button[data-slip] {min-width:5.4em;font-variant-numeric:tabular-nums}
+.slip-choice [aria-pressed=false] span {display:none}
+#heights {background:#f1f6fa;border-radius:10px;padding:clamp(12px,2vw,22px);margin:1em 0;scroll-margin-top:10px}
+#height-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+#height-head .controls,#height-head h3 {margin:0}
+#heights h3,#width-heading {color:var(--navy);margin-bottom:.4em}
+#height-view {display:grid;grid-template-columns:minmax(17rem,1fr) minmax(0,1fr);gap:1.2rem;align-items:center}
+#height-chart {display:grid;grid-template-columns:2em 1fr;gap:.4em .45em;line-height:1.25;font-variant-numeric:tabular-nums;padding-top:1.65em}
+#height-ticks {display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--dim);font-size:.86em}
+#height-ticks span {line-height:0}
+#height-plot,#height-labels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;font-weight:700}
+#height-plot {position:relative;height:10rem;align-items:end;background:white;box-shadow:0 2px var(--navy)}
+#height-plot .rule {position:absolute;width:100%;border-top:1px solid #c5d3df}
+#height-plot .bar {position:relative;margin:auto auto 0;width:60%;background:currentColor}
+#height-plot .value {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:white;border-radius:4px;padding:0 .12em .12em;white-space:nowrap;font-size:.93em}
+#height-plot .extra {position:absolute;inset:0 0 auto;background:repeating-linear-gradient(-45deg,transparent 0 4px,#ffffffc9 4px 7px)}
+#height-plot .guide {position:absolute;left:40%;right:40%;border-top:2px dashed var(--navy)}
+#height-labels {grid-column:2}
+#height-chart .ramp {color:var(--brown)}
+#height-chart .step {color:var(--green)}
+#conclusion {font-weight:700;font-size:1.08rem;line-height:1.32;color:var(--navy)}
+#results .illustrated {margin:12px 0 0;border:1px solid #b7cbdc;border-radius:10px;scroll-margin-top:12px}
+.illustrated summary {display:grid;grid-template-columns:4.6em 1fr auto;gap:14px;align-items:center;list-style:none;
+  background:#f4f8fc;padding:10px 16px 10px 12px;border-radius:9px;font-size:1.08em;font-weight:700;line-height:1.27;color:var(--navy)}
+.illustrated summary::-webkit-details-marker {display:none}
+.illustrated summary svg {display:block;width:100%;border-radius:6px}
+.illustrated summary::after {content:"";width:1.6em;height:1.6em;border-radius:50%;
+  background:linear-gradient(white,white) center/46% 2px no-repeat,linear-gradient(white,white) center/2px 46% no-repeat var(--blue)}
+.illustrated[open] summary::after {background-size:46% 2px,0 0}
+.illustrated[open] summary {border-radius:9px 9px 0 0;border-bottom:1px solid #c4d6e4}
+.illustrated summary:hover {background:#e4eff9}
+#results #method {border-color:#8dbcb6}
+#method summary {background:#e4f5f1;color:#0b544c}
+#method summary:hover {background:#d1eee8}
+#method summary::after {background-color:var(--teal)}
+#method-preview {display:block;font-size:.87em;font-weight:510;line-height:1.35;margin-top:4px}
+.illustrated .spread {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:clamp(14px,2vw,26px);
+  align-items:center;padding:clamp(14px,1.8vw,22px)}
+.illustrated .spread+.spread,.illustrated .sources {border-top:1px solid var(--line)}
+.illustrated .sources {padding:8px 18px}
+.illustrated .spread h3 {margin-bottom:10px;color:var(--navy)}
+.illustrated .spread p:last-child {margin-bottom:0}
+.illustrated .spread figure {min-width:0;width:100%;max-width:480px;margin:auto}
+.illustrated .spread svg {display:block;width:100%;border-radius:8px;background:#edf5fb}
+.illustrated .spread svg text {font:700 22px system-ui,sans-serif;fill:var(--navy)}
+.illustrated figcaption {margin-top:8px;font-size:.94em;line-height:1.4}
+#close-up svg {max-height:260px}
+#method .math {font-variant-numeric:tabular-nums;padding:.55em .75em;background:#f1f6fa;border-radius:6px}
+#method .math strong {display:block}
+#surfaces {margin-top:12px}
+#surfaces figure {padding:12px 0;border-top:1px solid var(--line)}
+#surfaces figcaption {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;font-variant-numeric:tabular-nums}
+#surfaces figcaption strong {margin-right:auto;color:#1b3858}
+#surfaces figcaption .width {font-weight:700;color:var(--ink)}
+#surfaces svg {display:block;width:100%;height:auto}
+#surfaces .scale {display:flex;justify-content:space-between;color:#465b73;font-size:.88rem;font-variant-numeric:tabular-nums}
+#surfaces .scale span {display:flex;justify-content:center;width:16%;white-space:nowrap}
+#weak-profile {--ink:var(--brown)}
+#strong-profile {--ink:var(--green)}
+@media (max-width:1000px) {
+  #height-view {grid-template-columns:1fr;gap:16px}
+  #height-chart {width:100%;max-width:24rem;margin:auto}
+}
+@media (max-width:880px) {
+  .illustrated .spread {grid-template-columns:minmax(0,1fr)}
+  .illustrated .spread figure {max-width:410px}
+}
+@media (max-width:710px) {
+  #grains-side {grid-template-columns:1fr;gap:8px}
+  #grains-side figure {padding:8px 10px}
+  #grains-side svg {max-width:300px;margin-block:2px}
+  #grains-side figcaption {font-size:.95rem}
+  .slip-choice strong,#surfaces figcaption strong,#height-pairs {width:100%}
+  .slip-choice button[data-slip] {flex:1 1 0;min-width:0;padding-inline:3px;white-space:nowrap}
+  #surfaces .scale span:first-child {justify-content:flex-start}
+  #surfaces .scale span:last-child {justify-content:flex-end}
+  #surfaces .scale {font-size:.79rem}
+  .illustrated summary {grid-template-columns:3.2em 1fr auto;gap:9px;padding:12px 9px;font-size:1em}
+}
+@media (max-width:420px) {
+  #pull-tools button {font-size:.87rem;padding-inline:6px}
+  #pull-track label,.slip-choice button[data-slip] {font-size:.85rem}
+  #heights {padding:12px 9px}
+  #height-chart {font-size:.86rem;column-gap:.3em}
+  #surfaces figcaption {gap:2px 12px}
+  .illustrated summary {grid-template-columns:1fr auto;gap:8px}
+  .illustrated summary svg {width:3.6em}
+  .illustrated summary::after {grid-area:1/2}
+  .illustrated summary>span {grid-column:1/-1}
+  .illustrated .spread {padding:10px;gap:10px}
+  .illustrated .spread svg text {font-size:24px}
+}
+@media (max-width:390px) {
+  .slip-choice button[data-slip] span {display:none}
+}
+</style>
+</head>
+<body class="lesson" data-lesson="4">
+<header><div class="wrap">
+  <div class="brand">Ground Rupture Explorer</div>
+  <button id="larger" aria-pressed="false">A+ Larger text</button>
+</div></header>
+<main class="wrap">
+  <p class="eyebrow">Lesson 4 of 8 · Sediment strength</p>
+  <h1>Why does one slope spread out and another stay steep?</h1>
+  <p class="intro">Imagine two piles of sand packed equally tightly. In one pile, the grains stick together more strongly. What happens when the rock underneath starts to move?</p>
+  <section class="panel" id="pull-lab">
+    <h2>Try pulling two grains apart</h2>
+    <p>A <strong>bond</strong> holds neighboring grains together. In these drawings the same pull acts on both pairs. Watch the red connections as the pull gets stronger.</p>
+    <div id="grains-side">
+      <figure id="weak-bond">
+        <figcaption><span>Weak bond</span> <span class="state"></span></figcaption>
+      </figure>
+      <figure id="strong-bond">
+        <figcaption><span>Strong bond</span> <span class="state"></span></figcaption>
+      </figure>
+    </div>
+    <div class="controls" id="pull-tools">
+      <button class="primary" id="start-pull">Play the pull</button>
+      <button id="rewind">Start over</button>
+      <button id="halfway">Halfway</button>
+      <button id="full">Full pull</button>
+    </div>
+    <div id="pull-track">
+      <label for="pull"><span>Start</span><span>Stronger pull →</span></label>
+      <input type="range" id="pull" min="0" max="100" step="1" value="0" aria-label="Move through the pull on both pairs of grains">
+    </div>
+    <p id="pull-note" role="status"></p>
+    <p class="small">The slider replays one imagined pull. Moving it back rewinds the drawing. The breaking points are examples, separate from the measurements below.</p>
+  </section>
+  <section class="panel" id="layers">
+    <h2>Why can the same steep fault make a ramp or a step?</h2>
+    <p>In <a href="lesson-3.html#surface">Lesson 3, even the 70° fault made a ramp</a>. Its grains were packed tightly, but their bonds were weak. How would stronger bonds change the way a whole layer moves?</p>
+    <p>Both drawings show the same slide up a <strong>70° fault</strong>. Watch where the <strong>gold row of grains</strong> changes height.</p>
+    <div class="layer-tools controls" hidden></div>
+    <div class="layer-pair">
+      <figure data-dip="70" data-form="ramp">
+        <figcaption>Weak bonds · Many small shifts</figcaption>
+        <p>As one side rises, weak bonds can break at many places. Each grain can move a little past its neighbors. Follow the row down the ramp. Many small changes in height add up to the full drop.</p>
+      </figure>
+      <figure data-dip="70" data-form="step">
+        <figcaption>Strong bonds · One sharp change</figcaption>
+        <p>Stronger bonds let groups of grains move together. When a break cuts through the layer, much of the sliding can concentrate there. The row stays nearly level on each side and jumps at the break. This leaves a steep step.</p>
+      </figure>
+    </div>
+    <p class="small">These sketches show possible ways grains move, based on <a href="https://doi.org/10.1177/87552930251346434" target="_blank" rel="noopener">Figures 2 and 11 of the study ↗</a>. The next comparison uses measured surfaces.</p>
+  </section>
+  <section class="panel" id="results">
+    <h2>Compare two surfaces at the same slip</h2>
+    <p>Both experiments use a <strong>70° fault</strong> under 5 m of medium-density sediment. The weaker sediment forms a ramp. The stronger sediment forms a steep step. Does <em>steeper</em> always mean <em>taller</em>?</p>
+    <p>Choose how far the rock slides along the fault in both experiments. Compare the widths in the two drawings, then check their heights in the bar chart below.</p>
+    <div class="controls slip-choice" id="pairs" role="group" aria-label="Amount of slip in both experiments">
+      <strong>Slip underground</strong>
+    </div>
+    <h3 id="width-heading">Width of the disturbed ground</h3>
+    <p id="width-result"></p>
+    <p>Follow the bracket under each drawing from one end to the other. It measures straight across the ground. The gold dot marks the top.</p>
+    <div id="surfaces">
+      <figure id="weak-profile"></figure>
+      <figure id="strong-profile"></figure>
+    </div>
+    <p id="why-strength"></p>
+    <p class="small">Both rulers use the same scale. The drawings connect measured points and exaggerate heights to make the slopes easier to see. Lesson 3 used 10 m of denser sediment, so compare the two experiments here with each other.</p>
+    <div id="heights">
+      <div id="height-head">
+        <h3>Height above the lower ground</h3>
+        <div class="controls slip-choice" id="height-pairs" role="group" aria-label="Amount of slip for the bars and surface drawings">
+          <strong>Slip</strong>
+        </div>
+      </div>
+      <div id="height-view">
+        <figure id="height-chart" role="img">
+          <div id="height-ticks" aria-hidden="true"><span>3 m</span><span>2 m</span><span>1 m</span><span>0 m</span></div>
+          <div id="height-plot" aria-hidden="true">
+            <div class="rule" style="top:0"></div>
+            <div class="rule" style="top:33.3333%"></div>
+            <div class="rule" style="top:66.6667%"></div>
+            <div class="bar ramp"><span class="value"></span><span class="extra"></span></div>
+            <div class="bar step"><span class="value"></span><span class="extra"></span></div>
+            <div class="guide"></div>
+          </div>
+          <div id="height-labels" aria-hidden="true"><span class="ramp">Ramp</span><span class="step">Step</span></div>
+        </figure>
+        <div>
+          <p id="conclusion" role="status" aria-atomic="true"></p>
+          <p id="why-height"></p>
+          <p class="small">The stripes show the extra height above the shorter bar. The scale stays the same for all three readings.</p>
+        </div>
+      </div>
+    </div>
+    <details class="illustrated" id="method">
+      <summary>
+        <svg viewBox="0 0 108 68" aria-hidden="true">
+          <rect width="108" height="68" fill="#fff"/>
+          <path d="M0 16H30C58 16 56 44 90 44H108V68H0Z" fill="#f6d69e"/>
+          <g fill="none" stroke="#1b3858" stroke-width="3">
+            <path d="M0 16H30C58 16 56 44 90 44H108"/>
+            <path d="M13 16V44M8 16H18M8 44H18M30 50V60M30 55H90M90 50V60" stroke="#984210"/>
+            <path d="M13 44H90M30 16V54" stroke-dasharray="3 3" stroke-width="1.5"/>
+            <circle cx="30" cy="16" r="6" fill="#ffcf4c"/>
+          </g>
+        </svg>
+        <span>How did the researchers get these numbers?<span id="method-preview"></span></span>
+      </summary>
+      <div class="spread">
+        <figure>
+          <div id="slide-picture"></div>
+          <figcaption>The stripe started level. The white dot stayed put. The gold dot moved with the rock on the left.</figcaption>
+        </figure>
+        <div>
+          <h3>1. Move the rock</h3>
+          <p id="rock-reading"></p>
+          <p>The computer represents the sediment above the rock as thousands of small disks called particles. It calculates how the particles push, slide and break bonds. The grains can shift, so the surface may rise by a different amount than the rock.</p>
+        </div>
+      </div>
+      <div class="spread">
+        <figure>
+          <div id="ramp-picture"></div>
+          <figcaption id="ramp-key"></figcaption>
+        </figure>
+        <div>
+          <h3>2. Measure the surface</h3>
+          <p>The researchers saved a side view about every 5 cm of slip. A second program uses computer vision to trace the surface and smooth out bumps from individual grains.</p>
+          <p><strong>Height.</strong> Measure straight up from the level of the flat ground on the lower side to the level of the gold dot.</p>
+          <p><strong>Width.</strong> Measure straight across from the first sign of disturbance on the raised side to the foot of the slope. Include any nearly flat stretch.</p>
+        </div>
+      </div>
+      <div class="spread">
+        <figure>
+          <div id="pixel-picture"></div>
+          <figcaption>Enlarged sketch of the two tops. Each gold square represents one pixel in the original picture.</figcaption>
+        </figure>
+        <div>
+          <h3>3. Count the pixels</h3>
+          <p>The researchers know the depth of the rock block in meters. Comparing that depth with its size in the picture tells them how much distance one tiny square, or pixel, represents.</p>
+          <p id="image-scale"></p>
+          <p id="precision"></p>
+        </div>
+      </div>
+      <div class="sources">
+        <h3 id="calculation-title"></h3>
+        <p id="height-math" class="math"></p>
+        <p id="width-math" class="math"></p>
+        <p><a href="lesson-6.html#measure-title">Try placing the measurement guides in Lesson 6</a> or see <a href="https://doi.org/10.1177/87552930251346434" target="_blank" rel="noopener">Figure 5 of the study ↗</a>.</p>
+        <p id="pair-trials" class="small"></p>
+      </div>
+    </details>
+    <details class="illustrated" id="edge">
+      <summary>
+        <svg viewBox="0 0 108 68" aria-hidden="true">
+          <rect width="108" height="68" fill="#dceef8"/>
+          <path d="M0 11H62L42 52L71 57H108V68H0Z" fill="#92c9b8"/>
+          <path d="M0 11H62L42 52L71 57H108" stroke="#1b3858" fill="none" stroke-width="3.5"/>
+          <path d="M62 11V56" stroke="#984210" stroke-dasharray="5 3" stroke-width="3"/>
+          <circle cx="62" cy="11" r="6" stroke="#1b3858" fill="#ffcf4c" stroke-width="3"/>
+        </svg>
+        <span>Look closely at the edge of the step</span>
+      </summary>
+      <div id="close-up" class="spread">
+        <figure id="zoom"></figure>
+        <div>
+          <h3>Does the top stick out?</h3>
+          <p>Imagine hanging a string from the gold dot. Follow the dashed line down. It passes through open space to the right of the steep face. That projecting edge is an <strong>overhang</strong>.</p>
+          <p>The researchers call this shape “Simple.” This close-up uses the same scale for height and width.</p>
+        </div>
+      </div>
+    </details>
+    <details class="illustrated" id="settings">
+      <summary>
+        <svg viewBox="0 0 108 68" aria-hidden="true">
+          <rect width="108" height="68" fill="#dceef8"/>
+          <path d="M0 9H108V46H0Z" fill="#f8d69d"/>
+          <path d="M0 22H108M0 35H108" stroke="#cc8c4e" stroke-width="5"/>
+          <path d="M0 46H54L46 68H0Z" fill="#397c79"/>
+          <path d="M54 46H108V68H46Z" fill="#97adc5"/>
+          <path d="M0 9H108M46 68L58 36" fill="none" stroke="#1b3858" stroke-width="3"/>
+          <circle cx="58" cy="36" r="5" stroke="#1b3858" stroke-width="2.5" fill="#ffcf4c"/>
+        </svg>
+        <span>Check the experiment settings</span>
+      </summary>
+      <div class="spread">
+        <figure>
+          <svg viewBox="0 0 360 262" role="img" aria-label="Before movement, the 70 degree fault already extended 1.25 meters up into 5 meters of sediment. Its tip lay 3.75 meters below the level surface.">
+            <rect y="32" width="360" height="160" fill="#f8dda9"/>
+            <path d="M0 80H360M0 144H360" stroke="#edc184" stroke-width="32"/>
+            <path d="M0 192H138L112.52 262H0Z" fill="#397c79"/>
+            <path d="M138 192H360V262H112.52Z" fill="#bbcede"/>
+            <g fill="none" stroke="#1b3858">
+              <path d="M0 32H360M0 192H360" stroke-width="3"/>
+              <path d="M112.52 262L152.56 152" stroke-width="5"/>
+              <path d="M152.56 152H251" stroke-dasharray="5 5" stroke-width="2"/>
+              <path d="M239 32V192M230 32H248M230 152H248M230 192H248" stroke-width="3"/>
+              <path d="M96 132L148 150" stroke-width="2"/>
+            </g>
+            <circle cx="152.56" cy="152" r="7" fill="#ffcf4c" stroke="#1b3858" stroke-width="3"/>
+            <text x="14" y="65">Sediment</text>
+            <text x="14" y="126">Fault tip</text>
+            <text x="252" y="102">3.75 m</text><text x="252" y="181">1.25 m</text>
+            <text x="198" y="235">Rock</text>
+          </svg>
+          <figcaption>The gold dot here marks the tip of the buried fault before the rock slides.</figcaption>
+        </figure>
+        <div>
+          <h3>What stayed the same?</h3>
+          <p>Both experiments started with 5 m of medium-density sediment in layers above a 70° fault. The break already reached 1.25 m up into the sediment, leaving 3.75 m above its tip.</p>
+          <p>The researchers varied the <strong>strength</strong> of the bonds between grains. They kept the <strong>density</strong>, or how tightly the grains were packed, the same.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+  <section class="quiz">
+    <p id="ask-strength">Which statement is true at all three amounts of slip in these experiments?</p>
+    <div class="controls" role="group" aria-labelledby="ask-strength">
+      <button data-feedback="Choose 3 m of slip. The step is steeper, but the brown ramp bar reaches higher.">The step is taller</button>
+      <button data-correct data-feedback="The brown bracket is longer at all three readings. The ramp spreads the change in height over more ground, even when the step is taller.">The ramp is wider</button>
+      <button data-feedback="Choose 1 m of slip. The green step bar reaches higher. Try 3 m and see which bar has the striped tip.">The ramp is taller</button>
+    </div>
+  </section>
+</main>
+<script src="course-data.js"></script>
+<script src="course.js"></script>
+<script src="course-layers.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  // The break points are teaching choices. Neither is a measured force.
+  const pull = $('pull'), play = $('start-pull');
+  function bondDrawing(kind,limit) {
+    const figure = $(kind+'-bond');
+    const grain = `<circle r="48" fill="url(#sand-${kind})" stroke="#624627" stroke-width="3.5"/>`;
+    figure.insertAdjacentHTML('beforeend',`<svg viewBox="0 0 390 130" role="img">
+      <defs>
+        <pattern id="sand-${kind}" width="15" height="14" patternUnits="userSpaceOnUse">
+          <rect width="15" height="14" fill="#ffe0a7"/>
+          <circle cx="4" cy="4" r="1.65" fill="#c28443"/><circle cx="11" cy="11" r="1.65" fill="#c28443"/>
+        </pattern>
+      </defs>
+      <g class="left">
+        ${grain}
+        <path class="edge" d="M46 -11Q50 0 46 11" fill="none" stroke="#283ee5" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <g class="right">
+        ${grain}
+        <path class="edge" d="M-46 -11Q-50 0 -46 11" fill="none" stroke="#283ee5" stroke-width="9" stroke-linecap="round"/>
+      </g>
+      <rect class="link" y="52" height="26" rx="7" fill="#d12f26"/>
+      <path class="arrows" stroke="#1b3858" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>`);
+    const svg = figure.querySelector('svg');
+    const label = figure.querySelector('.state');
+    return value => {
+      const broken = value >= limit;
+      const offset = broken ? 21 + (value-limit)*.22 : value*.1;
+      const left = 146-offset, right = 244+offset;
+      svg.querySelector('.left').setAttribute('transform',`translate(${left} 65)`);
+      svg.querySelector('.right').setAttribute('transform',`translate(${right} 65)`);
+      for (const edge of svg.querySelectorAll('.edge')) edge.setAttribute('visibility',broken ? 'visible':'hidden');
+      const bond = svg.querySelector('.link');
+      bond.setAttribute('visibility',broken ? 'hidden':'visible');
+      bond.setAttribute('width',12+2*offset);
+      bond.setAttribute('x',189-offset);
+      const arrow = svg.querySelector('.arrows');
+      const size = 15+value*.3;
+      arrow.setAttribute('visibility',value ? 'visible':'hidden');
+      arrow.setAttribute('d',`M${left-58} 65h-${size}m10 -10l-10 10 10 10 M${right+58} 65h${size}m-10 -10l10 10 -10 10`);
+      label.textContent = broken ? 'Broke' : 'Held';
+      label.classList.toggle('broken',broken);
+      svg.setAttribute('aria-label',broken
+        ? `The ${kind} bond broke. The grains have separated.`
+        : `A ${kind} bond connects the two grains.`);
+      return broken;
+    };
+  }
+  const drawWeak = bondDrawing('weak',32), drawStrong = bondDrawing('strong',80);
+  let frame = 0;
+  function setPull(value) {
+    pull.value = value;
+    const weak = drawWeak(value), strong = drawStrong(value);
+    const note = strong ? 'Both bonds broke. Even the stronger bond had a limit.'
+      : weak ? 'The weak bond broke first. The blue ends show where the grains pulled apart. The same pull still leaves the strong bond intact.'
+      : value ? 'Both bonds hold under a gentle pull. Watch the ends of the red connections.'
+      : 'Both pairs start together. Press Play the pull, or move the slider slowly to the right.';
+    if ($('pull-note').textContent !== note) $('pull-note').textContent = note;
+    pull.setAttribute('aria-valuetext',note);
+  }
+  function pause() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    play.textContent = pull.valueAsNumber === 100 ? 'Replay' : pull.valueAsNumber ? 'Resume' : 'Play the pull';
+  }
+  function seek(value) { setPull(value); pause(); }
+  play.onclick = () => {
+    if (frame) return pause();
+    if (pull.valueAsNumber === 100) setPull(0);
+    play.textContent = 'Pause';
+    const from = pull.valueAsNumber, start = performance.now();
+    function advance(now) {
+      const value = Math.min(100,from+Math.floor(Math.max(0,now-start)/60));
+      if (value !== pull.valueAsNumber) setPull(value);
+      if (value === 100) pause();
+      else frame = requestAnimationFrame(advance);
+    }
+    frame = requestAnimationFrame(advance);
+  };
+  $('rewind').onclick = () => seek(0);
+  $('halfway').onclick = () => seek(50);
+  $('full').onclick = () => seek(100);
+  pull.oninput = () => seek(pull.valueAsNumber);
+  document.addEventListener('visibilitychange',() => { if (document.hidden) pause(); });
+  window.addEventListener('pagehide',pause);
+  setPull(0);
+
+  const pairs = new Map(window.courseData.strength.map(pair => [String(Math.round(pair[0].slip)),pair]));
+  const buttons = [];
+  for (const group of document.querySelectorAll('.slip-choice')) {
+    for (const meters of pairs.keys()) {
+      const button = document.createElement('button');
+      button.dataset.slip = meters;
+      button.innerHTML = `<span aria-hidden="true">✓ </span>≈ ${meters} m`;
+      group.append(button);
+      buttons.push(button);
+    }
+  }
+  function drawProfile(r,zoom = false) {
+    // At a step, x0 is below the overhang. Follow the top back to the foot.
+    const step = r.shape === 'Step';
+    const scale = zoom ? Math.min(175/r.height,240/r.width) : 25.2;
+    const left = zoom ? (340-scale*r.width)/2 : 57.6;
+    const right = left+scale*(r.x1-r.x0), top = left+scale*(r.xt-r.x0);
+    const y = v => zoom ? 200-v*scale : 105-v*33;
+    const high = y(r.yt), start = y(r.y0), foot = y(r.y1);
+    const w = zoom ? 340 : 720;
+    const outline = step
+      ? `M0 ${high}H${top}L${left} ${start}L${right} ${foot}H${w}`
+      : `M0 ${start}H${left}L${top} ${high}C${top+(right-top)*.4} ${high} ${right-(right-top)*.4} ${foot} ${right} ${foot}H${w}`;
+    const bracket = `<path d="M${left} ${start}V124 M${right} ${foot}V124" stroke-dasharray="5 4" stroke="#426181" stroke-width="2.5"/>
+      <path d="M${left} 124H${right} M${left} 115V133 M${right} 115V133" stroke="var(--ink)" stroke-width="5"/>
+      <path d="M57.6 141H662.4 M57.6 141v13 M259.2 141v13 M460.8 141v13 M662.4 141v13" stroke="#466384" stroke-width="3"/>`;
+    return `<svg viewBox="0 0 ${w} ${zoom ? 227 : 158}" role="img"
+      aria-label="${zoom ? 'Enlarged step with an overhanging top.' : 'The '+r.shape.toLowerCase()+' spans '+r.width.toFixed(3)+' m of a 24 m ruler.'}">
+      <path d="${outline}V${zoom ? 227 : 112}H0Z" fill="${step ? 'var(--green)' : 'var(--brown)'}" opacity=".16"/>
+      <path d="${outline}" fill="none" stroke="#1b3858" stroke-width="4" stroke-linejoin="round"/>
+      ${zoom ? `<path d="M${top} ${high}V${start+(top-left)/(right-left)*(foot-start)}" stroke="#994615" stroke-width="3.5" stroke-dasharray="7 5"/>` : bracket}
+      <circle cx="${top}" cy="${high}" r="7" stroke="#1b3858" stroke-width="3" fill="#ffcf4c"/>
+    </svg>`;
+  }
+  // Draw movement along the 70° fault. The rise comes from the records.
+  function slideSketch(r) {
+    const slope = Math.tan(r.dip*Math.PI/180);
+    const y = 174-43*r.up, x = 158+(174-y)/slope;
+    const middle = (174+y)/2;
+    return `<svg viewBox="0 0 360 238" role="img" aria-label="The rock on the left slides ${r.slip} m up the ${r.dip} degree fault. Its marker rises ${r.up.toFixed(3)} m above the stationary marker.">
+      <defs>
+        <pattern id="rock-chips" patternUnits="userSpaceOnUse" width="56" height="34">
+          <path d="M2 6l15 -3 8 8 -15 2ZM31 23l12 -6 7 4 -9 9Z" fill="#193952" opacity=".12"/>
+          <path d="M5 22l10 1 -3 7 -10 -3ZM37 5l9 -3 6 5 -14 3Z" fill="white" opacity=".3"/>
+        </pattern>
+      </defs>
+      <rect width="360" height="238" fill="#c8dbeb"/>
+      <path d="M0 0H${158+174/slope}L${158-64/slope} 238H0Z" fill="#20635f"/>
+      <rect width="360" height="238" fill="url(#rock-chips)"/>
+      <path d="M0 ${y}H${x}M158 174H360" fill="none" stroke="#ffce58" stroke-width="12"/>
+      <path d="M${158+174/slope} 0L${158-64/slope} 238" stroke="#172f48" stroke-width="5"/>
+      <path d="M100 174L${x-58} ${y}m-14 10 14 -10 4 16" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="15" y="${middle+7}" style="fill:white">Slip</text>
+      <path d="M${x} ${y}H272" stroke="#214466" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <path d="M266 ${y}V174M256 ${y}H276M256 174H276" stroke="#1b3858" stroke-width="4"/>
+      <text x="283" y="${middle+7}">Up</text>
+      <path d="M196 174A38 38 0 0 0 171 138.29" fill="none" stroke="#1b3858" stroke-width="2.5"/>
+      <text x="199" y="161">${r.dip}°</text>
+      <g stroke="#162e47" stroke-width="3.5">
+        <circle cx="158" cy="174" r="9" fill="white"/>
+        <circle cx="${x}" cy="${y}" r="9" fill="#ffcf4c"/>
+      </g>
+    </svg>`;
+  }
+
+  function rampSketch(r) {
+    // Preserve the relative horizontal positions, with a separate vertical scale.
+    const x = 55+250*(r.xt-r.x0)/(r.x1-r.x0);
+    const y = h => 154-100*h/r.height;
+    const curve = `M0 ${y(r.y0)}H55L${x} 54C${x+(305-x)*.4} 54 ${305-(305-x)*.4} ${y(r.y1)} 305 ${y(r.y1)}H360`;
+    return `<svg viewBox="0 0 360 231" role="img" aria-label="The ramp is ${r.height.toFixed(3)} m high above the lower ground. The two ends of the disturbed ground are ${r.width.toFixed(3)} m apart horizontally.">
+      <defs>
+        <pattern id="guide-soil" width="16" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="4" r="1.8" fill="#b47635"/><circle cx="11" cy="11" r="1.8" fill="#b47635"/>
+        </pattern>
+      </defs>
+      <path d="${curve}V165H0Z" fill="#f7d7a5"/>
+      <path d="${curve}V165H0Z" fill="url(#guide-soil)" opacity=".6"/>
+      <path d="${curve}" stroke="#1b3858" stroke-width="4" fill="none"/>
+      <path d="M24 154H356M55 ${y(r.y0)}V184M305 ${y(r.y1)}V184" stroke="#344e69" stroke-width="2.4" stroke-dasharray="5 4"/>
+      <path d="M24 54V154M14 54H34M14 154H34M55 184H305M55 174V194M305 174V194" fill="none" stroke="var(--brown)" stroke-width="4"/>
+      <g stroke="#1b3858" stroke-width="3" fill="white">
+        <circle cx="55" cy="${y(r.y0)}" r="${r.x0 === r.xt ? 15 : 9}"/>
+        <circle cx="305" cy="${y(r.y1)}" r="9"/>
+        <circle cx="${x}" cy="54" r="7" fill="#ffcf4c"/>
+      </g>
+      <text x="15" y="29">Height ${r.height.toFixed(3)} m</text>
+      <text x="180" y="219" text-anchor="middle">Width ${r.width.toFixed(3)} m</text>
+    </svg>`;
+  }
+
+  function pixelSketch(rampPixels,stepPixels) {
+    const gap = Math.abs(rampPixels-stepPixels);
+    const base = 50+gap*20;
+    const left = rampPixels > stepPixels ? 50 : base;
+    const right = stepPixels > rampPixels ? 50 : base;
+    const column = Array.from({length:gap},(_,i) =>
+      `<rect x="170" y="${50+i*20}" width="20" height="20" fill="#ffcf4c" stroke="#6c471e" stroke-width="2"/>`).join('');
+    return `<svg viewBox="0 0 360 231" role="img" aria-label="Enlarged illustration of the tops. The ${left < right ? 'ramp' : 'step'} is about ${gap} image pixels higher.">
+      <defs><pattern id="pixels" width="20" height="20" y="10" patternUnits="userSpaceOnUse">
+        <rect width="20" height="20" fill="none" stroke="white" opacity=".5" stroke-width="2"/>
+      </pattern></defs>
+      <path d="M20 ${left}H140V210L110 200L80 210L50 200L20 210Z" fill="var(--brown)"/>
+      <path d="M220 ${right}H340V210L310 200L280 210L250 200L220 210Z" fill="var(--green)"/>
+      <rect x="20" y="${left}" width="120" height="${210-left}" fill="url(#pixels)"/>
+      <rect x="220" y="${right}" width="120" height="${210-right}" fill="url(#pixels)"/>
+      <path d="M140 ${left}H180M180 ${right}H220" stroke="#1b3858" stroke-dasharray="5 3" stroke-width="3"/>
+      ${column}
+      <g text-anchor="middle">
+        <text x="80" y="30" style="fill:var(--brown)">Ramp</text>
+        <text x="280" y="30" style="fill:var(--green)">Step</text>
+      </g>
+    </svg>`;
+  }
+
+  function drawHeights(ramp,step) {
+    const low = Math.min(ramp.height,step.height);
+    for (const r of [ramp,step]) {
+      const bar = $('height-plot').querySelector('.'+r.shape.toLowerCase());
+      bar.style.height = `${100*r.height/3}%`;
+      bar.querySelector('.value').textContent = `${r.height.toFixed(3)} m`;
+      bar.querySelector('.extra').style.height = `${100*(r.height-low)/r.height}%`;
+    }
+    $('height-plot').querySelector('.guide').style.bottom = `${100*low/3}%`;
+    $('height-chart').setAttribute('aria-label',
+      `Surface heights on a scale from zero to three meters. Brown ramp ${ramp.height.toFixed(3)} m. Green step ${step.height.toFixed(3)} m.`);
+  }
+
+  function showPair(meters) {
+    const [ramp,step] = pairs.get(meters);
+    buttons.forEach(button => button.setAttribute('aria-pressed',button.dataset.slip === meters));
+    drawHeights(ramp,step);
+    const [high,low] = ramp.height > step.height ? [ramp,step] : [step,ramp];
+    const difference = high.height-low.height;
+    const cm = (difference*100).toFixed(1);
+    const ratio = Number((ramp.width/step.width).toFixed(1));
+    $('conclusion').textContent = `At about ${meters} m of slip, the ${high.shape.toLowerCase()} is ${cm} cm taller than the ${low.shape.toLowerCase()}.`;
+    const [previousRamp,previousStep] = pairs.get('2');
+    $('why-height').textContent = {
+      1: 'The step reaches a little higher. Now choose 3 m. The gap is almost the same size, but the taller surface changes.',
+      2: 'The step is taller at both the 1 m and 2 m readings. Choose 3 m to see whether it stays taller.',
+      3: `At the 2 m reading the step was taller. Between 2 m and 3 m of slip, both rose. The ramp gained about ${(ramp.height-previousRamp.height).toFixed(2)} m in height and the step gained about ${(step.height-previousStep.height).toFixed(2)} m.`
+    }[meters];
+
+    $('width-result').textContent = `At about ${meters} m of slip, the ramp is about ${ratio} times as wide as the step.`;
+    for (const [label,r] of [['Weak',ramp],['Strong',step]]) {
+      $(label.toLowerCase()+'-profile').innerHTML = `<figcaption>
+        <strong>${label} bonds · ${r.shape}</strong>
+        <span>Height ${r.height.toFixed(3)} m</span><span class="width">Width ${r.width.toFixed(3)} m</span>
+        </figcaption>${drawProfile(r)}
+        <div aria-hidden="true" class="scale"><span>0 m</span><span>8 m</span><span>16 m</span><span>24 m</span></div>`;
+    }
+    $('zoom').innerHTML = drawProfile(step,true);
+    $('why-strength').textContent = {
+      1: 'The weaker layer bends over several meters. In the stronger layer the grains can hold together right up to the edge. The whole drop fits into less than half a meter across.',
+      2: 'Where many grains shifted a little, the rise spread across a ramp. Where the grains moved together, most of the rise came at a single edge. That makes the step steeper.',
+      3: `Look to the left of the gold dot on the ramp. The first sign of disturbance is ${(ramp.xt-ramp.x0).toFixed(1)} m before the top. Even that nearly flat stretch counts toward the width. The step is steeper because its drop fits into much less space.`
+    }[meters];
+
+    $('method-preview').textContent = `See where the ${cm} cm difference comes from.`;
+    $('slide-picture').innerHTML = slideSketch(ramp);
+    $('ramp-picture').innerHTML = rampSketch(ramp);
+    const topLocation = ramp.xt === ramp.x0
+      ? 'The gold dot sits inside the first ring because the top is right where the disturbed ground begins.'
+      : 'The gold dot is well past the first ring because the disturbance starts before the top.';
+    $('ramp-key').textContent = `The white rings mark the two ends of the disturbed ground. ${topLocation} This sketch exaggerates height.`;
+    $('rock-reading').textContent = `At stage ${ramp.stage}, the rock had slid ${ramp.slip} m along the 70° fault. The vertical part of that movement was ${ramp.up.toFixed(3)} m in both experiments.`;
+    $('calculation-title').textContent = `4. Compare the readings at ${ramp.slip} m of slip`;
+    $('height-math').innerHTML = `<strong>${high.shape} height − ${low.shape.toLowerCase()} height</strong>
+      ${high.height.toFixed(3)} m − ${low.height.toFixed(3)} m = ${difference.toFixed(3)} m = ${cm} cm`;
+    $('width-math').innerHTML = `<strong>Ramp width ÷ step width</strong>
+      ${ramp.width.toFixed(3)} m ÷ ${step.width.toFixed(3)} m ≈ ${ratio}`;
+    const pixels = r => Math.round(r.height/r.metersPerPixel);
+    $('pixel-picture').innerHTML = pixelSketch(pixels(ramp),pixels(step));
+    $('image-scale').textContent = `In these original pictures, one pixel represents ${(ramp.metersPerPixel*100).toFixed(3)} cm. The ramp height corresponds to about ${pixels(ramp)} pixels and the step height to about ${pixels(step)} pixels.`;
+    $('precision').textContent = `The gap is about ${pixels(high)-pixels(low)} pixels. We use the recorded heights below so you can check the arithmetic. The three decimal places do not mean the pictures can resolve a change of one millimeter.`;
+    $('pair-trials').textContent = `Ramp (Monoclinal) · ${ramp.trial}. Step (Simple) · ${step.trial}.`;
+  }
+
+  buttons.forEach(button => button.onclick = () => {
+    pause();
+    showPair(button.dataset.slip);
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      const url = new URL(location.href);
+      url.searchParams.set('slip',button.dataset.slip);
+      history.replaceState(history.state,'',url);
+    }
+    const chart = button.parentElement === $('height-pairs') ? $('heights') : $('pairs');
+    const bounds = chart.getBoundingClientRect();
+    if (bounds.top < 0 || bounds.bottom > innerHeight) chart.scrollIntoView({block:'start'});
+  });
+  const requested = new URLSearchParams(location.search).get('slip');
+  showPair(pairs.has(requested) ? requested : '2');
+})();
+</script>
+</body>
+</html>

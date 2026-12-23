@@ -17,6 +17,9 @@ gradlew.bat text eol=crlf
 # redistribute them under the wrong terms. They stay tracked and deployed.
 subprojects/mkdocs/docs/images/fig-*  export-ignore
 
+# Research media ship with the course on Pages, outside the code release archive.
+docs/app/prototypes/scarp-shapes-media/* binary export-ignore
+
 # Binary artifacts — never line-end-munge.
 *.jar       binary
 *.parquet   binary

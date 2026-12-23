@@ -27,6 +27,11 @@ on:
     branches: [main, 'dev-v.*']
     paths:
       - 'subprojects/mkdocs/**'
+      - 'docs/app/prototypes/course*'
+      - 'docs/app/prototypes/scarp-shapes.html'
+      - 'docs/app/prototypes/scarp-shapes-media/**'
+      - 'docs/app/prototypes/designsafe.html'
+      - 'docs/app/prototypes/lesson-*.html'
       - 'subprojects/python/pyproject.toml'
       - 'subprojects/python/poetry.lock'
       - 'subprojects/python/poetry.toml'

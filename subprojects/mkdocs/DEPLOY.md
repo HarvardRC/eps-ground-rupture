@@ -45,6 +45,20 @@ fails the run rather than publishing a damaged site. Only the runs whose
 `dev-v.*` branch never cancels a pending deploy. The workflow grants `pages: write` / `id-token: write`
 to the deploy job only.
 
+## Eight-lesson course
+
+The course is public at `/eps-ground-rupture/course/` after deployment.
+Share the link directly while the course is under review. The main
+navigation does not list it. The Pages workflow also runs on changes
+to the course sources and selected media under `docs/app/prototypes/`.
+
+Build from a Git checkout. Both strict builds use `hooks/course.py`
+to package the overview, eight lessons, shared files and 110 media
+files. No access to the original presentation or DesignSafe is
+needed. A source archive omits the media and the paper figures.
+See the [media preparation notes](../../docs/app/morphology-ddd.md#media-preparation)
+if the teaching clips need to be regenerated.
+
 ## Fallback: manual `gh-deploy`
 
 MkDocs can push a built site straight to the `gh-pages` branch:

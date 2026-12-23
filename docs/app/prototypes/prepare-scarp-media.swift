@@ -1,4 +1,4 @@
-// Run from the checkout root on macOS. The output is for local review only.
+// Run from the checkout root on macOS to regenerate the teaching media for Lesson 1.
 import AVFoundation
 import CryptoKit
 import Foundation

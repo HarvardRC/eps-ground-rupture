@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="course.css">
+<script defer src="course-glossary.js"></script>
+<title>Lesson 6 · Measuring a scarp · Ground Rupture Explorer</title>
+<style>
+#measure-kinds button {flex:1 1 auto}
+#measure-work {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px;align-items:start}
+#measure-prompt {margin:0 0 12px}
+#measure-picture {display:block;min-width:0;margin:0}
+#measure-grid {display:block;background:#f1f7fa;border:1px solid #c8d7e1;border-radius:9px;cursor:crosshair;width:100%;height:auto}
+#measure-grid text {fill:#1b3858;font:650 25px system-ui,sans-serif;text-anchor:middle}
+#measure-grid .metric {font-weight:750;font-size:29px}
+#measure-grid .accent {stroke:#a4470b;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#measure-grid .guide {stroke:#204569;stroke-width:3;stroke-dasharray:8 5;fill:none}
+#meter-tools {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:9px 0 0}
+#meter-tools input {display:block;width:100%;margin:0;min-width:0}
+#meter-tools button {min-width:46px;padding-inline:8px}
+#meter-tools label {grid-column:1/-1;text-align:center;font-weight:650;color:#1b3858;font-variant-numeric:tabular-nums}
+#meter-info {min-width:0;padding:14px 16px;border-radius:9px;background:#eef4fa}
+#meter-info h3 {color:#1b3858;margin:0 0 8px}
+#meter-info .controls {margin:10px 0 0;gap:8px}
+#meter-info button {flex:auto}
+#meter-feedback:not(:empty) {margin-top:10px;padding:10px 0 0;border-top:1px solid #bacdda}
+#meter-feedback strong {color:#105853;display:block}
+#meter-next {width:100%;margin-top:12px}
+#meter-reset {margin-top:12px}
+#angles-compare {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:14px 0}
+#angles-compare h3 {margin-bottom:5px}
+#angles-compare svg {display:block;width:100%;max-height:210px;margin-bottom:7px;border-radius:8px;background:#eaf4f8}
+#angles-compare text {fill:#1b3858;font:bold 32px system-ui,sans-serif}
+@media(max-width:1000px) {
+  #measure-work {grid-template-columns:1fr;gap:12px}
+  #measure-grid {max-width:780px;margin:auto}
+  #meter-tools {max-width:780px;margin:9px auto 0}
+}
+@media(max-width:680px) {
+  #angles-compare {grid-template-columns:1fr}
+  #meter-info {padding:12px}
+  #measure-kinds button {padding-inline:6px;font-size:.9rem;flex:1}
+  #measure-grid text {font-size:32px}
+  #measure-grid .metric {font-size:35px}
+}
+@media(max-width:460px) {
+  #measure-kinds {gap:5px}
+  #measure-kinds button {padding-inline:3px;font-size:.82rem}
+  #measure-grid text {font-size:40px}
+  #measure-grid .metric {font-size:42px}
+  #meter-info .controls {gap:6px}
+}
+</style>
+</head>
+<body class="lesson" data-lesson="6">
+<header><div class="wrap"><div class="brand"><i></i>Ground Rupture Explorer</div><button id="larger" aria-pressed="false">A+ Larger text</button></div></header>
+<main class="wrap">
+  <p class="eyebrow">Lesson 6 of 8 · Measurements</p>
+  <h1>How do you measure a scarp?</h1>
+  <p class="intro">A <strong>scarp</strong> is a change in ground level or slope caused by movement along a fault. The ramp, ridge and step from <a href="scarp-shapes.html">Lesson 1</a> are three shapes a scarp can take.</p>
+  <section class="panel" aria-labelledby="measure-title">
+    <h2 id="measure-title">Practice on a pressure ridge</h2>
+    <p>A pressure ridge is a scarp whose crest rises above the ground on both sides. Use this side view to measure its height, width and the angle of its face.</p>
+    <p>Each square is <strong>1 m across and 1 m high</strong>. Tap the drawing or use the arrows to move the ring one square at a time.</p>
+    <div class="controls" id="measure-kinds" role="group" aria-label="Choose a measurement">
+      <button aria-pressed="true">Height</button><button aria-pressed="false">Width</button><button aria-pressed="false">Angle</button>
+    </div>
+    <p id="measure-prompt"></p>
+    <div id="measure-work">
+      <figure id="measure-picture">
+        <svg id="measure-grid" viewBox="0 0 800 390" role="img" aria-labelledby="measure-description">
+          <title id="measure-description">A side view of a ridge on a one-meter grid.</title>
+          <defs>
+            <pattern id="meter-square" x="60" y="45" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M0 50V0H50" fill="none" stroke="#627d90" stroke-width="2.6"/>
+            </pattern>
+          </defs>
+          <path d="M60 195H160C260 195 360 95 460 95L660 295H760V320H60Z" fill="#f4daa8"/>
+          <path d="M60 219H160C260 219 360 119 460 119L636 295H60Z" fill="#edc68c"/>
+          <path d="M60 45H760V295H60Z" fill="url(#meter-square)" stroke="#637c93" stroke-width="1.8"/>
+          <path d="M60 195H160C260 195 360 95 460 95L660 295H760" stroke="#1b3858" fill="none" stroke-width="6" stroke-linejoin="round"/>
+          <g id="meter-axis"></g>
+          <g id="meter-guide"></g>
+          <g id="meter-anchor"></g>
+          <path id="meter-drop" class="guide"/>
+          <circle id="meter-ring" r="16" stroke="#963e0c" stroke-width="6" fill="#fff1cd" fill-opacity=".77"/>
+          <circle id="meter-tip" r="6.5" fill="#963e0c"/>
+        </svg>
+        <div id="meter-tools">
+          <label for="meter-place">Ring at mark <span id="meter-number"></span> m</label>
+          <button id="meter-left" aria-label="Move the ring one meter left">←</button>
+          <input type="range" min="0" max="14" step="1" value="5" id="meter-place" aria-label="Horizontal position of the ring in meters">
+          <button id="meter-right" aria-label="Move the ring one meter right">→</button>
+        </div>
+      </figure>
+      <div id="meter-info">
+        <h3 id="meter-task"></h3>
+        <p id="meter-hint"></p>
+        <div class="controls">
+          <button class="primary" id="meter-check">Check my mark</button>
+          <button id="meter-show">Show guide</button>
+        </div>
+        <p role="status" aria-atomic="true" id="meter-feedback"></p>
+        <button class="primary" id="meter-next" hidden></button>
+      </div>
+    </div>
+    <button id="meter-reset">Try again</button>
+    <p class="small" style="margin-top:10px">The grid is a teaching example. The research measurements come from images of simulated ground. Automated measurements can be less reliable when the rocks have slipped less than 0.5 m.</p>
+  </section>
+  <section class="panel" aria-labelledby="angles-title">
+    <h2 id="angles-title" tabindex="-1">Which angle are we measuring?</h2>
+    <p>Imagine holding a protractor level. The angle you read depends on which line you follow.</p>
+    <div id="angles-compare">
+      <div>
+        <h3>At the surface</h3>
+        <svg viewBox="0 0 400 186" role="img" aria-label="The ridge face slopes at 45 degrees to horizontal.">
+          <path d="M0 82H23C72 82 102 28 149 28L280 159H400V186H0Z" fill="#f6d7a1"/>
+          <path d="M0 82H23C72 82 102 28 149 28L280 159H400" stroke="#1b3858" stroke-width="5" fill="none"/>
+          <path d="M149 28V159H280" fill="none" stroke="#4e6278" stroke-width="3.2" stroke-dasharray="7 5"/>
+          <path d="M149 28L280 159H149M216 159A64 64 0 0 1 234.75 113.75" stroke="#ad4f16" stroke-width="5" fill="none"/>
+          <circle cx="149" cy="28" r="8" stroke="#1b3858" stroke-width="3.5" fill="#ffcf4c"/>
+          <circle cx="280" cy="159" r="7" stroke="#1b3858" stroke-width="3.5" fill="white"/>
+          <text x="76" y="135">45°</text>
+          <path d="M135 125H216" stroke="#ad4f16" stroke-width="2.8"/>
+        </svg>
+        <p><strong>Scarp dip</strong> is the angle of the face. Follow the line from the foot up to the crest. In this example it rises 4 m in 4 m across.</p>
+      </div>
+      <div>
+        <h3>Underground</h3>
+        <svg viewBox="0 0 400 186" role="img" aria-label="A buried fault tilts upward at 20 degrees from horizontal.">
+          <rect width="400" height="186" fill="#f6d7a1"/>
+          <path d="M0 50H400V186H0Z" fill="#b6cddd"/>
+          <path d="M0 50H357L0 180Z" fill="#7dbbb3"/>
+          <path d="M0 180L357 50" stroke="#1b3858" stroke-width="6" fill="none"/>
+          <path d="M77 152H370" fill="none" stroke="#344e6b" stroke-width="3" stroke-dasharray="7 5"/>
+          <path d="M77 152L346 54M77 152H346M185 152A108 108 0 0 0 178.49 115.06" fill="none" stroke="#ad4f16" stroke-width="5"/>
+          <text x="234" y="133">20°</text>
+        </svg>
+        <p>The <strong>fault angle</strong> describes the sloping break between two blocks of rock. A fault can have a gentle tilt even when the surface above has a steep face.</p>
+      </div>
+    </div>
+    <p class="small">These two angles illustrate different measurements. The study’s scarp-dip results remain provisional while the team confirms the corrections in this data release.</p>
+  </section>
+  <section class="quiz">
+    <p id="measure-question">You want to measure the angle of the ridge face. Which distance should you use for the bottom of your triangle?</p>
+    <div class="controls" role="group" aria-labelledby="measure-question">
+      <button data-feedback="That includes the gentle rise on the far side of the crest. Use only the distance under the steep face.">The whole disturbed width</button>
+      <button data-correct data-feedback="Draw a vertical line down from the crest. Measure from that line to the foot. Here the rise and the distance across are both 4 m, so the angle is 45°.">From directly below the crest to the foot</button>
+    </div>
+  </section>
+  <details>
+    <summary>How does this relate to the study?</summary>
+    <p>In the simulations, a program located the top and the limits of the disturbed ground. The width is called <strong>deformation zone width</strong>. The teaching drawing uses whole meters to make counting easier.</p>
+    <p><a href="scarp-shapes.html#measure">Lesson 1 · See the research team’s measurement example</a></p>
+  </details>
+</main>
+<script src="course-data.js"></script>
+<script src="course.js"></script>
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const grid = byId('measure-grid'), range = byId('meter-place');
+  const kinds = [...document.querySelectorAll('#measure-kinds button')];
+  const tasks = [
+    {
+      title:'Find the crest', goal:8, initial:5,
+      prompt:'Place the ring at the highest point of the ridge.',
+      hint:'Height starts at the level of the flat ground on the right. Look straight up from that level to the top.',
+      answer:'4 m high', work:'The crest is at mark 8. Count up from the dashed line at the level of the lower ground. Four squares reach the crest. The upper flat ground on the left is only halfway up.',
+      guide:'<path class="guide" d="M60 295H660"/><path class="accent" d="M460 95V295M444 95H476M444 295H476"/><rect x="291" y="171" width="117" height="57" rx="8" fill="#fff6de"/><text class="metric" x="350" y="212">4 m</text>',
+      clue:x => x < 8 ? 'Move right. Follow the rising ground until the surface turns downhill.' : 'Move left. The crest is above the steep face.'
+    },
+    {
+      title:'Find where the bend starts',goal:2,initial:6,
+      prompt:'The white dot marks the end of the disturbance. Place the ring where the flat ground on the left first bends upward.',
+      hint:'To measure width, include both sides of the crest. Look for the last grid line before the ground begins to rise.',
+      answer:'10 m wide',work:'The bend begins at mark 2 and ends at mark 12. Subtract 2 from 12 to get 10 m. The measurement runs straight across, including the part to the left of the crest.',
+      guide:'<path class="guide" d="M160 195V320M660 295V320"/><path class="accent" d="M160 320H660M160 309V331M660 309V331"/><rect x="342" y="227" width="137" height="56" rx="8" fill="#fff6de"/><text class="metric" x="410" y="267">10 m</text>',
+      clue:x => x < 2 ? 'Move a little right. You are still on the flat part before the bend.' : 'Move left. Include the whole rise from the flat ground on the left.'
+    },
+    {
+      title:'Find the foot',goal:12,initial:10,
+      prompt:'The gold dot marks the crest. Place the ring at the foot, where the steep face meets the lower flat ground.',
+      hint:'The foot is the bottom corner of the angle. Measure from a level line up toward the gold dot.',
+      answer:'45° above horizontal',work:'The face ends at mark 12. The crest at mark 8 is 4 m above the lower ground. From 8 to 12 is also 4 m. Equal rise and horizontal distance put the face halfway between level and vertical.',
+      guide:'<path class="guide" d="M460 95V295"/><path class="accent" d="M460 95L660 295H460M590 295A70 70 0 0 1 610.5 245.5"/><rect x="464" y="224" width="115" height="55" rx="8" fill="#fff6de"/><text class="metric" x="521" y="264">45°</text>',
+      clue:x => x < 12 ? 'Move right. Stop when the descending face reaches the lower flat ground.' : 'Move left to the very first point where the slope becomes level.'
+    }
+  ];
+  const pointX = n => 60+50*n;
+  function surface(n) {
+    if (n <= 2) return 195;
+    if (n >= 8) return Math.min(295,95+50*(n-8));
+    const t = (n-2)/6;
+    return 195-100*t*t*(3-2*t);
+  }
+  byId('meter-axis').innerHTML = Array.from({length:8},(_,n) => `<text x="${pointX(2*n)}" y="370">${2*n}</text>`).join('') +
+    Array.from({length:5},(_,n) => `<text x="27" y="${295-n*50}" dominant-baseline="middle">${n}</text>`).join('');
+  let active = 0;
+  function place(x) {
+    range.value = Math.round(x);
+    const n = range.valueAsNumber, cx = pointX(n), cy = surface(n);
+    byId('meter-number').textContent = n;
+    range.setAttribute('aria-valuetext','Mark '+n+' meters, height '+Number(((295-cy)/50).toFixed(2))+' meters');
+    byId('meter-drop').setAttribute('d',`M${cx} ${cy}V335`);
+    for (const circle of [byId('meter-ring'),byId('meter-tip')]) {
+      circle.setAttribute('cx',cx);
+      circle.setAttribute('cy',cy);
+    }
+    byId('meter-left').disabled = n === 0;
+    byId('meter-right').disabled = n === 14;
+    byId('meter-guide').replaceChildren();
+    byId('meter-feedback').replaceChildren();
+    byId('meter-next').hidden = true;
+    byId('measure-description').textContent = `The surface begins flat at 2 m high, rises to a crest and falls to the lower flat ground. Horizontal marks run from 0 to 14 m. The ring is at mark ${n}, at height ${Number(((295-cy)/50).toFixed(2))} m.`;
+  }
+  function choose(i) {
+    active = i;
+    const task = tasks[i];
+    kinds.forEach((button,j) => button.setAttribute('aria-pressed',i===j));
+    byId('measure-prompt').textContent = task.prompt;
+    byId('meter-task').textContent = task.title;
+    byId('meter-hint').textContent = task.hint;
+    byId('meter-anchor').innerHTML = i===0 ? '' : i===1
+      ? '<circle cx="660" cy="295" r="10" stroke="#1b3858" stroke-width="4" fill="white"/>'
+      : '<circle cx="460" cy="95" r="10" stroke="#1b3858" stroke-width="4" fill="#ffcf4c"/>';
+    place(task.initial);
+  }
+  function check(reveal) {
+    const task = tasks[active];
+    if (reveal) place(task.goal);
+    if (range.valueAsNumber !== task.goal) {
+      byId('meter-feedback').textContent = task.clue(range.valueAsNumber);
+      return;
+    }
+    byId('meter-guide').innerHTML = task.guide;
+    byId('meter-drop').setAttribute('d','');
+    byId('meter-feedback').innerHTML = `<strong>${reveal?'': 'Correct · '}${task.answer}</strong> ${task.work}`;
+    byId('meter-next').hidden = false;
+    byId('meter-next').textContent = active < 2 ? 'Next · '+kinds[active+1].textContent+' →' : 'Compare the angles ↓';
+    const bottom = byId('meter-next').getBoundingClientRect().bottom;
+    if (grid.getBoundingClientRect().top < 0 || bottom > innerHeight) {
+      grid.scrollIntoView({block:'start'});
+    }
+  }
+  kinds.forEach((button,i) => button.onclick = () => choose(i));
+  range.oninput = () => place(range.valueAsNumber);
+  byId('meter-left').onclick = () => place(range.valueAsNumber-1);
+  byId('meter-right').onclick = () => place(range.valueAsNumber+1);
+  grid.onclick = event => {
+    const x = (event.clientX-grid.getBoundingClientRect().left)*800/grid.getBoundingClientRect().width;
+    place((x-60)/50);
+  };
+  byId('meter-check').onclick = () => check(false);
+  byId('meter-show').onclick = () => check(true);
+  byId('meter-next').onclick = () => {
+    if (active===2) {
+      byId('angles-title').focus({preventScroll:true});
+      byId('angles-compare').parentElement.scrollIntoView({block:'start'});
+      return;
+    }
+    choose(active+1);
+    kinds[active].focus({preventScroll:true});
+    byId('measure-kinds').scrollIntoView({block:'start'});
+  };
+  byId('meter-reset').onclick = () => {
+    choose(active);
+    kinds[active].focus({preventScroll:true});
+    byId('measure-kinds').scrollIntoView({block:'start'});
+  };
+  choose(0);
+})();
+</script>
+</body>
+</html>

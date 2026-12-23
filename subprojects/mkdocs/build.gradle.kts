@@ -365,6 +365,10 @@ val mkdocsServe by tasks.registering(Exec::class) {
     dependsOn(poetryInstall, exploreAssets)
 }
 
+val courseSources = rootProject.fileTree("docs/app/prototypes") {
+    include("course*", "scarp-shapes.html", "scarp-shapes-media/**", "designsafe.html", "lesson-*.html")
+}
+
 val mkdocsBuild by tasks.registering(Exec::class) {
     group = "documentation"
     description = "Build the companion site into subprojects/mkdocs/site/ (strict: warnings fail)."
@@ -374,6 +378,8 @@ val mkdocsBuild by tasks.registering(Exec::class) {
     dependsOn(poetryInstall, exploreAssets)
 
     inputs.dir("docs")
+    inputs.files(courseSources)
+    inputs.file("hooks/course.py")
     inputs.file("mkdocs.yml")
     // The site checks hook and its allowlist decide what the build may
     // publish (docs/app/ddd.md §6.1): an edit to either re-runs the build.
@@ -394,6 +400,8 @@ val mkdocsPreview by tasks.registering(Exec::class) {
     dependsOn(poetryInstall, exploreAssets)
 
     inputs.dir("docs")
+    inputs.files(courseSources)
+    inputs.file("hooks/course.py")
     inputs.file("mkdocs.yml")
     inputs.file("mkdocs.preview.yml")
     inputs.file("hooks/site_checks.py")

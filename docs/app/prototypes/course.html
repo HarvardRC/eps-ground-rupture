@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Reading the ground after an earthquake · Ground Rupture Explorer</title>
+<link rel="stylesheet" href="course.css">
+<script defer src="course-glossary.js"></script>
+<style>
+#intro-map {display:grid;grid-template-columns:1fr 1.03fr;align-items:center;gap:clamp(20px,2.6vw,42px);padding:6px 0 24px}
+#intro-map svg {width:100%;display:block;border-radius:15px}
+#intro-map h1 {line-height:1.08;margin:7px 0 16px;max-width:21ch;text-wrap:balance;font-size:clamp(1.9rem,3.65vw,2.55rem)}
+#intro-map a {display:inline-block;border-radius:8px;background:#234773;color:white;padding:10px 19px;font-weight:650;margin-top:19px;text-decoration:none}
+#intro-map a:hover {background:#173452;text-decoration:underline}
+#outline {border-top:1px solid #c9d4e1;padding-top:18px}
+#directory {list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px;margin:0;padding:0}
+#directory li {border-bottom:1px solid #cfd9e2;padding-block:5px}
+#directory a {display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:start;text-decoration:none;color:#384a60;font-size:.92rem;line-height:1.38;padding:12px 6px;border-radius:6px;height:100%}
+#directory .number {display:grid;place-items:center;background:#e1eeef;color:#125c55;width:1.79em;height:1.79em;border-radius:50%;font-weight:700}
+#directory strong {display:block;color:#204f85;font-size:1.05rem;line-height:1.2;margin-bottom:4px}
+#directory a:hover {background:white}
+#directory a:hover strong {text-decoration:underline}
+#directory a>span:last-child {color:#204f85;font-size:1.1rem;line-height:1}
+#outline p {margin-top:20px}
+@media(max-width:900px) {
+  #intro-map {grid-template-columns:1fr}
+  #intro-map h1 {max-width:none}
+  #intro-map svg {max-width:570px;justify-self:center}
+  #directory {grid-template-columns:1fr}
+}
+@media(max-width:550px) {
+  #directory a {padding-inline:0;gap:9px}
+  #directory a>span:last-child {display:none}
+  #directory a {grid-template-columns:auto 1fr}
+}
+</style>
+</head>
+<body class="lesson" data-lesson="0">
+<header><div class="wrap">
+  <div class="brand">Ground Rupture Explorer</div>
+  <button id="larger" aria-pressed="false">A+ Larger text</button>
+</div></header>
+<main class="wrap">
+  <section id="intro-map">
+    <div>
+      <p class="eyebrow">Surface rupture · 8 interactive lessons</p>
+      <h1>Reading the ground after an earthquake</h1>
+      <p>How can rocks sliding underground leave a ridge at your feet? Follow the grains, measure the bend and test your ideas with results from the study.</p>
+      <a href="scarp-shapes.html">Start with Lesson 1 →</a>
+    </div>
+    <svg viewBox="0 0 540 410" role="img" aria-label="Illustrated side view. Layers of sediment bend up into a ridge above a sloping break in the rock called a fault.">
+      <defs>
+        <linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c2dfe9"/><stop offset="1" stop-color="#f8f5df"/></linearGradient>
+        <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="2" r="1.4" fill="#6d411d"/><circle cx="11" cy="10" r="1" fill="#6d411d"/></pattern>
+        <pattern id="rock" width="95" height="74" patternUnits="userSpaceOnUse"><path d="M24 40l12 -6 6 9 -12 6Z M61 50l16 -7 -2 8 -11 3Z M10 19l-7 -4 7 -8 9 2Z" fill="#fbebce" opacity=".1"/></pattern>
+        <path id="crest" d="M-8 129H84C161 129 184 83 260 83C333 83 340 167 422 167H550"/>
+        <clipPath id="ground"><path d="M-8 129H84C161 129 184 83 260 83C333 83 340 167 422 167H550V420H-8Z"/></clipPath>
+      </defs>
+      <path fill="url(#air)" d="M0 0H540V170H0Z"/>
+      <circle cx="460" cy="67" r="35" fill="#fff3cb"/>
+      <path d="M0 97L45 75L92 112L169 53L239 103L387 140L463 105L540 87V200H0Z" fill="#a7c8cf"/>
+      <path d="M0 98L68 115L127 95L256 130L367 103L452 144L540 110V190H0Z" fill="#84b2b8"/>
+      <g clip-path="url(#ground)">
+        <path fill="#f5d6a0" d="M0 50H540V420H0Z"/>
+        <g stroke-width="15" fill="none">
+          <use href="#crest" transform="translate(0 18)" stroke="#dd8b57"/>
+          <use href="#crest" transform="translate(0 43)" stroke="#ab603e" stroke-width="7"/>
+          <use href="#crest" transform="translate(0 67)" stroke="#58829e" stroke-width="19"/>
+          <use href="#crest" transform="translate(0 96)" stroke="#dea363"/>
+          <use href="#crest" transform="translate(0 115)" stroke="#a65f42" stroke-width="6"/>
+        </g>
+        <path d="M0 64H540V360H0Z" fill="url(#dots)" opacity=".45"/>
+        <path d="M0 244H376L0 410Z" fill="#236d6c"/>
+        <path d="M0 410L376 244V297H540V420H0Z" fill="#334d6d"/>
+        <path d="M0 244H376V297H540V420H0Z" fill="url(#rock)"/>
+        <path d="M0 410L376 244" stroke="#162e4c" stroke-width="7"/>
+        <path d="M99 324L200 280M173 272L200 280L190 305" stroke="#e9f4ee" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+      <use href="#crest" stroke="#704627" stroke-width="5" fill="none"/>
+      <g font-family="system-ui,sans-serif" font-weight="670" font-size="26" fill="#183855">
+        <text x="223" y="36">Ridge</text>
+        <path d="M260 45V82" stroke="#183855" stroke-width="3"/>
+        <circle cx="260" cy="83" r="8" stroke="#183855" stroke-width="3" fill="#ffcf4c"/>
+        <rect x="15" y="148" width="231" height="43" rx="7" fill="#fff7e4"/>
+        <text x="30" y="178" font-size="24">Sediment layers</text>
+        <path d="M244 305L300 353H332" stroke="#ffe391" stroke-width="3" fill="none"/>
+        <circle cx="244" cy="303" r="6" fill="#ffe391"/>
+        <text x="343" y="362" fill="white">Fault</text>
+      </g>
+    </svg>
+  </section>
+  <section id="outline">
+    <h2>Choose a lesson</h2>
+    <ol id="directory"></ol>
+    <noscript>Enable JavaScript for the interactive diagrams. <a href="scarp-shapes.html">Read the introduction</a>.</noscript>
+    <p class="small">These examples come from computer experiments. They help explain how the ground changes shape and cannot predict conditions at a particular site.</p>
+  </section>
+</main>
+<script src="course.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+/* Course pages share the typography of the two original activities. */
+:root:has(body.lesson) {
+  font:137.5%/1.47 "Source Sans 3",system-ui,sans-serif;
+  color:#1d2636;background:#f6f7f9;
+  --navy:#1b3858;--line:#cad6e4;--teal:#126760;--dim:#414f62;--blue:#204f85;
+}
+:root.large:has(body.lesson) {font-size:165%}
+.lesson,.lesson * {box-sizing:border-box}
+.lesson [hidden],#course-list[hidden] {display:none!important}
+.lesson,.lesson :where(p,h1,h2,h3,figure) {margin:0}
+.lesson header {background:#1d2230;color:white}
+.lesson .wrap {max-width:1320px;padding-inline:clamp(14px,4vw,48px);margin:auto}
+.lesson header .wrap {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding-block:11px}
+.lesson .brand,.lesson h1,.lesson h2 {font-family:"Source Serif 4",Georgia,serif;line-height:1.16}
+.lesson .brand {font-size:1.15rem}
+.lesson .brand i {display:inline-block;width:5px;height:14px;background:#009ffa;box-shadow:7px 0 #f47820,14px 0 #ed2024;margin-right:23px}
+.lesson a {color:#204f85;text-underline-offset:.17em}
+.lesson :focus-visible {outline:3px solid #7840a4;outline-offset:4px}
+.lesson main {padding-block:22px 36px;overflow-wrap:anywhere}
+.lesson .eyebrow {font-size:.91rem;font-weight:670;color:var(--teal);margin:0 0 6px}
+.lesson h1 {font-size:clamp(1.68rem,3.8vw,2.22rem);letter-spacing:-.026em;margin:0 0 10px}
+.lesson h2 {font-size:1.43rem;letter-spacing:-.015em;margin-bottom:10px}
+.lesson h3 {font-size:1.08rem;line-height:1.25}
+.lesson p {max-width:82ch}
+.lesson p+p {margin-top:.55em}
+.lesson .intro {max-width:80ch;margin-bottom:20px}
+.lesson .panel {border:1px solid var(--line);border-radius:12px;background:white;padding:clamp(15px,2vw,26px);margin:20px 0;scroll-margin-top:12px}
+.lesson .controls {display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0}
+.lesson button {font:inherit;font-weight:620;font-size:.93rem;line-height:1.3;min-height:44px;padding:8px 14px;max-width:100%;border:1px solid #b4c4d8;border-radius:7px;background:white;color:#234771;cursor:pointer}
+.lesson button:hover:enabled {background:#e8f1fa}
+.lesson button:disabled {opacity:.55;cursor:default}
+.lesson button:is(.primary,[aria-pressed=true]),.lesson button:is(.primary,[aria-pressed=true]):hover:enabled {background:#254773;color:white;border-color:#254773}
+.lesson input {font:inherit;accent-color:#254773}
+.lesson input[type=range] {min-width:0;max-width:100%;height:34px;cursor:pointer}
+.lesson .small,.lesson details,.lesson footer {font-size:.91rem;color:var(--dim)}
+.lesson summary {font-size:1em;font-weight:630;color:#204f85;cursor:pointer;min-height:44px;padding-block:9px}
+.lesson details {margin:16px 0}
+.lesson details p {margin:9px 0}
+.lesson footer {margin-top:18px}
+.lesson svg {max-width:100%}
+.lesson .quiz {background:#edf7f5;border-left:4px solid #126760;padding:16px 20px;border-radius:0 9px 9px 0;margin:20px 0}
+.lesson .quiz .feedback:empty {display:none}
+.lesson .quiz .feedback {border-top:1px solid #bfdbd5;margin-top:10px;padding-top:10px}
+.lesson .quiz .feedback strong {color:#155c54}
+.lesson .quiz .controls:last-of-type {margin-bottom:6px}
+.course-q {display:flex;gap:.5em;align-items:center;color:#105853;font-size:.92rem;font-weight:730;line-height:1.25;margin-bottom:10px}
+.course-q span {display:grid;place-items:center;border-radius:50%;background:#126760;color:#fff;width:1.43em;height:1.43em;flex:none}
+@media(max-width:850px) {
+  :root:has(body.lesson) {font-size:125%}
+  :root.large:has(body.lesson) {font-size:150%}
+}
+@media(max-width:580px) {
+  .lesson .panel,.lesson .quiz {padding:14px 12px}
+  .lesson .controls {gap:7px}
+  .lesson .controls button {flex:auto;padding-inline:10px}
+  .lesson .intro {margin-bottom:15px}
+}
+
+/* One left navigation region for the whole course. */
+.course-first {font-size:.91rem;font-weight:670;color:#126760;margin:20px 0 5px}
+.course-first+h1 {margin-top:0}
+.course-skip {position:absolute;top:-1000px;left:10px;background:white;color:#153a60;padding:10px;z-index:20}
+.course-skip:focus {top:10px}
+body[data-lesson] header .wrap {gap:14px;max-width:1610px}
+body[data-lesson] header .brand {margin-right:auto}
+body[data-lesson] header .brand a {display:inline-block;color:white;text-decoration:none}
+body[data-lesson] header button:is(#course-toggle,#larger) {min-height:44px;background:transparent;border:1px solid #8599b5;border-radius:7px;color:white;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:.92rem;line-height:1.25;padding:7px 12px}
+body[data-lesson] header button:is(#course-toggle,#larger):hover,body[data-lesson] header #larger[aria-pressed=true] {background:#f1f5fb;color:#193658}
+body[data-lesson] header :focus-visible {outline:3px solid #f4cf68;outline-offset:3px}
+#course-toggle svg {width:22px;height:22px;flex:none}
+.course-layout {max-width:1610px;margin:auto}
+.course-layout>main {min-width:0;width:100%}
+#course-list {background:#fff;border-bottom:1px solid #cad5e2}
+#course-list nav {display:block;margin:0;padding:18px 15px 20px;line-height:1.26;overflow-wrap:anywhere}
+#course-list ol {padding:0;margin:10px 0 0;display:grid;list-style:none;gap:3px}
+#course-list li {margin:0;padding:0}
+#course-list a,.course-pager a {margin:0;color:#23466e;text-decoration:none;font-size:.89rem;line-height:1.28;font-weight:550;min-height:46px}
+#course-list a {display:flex;align-items:center;gap:9px;border-radius:7px;padding:10px 9px}
+#course-list .course-home {font-weight:700;border-bottom:1px solid #dbe3eb;border-radius:0;padding-bottom:14px}
+#course-list a>span {display:grid;place-items:center;flex:none;font-size:.84rem;font-variant-numeric:tabular-nums;font-weight:650;width:1.65em;height:1.65em;border-radius:50%;background:#edf2f8;color:#3c5470}
+#course-list .course-home svg {width:1.35em;flex:none;margin-inline:3px}
+#course-list a:hover,.course-pager a:hover {background:#e8f1fa;color:#103f73;text-decoration:underline;text-underline-offset:.16em}
+#course-list a[aria-current] {background:#e4f3ef;color:#125c55;font-weight:720}
+#course-list a[aria-current]>span {background:#126760;color:white}
+.course-pager {display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #c9d4e1;padding:18px 0 0;margin:28px 0 12px}
+.course-pager a,.course-pager a:first-of-type {margin:0;display:block;padding:12px 16px;background:#fff;border:1px solid #c8d4e3;border-radius:9px;font-size:1rem;font-weight:680;overflow-wrap:anywhere;align-self:stretch}
+.course-pager a:last-child {text-align:right}
+.course-pager a span {display:block;font-size:.84rem;color:#45617e;font-weight:550;margin-bottom:3px}
+:where(.course-pager,#course-list) a:focus-visible {outline:3px solid #7840a4;outline-offset:2px}
+@media(min-width:1220px) {
+  .course-open .course-layout {display:grid;grid-template-columns:clamp(245px,20vw,297px) minmax(0,1fr)}
+  .course-open .course-layout>main {padding-inline:clamp(22px,2.1vw,34px);margin:0 auto}
+  #course-list {border-right:1px solid #d5dfea;border-bottom:0}
+  #course-list nav {position:sticky;top:0;max-height:100vh;overflow-y:auto;padding-top:20px}
+  #course-list a {font-size:.875rem}
+}
+@media(min-width:720px) and (max-width:1219px) {
+  #course-list nav {padding-inline:4vw}
+  #course-list ol {grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,auto)}
+}
+@media(max-width:870px) {
+  body[data-lesson] header .wrap {gap:8px 12px}
+  body[data-lesson] header .brand {flex-basis:100%;order:-1;font-size:1.04rem}
+  body[data-lesson] #course-toggle {margin-right:auto}
+}
+@media(max-width:590px) {
+  body[data-lesson] header .wrap {gap:9px}
+  body[data-lesson] header .row {gap:12px}
+  body[data-lesson] header button:is(#course-toggle,#larger) {font-size:.84rem;gap:6px;padding-inline:8px}
+  .course-pager {grid-template-columns:1fr;gap:9px}
+  .course-pager a:last-child {grid-row:1}
+  #course-list nav {padding:9px 12px}
+  #course-list ol {margin-top:4px}
+}
+
+/* Shared term help. The text keeps its surrounding size and contrast, including movie captions. */
+body[data-lesson] #course-glossary {color:#fff;font-size:.92rem;line-height:1.3;text-underline-offset:.2em;padding:.4em 0;white-space:nowrap}
+body[data-lesson] :is(main,#lesson-content) button.explain {
+  appearance:none;display:inline;vertical-align:baseline;max-width:100%;min-width:0;min-height:0;
+  margin:0;padding:0;border:0;border-radius:2px;box-shadow:none;white-space:normal;overflow-wrap:anywhere;
+  color:inherit;background:none;font:inherit;letter-spacing:inherit;text-align:inherit;cursor:help;
+  text-decoration:underline dotted currentColor 1.6px;text-underline-offset:.16em;
+}
+body[data-lesson] :is(main,#lesson-content) button.explain:is(:hover,:focus-visible,[aria-expanded=true]) {
+  color:#123c61;background:#dcecfb;text-decoration-style:solid
+}
+body[data-lesson] .word-guide {display:flex;align-items:center;flex-wrap:wrap;column-gap:1rem;margin:9px 0 15px;color:#43566c;font-size:.9rem;line-height:1.4}
+body[data-lesson] :is(main,#lesson-content) .term-phrase {white-space:nowrap}
+body[data-lesson] :is(main,#lesson-content) .term-phrase button.explain {max-width:calc(100% - 1em)}
+body[data-lesson] #course-terms {font:inherit;margin:0;color:#204f85;flex:auto}
+#course-terms summary {width:fit-content;cursor:pointer;font:inherit;font-weight:680;color:#204f85;min-height:0;margin:0;padding:8px 0}
+#course-terms[open] {flex-basis:100%}
+#course-terms>div {padding:6px 16px 14px;background:white;border:1px solid #c4d4e3;border-radius:10px}
+#course-terms section {display:block;padding:9px 0 4px;background:transparent;border:0;border-radius:0;box-shadow:none;margin:0}
+#course-terms section+section {border-top:1px solid #dbe6ed}
+#course-terms h2 {font:inherit;font-weight:710;color:#1b3858;letter-spacing:normal;margin:0 0 3px}
+body[data-lesson] #course-terms button.explain {margin:0 .85em 0 0;padding:.33em 0;min-height:42px}
+#term-card[hidden] {display:none}
+#term-card {
+  position:fixed;z-index:100;box-sizing:border-box;width:min(20rem,calc(100% - 22px));max-height:calc(100dvh - 22px);
+  overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:16px 19px 10px;
+  color:white;background:#162f4b;border:1px solid #475f77;border-radius:12px;
+  box-shadow:0 6px 24px #0e243d45;font-size:1rem;line-height:1.42;
+}
+#term-heading {display:block;padding-right:32px;color:#ffe395;font-size:1.03em;line-height:1.25}
+#term-card p {color:white;margin:.4em 0 .15em;font-size:inherit;line-height:inherit}
+#term-card a {display:inline-flex;align-items:center;min-height:42px;padding:5px 0;color:#bcf1f1;font-size:.9em;line-height:1.3;text-underline-offset:.18em}
+#term-card button {position:absolute;top:4px;right:4px;border:0;background:transparent;padding:0;margin:0;color:white;cursor:pointer;font:inherit;font-size:1.38rem;width:42px;height:42px;min-height:0;line-height:1}
+#term-card button:hover {background:#28496a}
+#term-card :focus-visible {outline:3px solid #ffe395;outline-offset:1px}
+@media(max-width:590px) {
+  body[data-lesson] #course-glossary {font-size:.84rem}
+  body[data-lesson] #course-terms {flex-basis:100%}
+  body[data-lesson] .word-guide {margin-bottom:8px}
+  #term-card {padding:13px 14px 8px}
+}
+
+/* Paired teaching sketches for fault angle and bond strength. */
+#layers .layer-tools {scroll-margin-top:10px}
+#layers .layer-tools [role=status] {color:#38536e}
+#layers .layer-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin:16px 0}
+#layers figcaption {font-size:1.04rem;line-height:1.28;color:#1b3858;font-weight:700}
+#layers figure {display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start;gap:10px}
+#layers figure p {margin:0}
+#layers figure svg {display:block;width:100%;border-radius:10px}
+@media(max-width:730px) {
+  /* Keep both gold rows on screen during playback. Read both explanations below. */
+  #layers .layer-pair {grid-template-columns:minmax(0,1fr);gap:9px;margin:10px 0}
+  #layers figure {display:contents}
+  #layers figure svg {max-height:28vh;width:auto;max-width:100%;justify-self:center}
+  #layers figure p {order:1}
+  #layers figure+figure p:first-of-type {border-top:1px solid #cad6e4;padding-top:10px}
+  #layers figcaption {font-size:.96rem;text-align:center}
+  #layers .layer-tools {gap:4px}
+  #layers .layer-tools button {padding:7px 6px;flex:1 1 auto;font-size:.86rem}
+  #layers .layer-tools button span {display:none}
+  #layers .layer-tools [role=status] {flex-basis:100%}
+}
+@media(max-width:410px) {
+  #layers figure svg {max-height:25vh}
+  #layers .layer-tools button {padding-inline:3px}
+}

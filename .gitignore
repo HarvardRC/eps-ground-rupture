@@ -264,8 +264,16 @@ dashboards/duckdb/*.duckdb.wal
 .claude/
 
 /legacy/
-# Local review material extracted from the research group's presentation.
-/docs/app/prototypes/scarp-shapes-media/
+# Only the selected teaching media belong in Git. Ignore other exports and partial encodes.
+/docs/app/prototypes/scarp-shapes-media/*
+!/docs/app/prototypes/scarp-shapes-media/media[1-3].mp4
+!/docs/app/prototypes/scarp-shapes-media/media[1-3].png
+!/docs/app/prototypes/scarp-shapes-media/media[1-3]-start.png
+!/docs/app/prototypes/scarp-shapes-media/image18.gif
+!/docs/app/prototypes/scarp-shapes-media/frame-[0-9].png
+!/docs/app/prototypes/scarp-shapes-media/frame-[1-8][0-9].png
+!/docs/app/prototypes/scarp-shapes-media/frame-9[0-8].png
+!/docs/app/prototypes/scarp-shapes-media/designsafe.mp4
 /ai/
 
 # Gradle local cache (per-machine; build outputs use the existing `build/` rule)

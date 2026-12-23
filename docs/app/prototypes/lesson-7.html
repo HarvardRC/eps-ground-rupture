@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Lesson 7 · Counting shapes · Ground Rupture Explorer</title>
+<link rel="stylesheet" href="course.css">
+<script defer src="course-glossary.js"></script>
+<style>
+#count-lab {overflow-wrap:anywhere}
+#angles {display:flex;flex-wrap:wrap;gap:.36rem;margin:.65rem 0;scroll-margin-top:12px}
+#angles button {display:flex;flex:1 0 3.2rem;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:.38rem .3rem}
+#angles svg {width:2.4rem;height:1.45rem;max-width:100%;display:block}
+#population {background:#eff5fa;color:#1b3858;padding:.4rem .6rem;border-radius:.4rem;margin-block:.4rem}
+#population strong {font-variant-numeric:tabular-nums}
+#distribution {list-style:none;padding:0;margin:0}
+#distribution li {display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.85rem;padding:.4rem 0;align-items:center;border-bottom:1px solid #d4dee9}
+#distribution svg {display:block;width:100%}
+#distribution .label {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.1rem .6rem}
+#distribution .numbers {font-weight:650;font-variant-numeric:tabular-nums}
+#distribution .share {color:#43566c;font-size:.91rem;font-weight:500}
+#distribution .track {height:1.18rem;background:#edf1f6;border-radius:.2rem;overflow:hidden;margin-top:.26rem}
+#distribution .bar {display:flex;justify-content:flex-end;height:100%;background:var(--paint)}
+#distribution .part {height:100%}
+#distribution .part, #count-lab .sample {background:repeating-linear-gradient(120deg,transparent 0 4px,rgba(255,255,255,.9) 4px 7px)}
+#count-lab .sample {background-color:#1b3858;display:inline-block;width:1.32rem;height:1rem;border-radius:3px;border:1px solid #1b3858;vertical-align:middle;margin-right:.3rem}
+#count-lab .breakdown {font-size:.91rem;color:#364b63;margin:.24rem 0 0}
+#count-lab .legend {display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:.3rem 0}
+#stripe-key {margin:0}
+#count-lab .legend label {display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;min-height:44px;font-weight:650}
+#show-subset {height:1rem;width:1rem;accent-color:#126760;margin:0}
+#lesson-finding {margin-top:.75rem;padding-left:.7rem;border-left:4px solid #126760}
+#lesson-finding p {margin:.26rem 0}
+@media (max-width:560px) {
+  #distribution li {display:block;position:relative}
+  #distribution svg {position:absolute;top:.4rem;width:2.2rem}
+  #distribution .label strong {padding-left:2.6rem}
+  #distribution .label {column-gap:.35rem}
+  #angles button {flex-basis:22%;min-width:0;padding-inline:1px;white-space:nowrap}
+  #angles svg {width:1.9rem}
+  #population {padding:.5rem}
+}
+</style>
+<body class="lesson" data-lesson="7">
+<header><div class="wrap">
+  <div class="brand">Ground Rupture Explorer</div>
+  <button id="larger" aria-pressed="false">A+ Larger text</button>
+</div></header>
+<main class="wrap">
+  <p class="eyebrow">Lesson 7 of 8 · Comparing experiments</p>
+  <h1>Does a steep fault always make a step?</h1>
+  <p class="intro">A steep fault made a step in one experiment in Lesson 4. What happened in the others? Let’s count the shapes after about 2 m of slip in each of 3,434 simulations.</p>
+  <section id="count-lab" class="panel">
+    <h2 id="angle-prompt">Choose a fault angle</h2>
+    <p>The sloping lines show the fault underground. Start at 70°, then try 20°. The longest bar shows which shape appeared most often, including cases where part of the slope gave way.</p>
+    <div id="angles" role="group" aria-labelledby="angle-prompt"></div>
+    <p id="population"></p>
+    <div class="legend">
+      <label><input id="show-subset" type="checkbox" checked>Mark the collapses</label>
+      <p class="small" id="stripe-key"><span class="sample" aria-hidden="true"></span>Stripes show the collapses already counted in each bar.</p>
+    </div>
+    <ul id="distribution" aria-label="Surface shapes at the selected fault angle"></ul>
+    <div id="lesson-finding" role="status" aria-atomic="true"></div>
+  </section>
+  <section class="panel">
+    <h2>What can a count tell us?</h2>
+    <p>At a single angle, the experiments still differ in the thickness, packing and strength of the sediment and in how far the fault initially extends into it. That helps explain why you see several shapes.</p>
+    <p>The researchers chose combinations to study. They didn’t sample earthquakes at random. These percentages describe their set of experiments.</p>
+  </section>
+  <section class="quiz">
+    <p id="interpret">At 70°, 348 of the 489 experiments produced a ramp. What does that tell you?</p>
+    <div class="controls" role="group" aria-labelledby="interpret">
+      <button data-correct data-feedback="Count the 70° experiments only. The 348 ramps include 159 ramps with a collapse. That’s about 71% of the 489 simulations in this group.">Ramps were the most common shape in this group.</button>
+      <button data-feedback="The 489 cases are computer experiments chosen by researchers. To estimate the chances at a real site we would need evidence about that site and how often different conditions occur.">A real 70° fault has a 71% chance of making a ramp.</button>
+    </div>
+  </section>
+  <details>
+    <summary>Which readings did we count?</summary>
+    <p>Each experiment contributes one observation, at stage 40. The measured slip at that stage ranges from 2.0060 to 2.0098 m. A single experiment may have a different shape at another stage.</p>
+    <p>The study names for Ramp, Ridge and Step are Monoclinal, Pressure Ridge and Simple. Each group includes its corresponding Collapse label. We divide the count for a shape by the total at the chosen angle and round to one decimal place. The rounded percentages can add up to slightly more or less than 100%.</p>
+  </details>
+</main>
+<script src="course-data.js"></script>
+<script src="course.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const groups = window.courseData.counts;
+  const icons = [
+    ['Ramp','#255588','M0 14H22C48 14 55 45 91 45H112'],
+    ['Ridge','#126760','M0 26H20C38 26 44 6 63 6C78 6 77 45 94 45H112'],
+    ['Step','#ad4f16','M0 12H63L58 45H112']
+  ];
+  const buttons = groups.map(group => {
+    const b = document.createElement('button');
+    const angle = group.dip*Math.PI/180;
+    b.innerHTML = '<svg viewBox="0 0 56 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">' +
+      '<path d="M8 33H52" opacity=".58" stroke-width="2"/>' +
+      '<path d="M8 33l'+(32*Math.cos(angle))+' '+(-32*Math.sin(angle))+'" stroke-width="4"/></svg>' + group.dip + '°';
+    b.onclick = () => {
+      display(group);
+      if ($('lesson-finding').getBoundingClientRect().bottom > innerHeight) {
+        $('angles').scrollIntoView({block:'start'});
+      }
+    };
+    $('angles').append(b);
+    return b;
+  });
+  let chosen;
+  function display(group) {
+    chosen = group;
+    const {dip,total,shapes,failed} = group;
+    const mark = $('show-subset').checked;
+    const most = Math.max(...shapes), first = shapes.indexOf(most);
+    const percent = n => (100*n/total).toFixed(1)+'%';
+    buttons.forEach((b,i) => b.setAttribute('aria-pressed',groups[i] === group));
+    $('population').innerHTML = '<strong>'+total+' experiments at '+dip+'°.</strong> A full bar represents all '+total+'.';
+    $('stripe-key').hidden = !mark;
+    $('distribution').innerHTML = icons.map(([name,color,line],i) => {
+      const count = shapes[i], subset = failed[i];
+      const portion = count && mark ? 100*subset/count : 0;
+      const key = mark && count ? '<p class="breakdown">'+(count-subset)+' without collapse + '+subset+' with collapse</p>' : '';
+      return '<li style="--paint:'+color+'"><svg viewBox="0 0 112 56" aria-hidden="true">' +
+        '<path d="'+line+'V56H0Z" fill="'+color+'" opacity=".2"/><path d="'+line+'" stroke="'+color+'" stroke-width="4" fill="none" stroke-linejoin="round"/></svg>' +
+        '<div><div class="label"><strong>'+name+'</strong><span class="numbers">'+count+' <span class="share">('+percent(count)+')</span></span></div>' +
+        '<div class="track" aria-hidden="true"><div class="bar" style="width:'+100*count/total+'%"><span class="part" style="width:'+portion+'%"></span></div></div>'+key+'</div></li>';
+    }).join('');
+    const winner = icons[first][0].toLowerCase()+'s';
+    let message = '<p><strong>At '+dip+'°, '+winner+' were most common.</strong> '+most+' out of '+total+' experiments produced this shape ('+percent(most)+').</p>';
+    if (mark) message += '<p>Of those '+most+' '+winner+', '+failed[first]+' showed a collapse at this stage.</p>';
+    if (!shapes[2]) message += '<p>No steps appeared in this group at stage 40. Another stage could look different.</p>';
+    $('lesson-finding').innerHTML = message;
+  }
+  $('show-subset').onchange = () => display(chosen);
+  display(groups.find(g => g.dip === 70));
+})();
+</script>
+</body>
+</html>

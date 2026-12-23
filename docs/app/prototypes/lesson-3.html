@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="course.css">
+<script defer src="course-glossary.js"></script>
+<title>Lesson 3 · Fault angle · Ground Rupture Explorer</title>
+<style>
+#motion, #surface {overflow-wrap:anywhere}
+.tilts {margin:14px 0;gap:7px;scroll-margin-top:14px}
+.tilts button {flex:1 1 3em;padding-inline:6px;min-width:3em;font-variant-numeric:tabular-nums}
+#slide-lab {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:clamp(14px,2vw,26px)}
+#slide-lab svg {width:100%;display:block;border-radius:10px;background:#e8eff7}
+#slope text {font:650 23px system-ui,sans-serif;fill:#1b3858;text-anchor:middle}
+#target text {paint-order:stroke;stroke:#f7fbff;stroke-width:6;stroke-linejoin:round}
+#target #run-label {fill:#085651}
+#target #rise-label {fill:#92400d}
+#slope #angle-text {font-weight:750;font-size:27px;fill:white}
+#directions {display:grid;gap:10px}
+#directions p,#directions .controls {margin:0}
+#directions .distance {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px;padding:9px 12px;border-radius:8px;font-weight:650;font-variant-numeric:tabular-nums}
+#directions .distance strong {font-size:1.2rem}
+#rise {background:#fff1e3;color:#92400d}
+#run {background:#e5f4ef;color:#085651}
+#play-slide {flex:auto}
+#surface .record {margin:14px 0}
+#surface .head {display:flex;gap:4px 15px;justify-content:space-between;align-items:baseline;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#surface .head strong {margin-right:auto;color:#1b3858}
+#surface .record svg {display:block;width:100%;height:auto}
+#surface .ticks {display:flex;justify-content:space-between;font-size:.85rem;color:#374e6a}
+#surface .ticks span {width:10%;display:flex;justify-content:center;white-space:nowrap}
+#compare-note {border-left:4px solid #126760;background:#eaf6f3;padding:10px 16px}
+#rock-motion {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 1rem;font-weight:700;color:#125c55;font-variant-numeric:tabular-nums}
+#rock-motion span:last-child {color:#92400d}
+#compare-note p {margin:4px 0 0}
+#comparison-clue {font-weight:550}
+@media(max-width:810px){
+  #slide-lab {grid-template-columns:1fr}
+  #slide-lab svg {max-width:485px;margin:auto}
+}
+@media(max-width:540px) {
+  .tilts button {flex-basis:21%;min-width:0;padding-inline:2px}
+  #surface .head strong {width:100%}
+  #surface .ticks span:first-child {justify-content:flex-start}
+  #surface .ticks span:last-child {justify-content:flex-end}
+  #surface .ticks {font-size:.79rem}
+  #slope text {font-size:26px}
+}
+</style>
+</head>
+<body class="lesson" data-lesson="3">
+<header><div class="wrap">
+  <div class="brand">Ground Rupture Explorer</div>
+  <button id="larger" aria-pressed="false">A+ Larger text</button>
+</div></header>
+<main class="wrap">
+  <p class="eyebrow">Lesson 3 of 8 · Fault angle</p>
+  <h1>What changes when the fault gets steeper?</h1>
+  <p class="intro">Imagine walking two meters up a gentle slope, then two meters up a steep one. You travel the same distance each time. How much higher do you end up?</p>
+  <section class="panel" id="motion">
+    <h2>Follow a rock underground</h2>
+    <p>Remember the <a href="designsafe.html#widths">yellow dots on the sliding rock in Lesson 2</a>? The distance between them along the fault is called <strong>slip</strong>. Here it stays at 2 m while you change the tilt.</p>
+    <p>The <strong>fault angle</strong> tells you how far the dark line tilts up from horizontal. Pick an angle and press <strong>Slide 2 m</strong>. Watch the two halves of the yellow stripe separate.</p>
+    <div class="controls tilts" role="group" aria-label="Choose the angle of the underground fault"></div>
+    <div id="slide-lab">
+      <svg viewBox="0 0 380 290" id="slope" role="img" aria-labelledby="motion-description">
+        <title id="motion-description">The upper rock slides two meters along the fault. The lower rock stays still.</title>
+        <defs>
+          <clipPath id="above-fault"><path id="rock"/></clipPath>
+          <pattern id="stone" width="133" height="103" patternUnits="userSpaceOnUse">
+            <path d="M3 23l11 -9 15 5 -10 9Z M69 42l6 -9 14 6 -12 8Z M20 85l9 -3 2 5 -6 4Z M103 81l13 -5 8 6 -16 8Z" fill="#193957" opacity=".18"/>
+            <path d="M52 5l6 5 -11 6 -7 -7Z M29 60l9 -8 14 5 -17 9Z M107 24l11 -6 8 11 -15 4Z M69 93l8 -7 6 5 -8 5Z" fill="white" opacity=".35"/>
+          </pattern>
+          <path id="stripe" d="M4 -15L23 46L19 64L36 118L58 151L66 180L96 232L109 254L106 306"/>
+          <g id="gold-band" fill="none" stroke-linejoin="round">
+            <use href="#stripe" stroke="#82521d" stroke-width="23"/>
+            <use href="#stripe" stroke="#ffce4a" stroke-width="17"/>
+            <use href="#stripe" transform="translate(-4 0)" stroke="#fff1a1" stroke-width="4"/>
+          </g>
+        </defs>
+        <g fill="#ceddec">
+          <rect width="380" height="290"/>
+          <path d="M0 120L78 142L120 132L202 155L264 141L325 147L380 131V152L321 163L274 158L208 173L115 144L82 160L0 142Z" fill="#a2bbd2"/>
+          <path d="M0 290L0 259L90 278L157 252L211 258L326 198L380 193V219L339 222L212 280L159 270L116 290Z" fill="#b0c6db"/>
+          <rect width="380" height="290" fill="url(#stone)"/>
+          <use href="#gold-band"/>
+        </g>
+        <!-- The moving block extends a full slide past the frame. The fault stays in place. -->
+        <g clip-path="url(#above-fault)">
+          <g id="moving-rock">
+            <rect x="-200" width="600" height="490" fill="#74baae"/>
+            <path fill="#478c86" d="M-200 161L-114 152L-65 112L32 101L87 62L149 60L215 34L280 42L400 0V30L296 64L225 60L156 86L94 81L40 126L-56 135L-94 169L-200 195Z"/>
+            <path fill="#559e94" d="M-200 310L-108 262L-43 273L13 230L85 213L167 146L224 153L304 107L400 101V145L313 135L239 177L175 172L96 235L32 249L-40 301L-103 285L-200 340Z"/>
+            <path d="M-200 174L-107 162L-62 119L37 113L96 71L156 68L204 49L297 51L400 14 M-200 291L-113 257L-85 258L-19 229L49 221L113 187L181 132L239 135L281 112L317 108" fill="none" stroke="#cae9da" stroke-width="5"/>
+            <path fill="#285c62" d="M-133 205L-110 196L-94 208L-101 218L-127 221Z M-52 53L-22 31L-7 44L-14 66L-45 68Z M-21 159L5 144L26 152L23 169L-4 181Z M78 25L118 7L132 21L120 35L82 39Z M110 132L135 101L170 109L155 137L124 144Z M240 92L266 70L296 78L277 99Z"/>
+            <path fill="#c0dfcb" d="M-54 192L-29 200L-39 213L-58 210Z M3 202L25 185L51 197L32 210Z M75 117L87 99L106 112L94 128Z M166 28L182 10L202 23L188 39Z"/>
+            <rect x="-200" width="600" height="490" fill="url(#stone)"/>
+            <use href="#gold-band"/>
+          </g>
+        </g>
+        <path d="M96 232H370" fill="none" stroke="#5e778f" stroke-dasharray="7 5" stroke-width="2.5"/>
+        <path id="fault-line" stroke="#1b3858" stroke-width="14"/>
+        <path id="sector" stroke="#1b3858" stroke-width="3" fill="none"/>
+        <g id="target">
+          <path id="across" stroke="#126760" stroke-width="5" fill="none"/>
+          <path id="up" stroke="#ad4f16" stroke-width="5" fill="none"/>
+          <text id="run-label" y="262">Across</text>
+          <text id="rise-label">Up</text>
+        </g>
+        <path id="trail" stroke="#ffcf4c" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="96" cy="232" r="9" stroke="#1b3858" stroke-width="4" fill="white"/>
+        <circle id="stone-mark" r="12" fill="#ffcf4c" stroke="#1b3858" stroke-width="4"/>
+        <rect x="280" y="241" rx="7" width="90" height="42" fill="#1b3858"/>
+        <text id="angle-text" x="325" y="272">20°</text>
+      </svg>
+      <div id="directions">
+        <div class="controls">
+          <button id="play-slide" class="primary">Slide 2 m</button>
+          <button id="before">Reset</button>
+        </div>
+        <p>The upper block carries the gold dot. The lower block and the white dot stay still. Press <strong>Reset</strong> to line up the stripe again.</p>
+        <p class="distance" id="rise"><span>↑ Up</span> <strong id="rise-m"></strong></p>
+        <p class="distance" id="run"><span>→ Across</span> <strong id="run-m"></strong></p>
+        <p id="slide-note" role="status"></p>
+      </div>
+    </div>
+    <p class="small">This drawing splits one slide into two directions. Try 20° and 70°. The steeper the fault, the more of the slide goes upward.</p>
+  </section>
+  <section class="panel" id="layers">
+    <h2>Why a ridge at 20° and a ramp at 50°?</h2>
+    <p>The rock carries the sediment above it. A shallow slide pushes farther sideways, squeezing that sediment against its neighbors. A steeper slide lifts one side farther. What happens to the grains caught in between?</p>
+    <p>Follow the <strong>gold row of grains</strong> as both rocks slide the same distance. The dark line in the rock is the fault.</p>
+    <div class="layer-tools controls" hidden></div>
+    <div class="layer-pair">
+      <figure data-dip="20" data-form="ridge">
+        <figcaption>20° · Squeezed into a ridge</figcaption>
+        <p>At 20°, friction between grains can make it hard for a break to continue at such a low angle. Follow the fault up to the right. It turns upward at the sediment. A second break can form there, tilting the other way. The dashed line on the left shows this <strong>backthrust</strong>.</p>
+        <p>As the two sides squeeze together, the layer between the dashed lines folds upward. That lifts a crest above both sides and spreads the disturbance across a wide area.</p>
+      </figure>
+      <figure data-dip="50" data-form="ramp">
+        <figcaption>50° · Bent into a ramp</figcaption>
+        <p>At 50°, the steeper break can take a more direct path upward. Here the sediment is weak enough for neighboring grains to slide a little past one another across a band above the fault.</p>
+        <p>Those small shifts add up. Follow the gold row from the raised side down to the lower side. It forms one slope. Scientists call this spreading of movement <strong>distributed shear</strong>.</p>
+      </figure>
+    </div>
+    <p class="small">These sketches illustrate two ways the ground can move. The researchers explain them in <a href="https://doi.org/10.1177/87552930251346434" target="_blank" rel="noopener">Figures 2 and 11 of the study ↗</a>. The exact paths of the breaks in each experiment cannot be read from the surface measurements alone.</p>
+  </section>
+  <section class="panel" id="surface">
+    <h2>Does a steeper fault always disturb less ground?</h2>
+    <p>Try 50°, then 60°. These seven experiments used the same <strong>2.0072 m of slip</strong> and the same sediment. The grains were packed tightly, yet their bonds were relatively weak. Only the fault angle changed.</p>
+    <p class="small">Both sets of buttons select the same angle. The numbers below show the recorded rock movement. The drawing above used a rounded 2 m. Each bracket spans the disturbed ground. The gold dot marks the highest point.</p>
+    <div class="controls tilts" role="group" aria-label="Choose a recorded fault angle to compare with 20 degrees"></div>
+    <div id="compare-note" role="status" aria-atomic="true">
+      <div id="rock-motion"></div>
+      <p id="why-angle"></p>
+    </div>
+    <div id="first" class="record"></div>
+    <div id="other" class="record" hidden></div>
+    <p id="comparison-clue"></p>
+    <p class="small">The rulers start at the first sign of disturbance. The curves connect measured points. Heights are exaggerated so small changes are easier to see.</p>
+    <p>Why did even the 70° fault leave a ramp? In <a href="lesson-4.html#layers">Lesson 4, try stronger bonds at 70°</a> and see how a step can form.</p>
+  </section>
+  <section class="quiz">
+    <p id="ask-fold">At 30° and 40°, both tops reached 1.40 m. Why did only the 30° experiment produce a ridge?</p>
+    <div class="controls" role="group" aria-labelledby="ask-fold">
+      <button data-correct data-feedback="At 30° the layer folded into a distinct crest. At 40° the movement spread into a slope. A height above the low side alone cannot tell you the shape.">Sideways squeezing can lift a crest between two breaks.</button>
+      <button data-feedback="Each fault slipped 2.0072 m. Changing its angle changes how much of that motion pushes sideways. Look at the two gold rows above.">The 30° fault slipped farther.</button>
+    </div>
+  </section>
+  <section class="quiz">
+    <p id="ask-angle">For the same 2 m of slip, which distance must increase when the fault tilts from 45° to 50°?</p>
+    <div class="controls" role="group" aria-labelledby="ask-angle">
+      <button data-correct data-feedback="A steeper path takes the rock farther upward. The grains above can move in other directions, too.">Upward movement of the rock</button>
+      <button data-feedback="The surface height actually fell from 1.49 m to 1.38 m in these two experiments. The moving rock underneath still traveled farther upward at 50°.">Height at the surface</button>
+      <button data-feedback="The disturbed surface narrowed from 14.57 m to 6.59 m. A steeper path increases how far the rock travels upward.">Width of the disturbed ground</button>
+    </div>
+  </section>
+  <details>
+    <summary>Which experiments did we compare?</summary>
+    <p>At stage 40 each experiment had 10 m of densely packed sediment with the same pattern of weaker and stronger layers. The original break extended 2.5 m up from the bottom. The 7.5 m above its tip could deform.</p>
+    <p>The study calls a ramp “Monoclinal” and a ridge “Pressure Ridge.” These examples describe these experiments. They cannot tell us what will happen at a specific site.</p>
+    <p class="small" id="angle-trials"></p>
+  </details>
+</main>
+<script src="course-data.js"></script>
+<script src="course.js"></script>
+<script src="course-layers.js"></script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const records = window.courseData.angle;
+  const originX = 96, originY = 232, length = 180;
+  let dx, dy, selected, progress = 1, frame = 0;
+  const buttons = [];
+  function setPath(id,value) { $(id).setAttribute('d',value); }
+  function place(id,x,y) {
+    $(id).setAttribute('x',x);
+    $(id).setAttribute('y',y);
+  }
+
+  function drawTravel(fraction) {
+    progress = fraction;
+    const moveX = dx*fraction, moveY = -dy*fraction;
+    const x = originX + moveX, y = originY + moveY;
+    $('moving-rock').setAttribute('transform',`translate(${moveX} ${moveY})`);
+    $('stone-mark').setAttribute('cx',x);
+    $('stone-mark').setAttribute('cy',y);
+    setPath('trail',`M${originX} ${originY}L${x} ${y}`);
+    // The dimension lines and labels at the destination show the full slide.
+    $('target').setAttribute('visibility',fraction === 1 ? 'visible' : 'hidden');
+    $('rise-m').textContent = (2*dy*fraction/length).toFixed(2)+' m';
+    $('run-m').textContent = (2*dx*fraction/length).toFixed(2)+' m';
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    $('play-slide').textContent = progress > 0 && progress < 1 ? 'Resume' : 'Slide 2 m';
+    $('slide-note').textContent = progress === 1
+      ? `At ${selected.dip}°, the rock moves ${selected.dip === 45 ? 'as far up as it moves across.' : selected.dip < 45 ? 'farther across than up.' : 'farther up than across.'}`
+      : progress === 0 ? 'The two halves of the stripe line up at the fault.' : 'Paused partway up the fault.';
+  }
+  function showMotion() {
+    const picture = $('slope').getBoundingClientRect();
+    if (picture.top < 0 || picture.bottom > innerHeight) {
+      const group = document.querySelector('#motion .tilts');
+      const fits = picture.bottom - group.getBoundingClientRect().top < innerHeight - 20;
+      (fits ? group : $('slide-lab')).scrollIntoView({block:'start'});
+    }
+  }
+  $('before').onclick = () => { drawTravel(0); stop(); showMotion(); };
+  $('play-slide').onclick = () => {
+    if (frame) return stop();
+    if (progress === 1) drawTravel(0);
+    const from = progress, start = performance.now() + (from ? 0 : 350);
+    $('play-slide').textContent = 'Pause';
+    $('slide-note').textContent = `Sliding up the ${selected.dip}° fault…`;
+    showMotion();
+    function step(now) {
+      drawTravel(Math.min(1,from+Math.max(0,now-start)/3200));
+      if (progress === 1) stop();
+      else frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+  };
+  document.addEventListener('visibilitychange',() => { if (document.hidden) stop(); });
+  window.addEventListener('pagehide',stop);
+
+  function slope(dip) {
+    const a = dip*Math.PI/180;
+    dx = length*Math.cos(a);
+    dy = length*Math.sin(a);
+    const x = originX + dx, y = originY - dy;
+    const fault = `M0 ${originY+originX*Math.tan(a)}L380 ${originY-(380-originX)*Math.tan(a)}`;
+    setPath('rock',fault+'V-800H0Z');
+    setPath('fault-line',fault);
+    setPath('sector',`M${originX+37} ${originY}A37 37 0 0 0 ${originX+37*Math.cos(a)} ${originY-37*Math.sin(a)}`);
+    setPath('across',`M${originX+10} ${originY}H${x}m-11 -7l11 7 -11 7`);
+    setPath('up',`M${x} ${originY}V${y+14}m-7 11l7 -11 7 11`);
+    place('run-label',Math.max(172,(x+originX)/2),270);
+    place('rise-label',x+34,(y+originY)/2+9);
+    $('angle-text').textContent = dip+'°';
+    $('motion-description').textContent = `The yellow stripe crosses a ${dip}° fault. With 2 m of slip, the upper rock and its half of the stripe move ${(2*Math.sin(a)).toFixed(2)} m up and ${(2*Math.cos(a)).toFixed(2)} m across. The lower rock stays still.`;
+    drawTravel(1);
+    stop();
+  }
+  function profile(r) {
+    // Put every left boundary at 0 m on the same 30 m ruler.
+    const x = value => 36 + 21.6*(value-r.x0), y = value => 96-45*value;
+    const xt = x(r.xt), end = x(r.x1), yt = y(r.yt), startY = y(r.y0), endY = y(r.y1);
+    const up = r.shape === 'Ridge'
+      ? `C${36+(xt-36)*.45} ${startY} ${36+(xt-36)*.7} ${yt} ${xt} ${yt}`
+      : `L${xt} ${yt}`;
+    const outline = `M0 ${startY}H36 ${up}C${xt+.42*(end-xt)} ${yt} ${end-.42*(end-xt)} ${endY} ${end} ${endY}H720`;
+    const ink = r.shape === 'Ridge' ? '#126760' : '#ad4f16';
+    return `<div class="head"><strong>${r.dip}° · ${r.shape}</strong><span>Height ${r.height.toFixed(2)} m</span><span>Width ${r.width.toFixed(2)} m</span></div>
+      <svg viewBox="0 0 720 149" role="img" aria-label="The ${r.shape.toLowerCase()} spans the first ${r.width.toFixed(2)} meters of a 30 meter ruler.">
+        <path d="${outline}V105H0Z" fill="${ink}" opacity=".15"/>
+        <path d="${outline}" stroke="#1b3858" stroke-width="4" fill="none"/>
+        ${r.xt > r.x0 ? `<path d="M36 ${startY}H${xt}V${yt}" stroke="#526a7e" stroke-width="2" stroke-dasharray="5 4" fill="none"/>` : ''}
+        <path d="M36 ${startY}V117 M${end} ${endY}V117" stroke="#254773" stroke-width="2.5" stroke-dasharray="5 4"/>
+        <path d="M36 117H${end} M36 108V126 M${end} 108V126" stroke="${ink}" stroke-width="5"/>
+        <g fill="white" stroke="#1b3858" stroke-width="3.5">
+          <circle cx="36" cy="${startY}" r="${r.xt === r.x0 ? 14 : 6}"/><circle cx="${end}" cy="${endY}" r="6"/>
+          <circle cx="${xt}" cy="${yt}" r="8" fill="#ffcf4c"/>
+        </g>
+        <path d="M36 134H684 M36 134v13 M252 134v13 M468 134v13 M684 134v13" stroke="#466384" stroke-width="3"/>
+      </svg><div class="ticks" aria-hidden="true"><span>0 m</span><span>10 m</span><span>20 m</span><span>30 m</span></div>`;
+  }
+  const reference = records.find(r => r.dip === 20);
+  const narrowest = records.find(r => r.dip === 50);
+  const explanation = {
+    20: 'Most of the slide pushes sideways. A second, oppositely tilted break can form as the fault bends upward. Squeezing lifts the layer between the two breaks into a broad ridge.',
+    30: 'The sideways push is still large. The sediment can fold up between two breaks, as at 20°. Here the fold rises less above the raised side and covers less ground.',
+    40: 'The rock still moves farther across than up. Yet the break is steep enough here for many small shifts in the weak layers to form a ramp. The balance of up and across alone cannot tell us the shape.',
+    45: 'The rock moves equally far up and across. Neighboring grains can still slide past each other, spreading the rise into one slope. Nothing special has to happen to the surface at 45°.',
+    50: 'More of the slide now lifts the rock. Small shifts in the weak sediment spread the rise into one ramp directly above the break. This band is narrower than the fold between two breaks at 20°.',
+    60: 'The rock pushes less sideways than at 50°. The sediment can still share the rise among many grains. Here that sliding spread over a wider band, even with the smaller sideways push.',
+    70: 'Nearly all the motion is upward. Even so, weak bonds let neighboring grains shift at many places above the fault. The change in level spreads into a ramp instead of a single steep step.'
+  };
+  function explain(r) {
+    $('rock-motion').innerHTML = `<span>${r.dip}° · Rock movement</span><span>→ Across ${r.across.toFixed(3)} m</span><span>↑ Up ${r.up.toFixed(3)} m</span>`;
+    $('why-angle').textContent = explanation[r.dip];
+    const rise = ((r.yt-r.y0)*100).toFixed(1);
+    const difference = (Number(reference.width.toFixed(2))-Number(r.width.toFixed(2))).toFixed(2);
+    const clue = {
+      20: `The dashed line extends the level of the left white dot. The crest rises ${rise} cm above it. Choose 30° to compare two ridges.`,
+      30: `The gold dot stands ${rise} cm above the left white dot. Try 40°. The total height stays the same, yet the shape changes.`,
+      40: `The gold dot rises only ${rise} cm above the left white dot. Even a ramp can have a small bump. The researchers classified the whole shape.`,
+      45: 'Switch to 50°. The rock rises farther there, yet the surface reaches a lower height. Grains can move sideways as well as up.',
+      50: 'The gold dot sits right on the left white dot. This is the narrowest of all seven profiles. Try 60° to see whether the width keeps shrinking.',
+      60: `The 50° ramp spans ${narrowest.width.toFixed(2)} m. This one spans ${r.width.toFixed(2)} m. The angle sets the direction of motion, but the readings cannot tell us exactly why the sliding spread farther here.`,
+      70: `This ramp still spans more ground than the ${narrowest.width.toFixed(2)} m ramp at 50°. Steep faults can produce a range of widths.`
+    };
+    $('comparison-clue').textContent = (r === reference ? '' : `At ${r.dip}° the disturbed ground is ${difference} m narrower than at 20°. `) + clue[r.dip];
+  }
+  function select(r) {
+    selected = r;
+    for (const button of buttons) button.setAttribute('aria-pressed',button.value === String(r.dip));
+    slope(r.dip);
+    $('other').hidden = r === reference;
+    $('other').innerHTML = r === reference ? '' : profile(r);
+    explain(r);
+  }
+  for (const group of document.querySelectorAll('.tilts')) {
+    for (const record of records) {
+      const button = document.createElement('button');
+      button.textContent = record.dip+'°';
+      button.value = record.dip;
+      button.onclick = () => {
+        select(record);
+        if (group.closest('#motion')) showMotion();
+        if (group.closest('#surface') && $('comparison-clue').getBoundingClientRect().bottom > innerHeight) {
+          group.scrollIntoView({block:'start'});
+        }
+      };
+      group.append(button);
+      buttons.push(button);
+    }
+  }
+  $('first').innerHTML = profile(reference);
+  $('angle-trials').textContent = 'Experiments · '+records.map(r=>r.trial).join(', ');
+  select(reference);
+})();
+</script>
+</body>
+</html>
