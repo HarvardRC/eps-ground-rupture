@@ -537,9 +537,11 @@ drills, is retired: the drills run against a stub `gh` instead.
   `app.js` and `app.css` SHA-256s; a later change to any of them needs
   a new record.
   [Kristen’s December reply](research-group-questions.md) resolves the
-  offset rule, dip terminology, negative-height note, SURE comparison
-  label and availability of the two case studies. She still needs to
-  check the language. Include these edits in the next wording review.
+  offset rule, dip terminology, negative-height note (not the cause of
+  the largest negative values, which is not established), SURE
+  comparison label and availability of the two case studies. She still
+  needs to check the language. Include these edits in the next wording
+  review.
   The owner chose to include the unlisted course for review in
   0.4.1 with a notice and disclaimer. Also check the
   [course review inventory](../docs/app/morphology-review.md) and
@@ -590,6 +592,28 @@ drills, is retired: the drills run against a stub `gh` instead.
   deleted draft release, a new record names the next patch version.
   Tags v0.2.0–v0.2.2 exist, and OA-18 adds the plain tag `v0.3.0`; no
   GitHub release yet.
+- **December change — approval** (Phase 2) — open. Review and approve
+  the product decision of the change that applies the research group’s
+  December reply,
+  [PDD D-57](../docs/app/pdd.md#1-decision-register) (Offset
+  conversion and field interpretation following Kristen’s December
+  reply), and
+  [ADR-0023: Estimate slip from fault geometry](../docs/adr/0023-geometric-offset.md).
+  The record lists five open points to answer, among them whether
+  the displayed version changes before the change is deployed.
+- **December change — republish two workbooks** (Phase 2; no later
+  than the site deploy that carries the change) — open. Republish the
+  two edited Tableau Public workbooks, Distributions and Model vs
+  reality. Until then the pages’ new SURE warnings sit above charts
+  with no source on hover; the Model vs reality chart still shows the
+  old axis title, and the Distributions dashboard still shows the old
+  control name, not the “DZW field range” its page now names. When
+  republishing, check that the new SURE explanation is visible: in the
+  Model vs reality workbook it was written into a worksheet caption
+  that the dashboards do not display.
+- **December change — per-event axis title** (Phase 2) — open. The
+  per-event dashboard’s axis still reads “Fault-Normal Component (m)”
+  while its page now says “fault-normal horizontal component”.
 
 ## Ground Rupture Explorer — P2 display preferences (decided 2026-11-03)
 

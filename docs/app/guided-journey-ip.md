@@ -5,17 +5,24 @@
 This amendment supersedes earlier instructions about fitted offsets,
 fault-angle wording, case studies and negative scarp heights. Earlier
 execution records describe the work at the time. Use
-[D-57](pdd.md#1-decision-register) and
+[PDD D-57](pdd.md#1-decision-register) (Offset conversion and field
+interpretation following Kristen’s December reply) and
 [the December record](../../notes/research-group-questions.md).
 
-1. Keep data-v1 pinned. Replace the shared converter per [DDD §5.5](ddd.md#55-offset-to-slip-conversion-assist).
+1. Keep data-v1 pinned. Replace the shared converter per the DDD's
+   [5.5 Offset-to-slip conversion assist](ddd.md#55-offset-to-slip-conversion-assist).
    Remove runtime coefficient loading in both pages, including restore.
    Update shortcut, coverage, assist and export strings together.
 2. Update the dip definitions, profile limits and low-slip note across
    the site, lesson material, Explorer and exported explanations.
-   Use [guided DDD](guided-journey-ddd.md) §§15.8, 15.13 and 18 for
-   the site hints, floating explanations, negative-height note and
-   README text. Preserve the release-derived coverage in §19.2.
+   Use the guided DDD's
+   [15.8 Negative-height note (D-46, revised by D-57)](guided-journey-ddd.md#158-negative-height-note-d-46-revised-by-d-57),
+   [15.13 December research corrections (D-57)](guided-journey-ddd.md#1513-december-research-corrections-d-57)
+   and
+   [18. README in the download (G-30)](guided-journey-ddd.md#18-readme-in-the-download-g-30)
+   for the site hints, floating explanations, negative-height note and
+   README text. Preserve the release-derived coverage in
+   [19.2 The site step (2B)](guided-journey-ddd.md#192-the-site-step-2b).
    Identify SURE displacement on width charts and in their keys.
 3. Compare GS-1 with an independent Python reference against the pinned
    scenario. For 3 m at 30° and 40°, expect 26,325 matches and 25,290

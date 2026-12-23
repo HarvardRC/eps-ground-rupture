@@ -168,7 +168,7 @@ def test_width_overlays_preserve_source_and_sure_displacement(con):
 @pytest.mark.parametrize(
     "workbook,sheet,pane,caption",
     [
-        ("model-vs-reality", "DZW vs Scarp Height", "2", "Field x quantity"),
+        ("model-vs-reality", "DZW vs Scarp Height", "2", "Field quantity"),
         ("distributions", "Distributions", "3", "Field quantity"),
     ],
 )

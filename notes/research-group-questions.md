@@ -42,12 +42,15 @@ corrected scarp-dip column and any separate permission needed for
 slide artwork. This update supersedes the corresponding November
 follow-ups below.
 
-1. **Offset to slip (question 13).** Keep a separate estimate for each
-   angle. Kristen prefers the geometry for field use and offered to
-   find a published illustration. The old Explorer actually inverted
-   a fitted line. With 1 m of offset at 70° it gave about 1.073 m of
-   slip. Dividing by the sine of the dip gives about 1.064 m. Kristen
-   considers the 9 mm difference negligible at the model’s resolution.
+1. **Offset to slip (question 13).** The project keeps a separate
+   estimate for each angle, as answered on 2026-11-06. Kristen says
+   the geometric relationship was what was originally intended and is
+   the easiest to use in field investigations. She offered to find a
+   published figure of it if documentation is needed. The old Explorer
+   actually inverted a fitted line. With 1 m of offset at 70° it gave
+   about 1.073 m of slip. Dividing by the sine of the dip gives about
+   1.064 m. Kristen considers the 9 mm difference negligible, being
+   well below the uncertainty and the particle size.
    Use geometry, including zero slip at zero offset, in both Explorer
    views. Keep the empirical plots for studying the data. See
    [ADR-0023](../docs/adr/0023-geometric-offset.md).
@@ -70,9 +73,10 @@ follow-ups below.
 4. **Fault angle (question 1).** Introduce dip as tilt measured from
    horizontal and use “dipping” in context. In this suite 20° and 30°
    are shallow, 40° and 45° moderately dipping, and 50° and above steep.
-   Under compression the stress orientation often favors a new thrust
-   fault near 30°. Rock type, strength and friction help explain the
-   range of other angles.
+   Kristen adds, citing Andersonian tectonics, that thrust and reverse
+   faults usually form near 30°, the orientation in which rock
+   fractures most easily under the stress field, and that steeper and
+   shallower ones occur where rock type, strength and friction differ.
 5. **Limited profiles (question 8).** The 210 randomized and 9 alternating
    runs are illustrative case studies. Both use dense sediment 10 m deep.
    The first spans all seven angles and the second only 20°, 40° and 60°.
@@ -86,10 +90,35 @@ follow-ups below.
 [homogeneous](https://doi.org/10.17603/ds2-xpq0-gw80) and
 [heterogeneous](https://doi.org/10.17603/ds2-gfsj-pp60). Her example
 was `D10_K_dip20_FS0.25/video/particles` in the heterogeneous results.
-Dropbox access was subsequently restored. The two heterogeneous
-folder lists match (1,038 names, 975 matching dataset trials). The
-63 unmatched names do not establish extra runs of either case study.
-Keep the published sources for the course.
+
+**The project’s own archive check, made after the reply
+(2026-12-23).** The DesignSafe heterogeneous folder list matches the
+copy shared with the project (1,038 names, 975 matching dataset
+trials). The 63 unmatched names do not establish extra runs of either
+case study. Keep the published sources for the course.
+
+### Status by question
+
+| # | Topic | When the answer is needed |
+| --- | --- | --- |
+| 1 | Scientific explanations in the app | Before the formal sign-off of the texts (OA-4; disposition 2026-11-13 below) |
+| 2 | Permission and license for sharing data | Answered 2026-11-06: CC BY 4.0 confirmed; refined 2026-11-08: DEM-derived data exports under ODC-By 1.0 |
+| 3 | Kern County comparison with real measurements | Answered 2026-11-06: deferred past the MVP (PDD D-49) |
+| 4 | Reliability at small fault movements | Answered 2026-11-06: 0.5 m warning kept, text supplied (PDD D-4) |
+| 5 | Correction to scarp-slope measurements | Answered 2026-11-06: corrected; one confirmation still needed (PDD D-5) |
+| 6 | Meaning of negative scarp heights | Answered 2026-11-06: particle-scale resolution effect (PDD D-46). 2026-12-23: December reply — keep the note and values, and recheck larger slips on data updates. The cause of the largest negative values is not established. |
+| 7 | Weak / Moderate / Strong in different models | Answered 2026-11-06: parameter tables supplied |
+| 8 | Layered sediment names and model availability | Arrangements answered 2026-11-06; 0.4.0 availability wording follows question 1/OA-4; additional models and guidance follow after 0.4.0 (disposition 2026-11-14 below). 2026-12-23: December reply — case studies confirmed; no additional runs exist for these profiles. |
+| 9 | Explanation of a raised ridge | Answered 2026-11-06: pressure ridge, additional uplift (Us − Ud) |
+| 10 | Scientific accuracy of the sample stories | Part of question 1; no reply yet (2026-11-06) |
+| 11 | Additional uplift as another result | Answered 2026-11-06: yes — still a later feature (PDD D-20) |
+| 12 | Animations and other supporting material | Answered 2026-11-06: full collection, rights confirmed in writing. 2026-12-23: December reply — DesignSafe sources supplied. |
+| 13 | Surface-offset conversion for several angles | Answered 2026-11-06: approved (PDD D-3). 2026-12-23: December reply — use geometry at each dip (PDD D-57). |
+| 14 | Which real measurements to show alongside results | The group will circle back (2026-11-06); no longer gates the release since 2026-11-09 (PDD D-53). 2026-12-23: December reply — flag SURE displacement separately; broader selection remains open. |
+
+The minimum viable product (**MVP**) is the initial agreed feature
+set. This table covers research questions, not every release task;
+the owner's separate responsibilities appear at the end.
 
 ### November history
 
@@ -119,27 +148,6 @@ comparisons in the guided app. The remaining open questions concern
 temporary approaches already in use, proposed rules, or later
 features. **P2** means a later delivery priority, not the prototype
 review phase.
-
-| # | Topic | When the answer is needed |
-| --- | --- | --- |
-| 1 | Scientific explanations in the app | Before the formal sign-off of the texts (OA-4; current disposition above) |
-| 2 | Permission and license for sharing data | Answered 2026-11-06: CC BY 4.0 confirmed; refined 2026-11-08: DEM-derived data exports under ODC-By 1.0 |
-| 3 | Kern County comparison with real measurements | Answered 2026-11-06: deferred past the MVP (PDD D-49) |
-| 4 | Reliability at small fault movements | Answered 2026-11-06: 0.5 m warning kept, text supplied (PDD D-4) |
-| 5 | Correction to scarp-slope measurements | Answered 2026-11-06: corrected; one confirmation still needed (PDD D-5) |
-| 6 | Meaning of negative scarp heights | December reply — Keep the note and values. Recheck larger slips on data updates. |
-| 7 | Weak / Moderate / Strong in different models | Answered 2026-11-06: parameter tables supplied |
-| 8 | Layered sediment names and model availability | December reply — Case studies confirmed. No additional runs exist for these profiles. |
-| 9 | Explanation of a raised ridge | Answered 2026-11-06: pressure ridge, additional uplift (Us − Ud) |
-| 10 | Scientific accuracy of the sample stories | Part of question 1; no reply yet (2026-11-06) |
-| 11 | Additional uplift as another result | Answered 2026-11-06: yes — still a later feature (PDD D-20) |
-| 12 | Animations and other supporting material | December reply — DesignSafe sources supplied. Dropbox access restored. |
-| 13 | Surface-offset conversion for several angles | December reply — Use geometry at each dip (D-57). |
-| 14 | Which real measurements to show alongside results | December reply — Flag SURE displacement separately. Broader selection remains open. |
-
-The minimum viable product (**MVP**) is the initial agreed feature
-set. This table covers research questions, not every release task;
-the owner's separate responsibilities appear at the end.
 
 ## 1. Are the scientific explanations in the app accurate?
 
@@ -452,11 +460,7 @@ existing OA-4 sign-off before 0.4.0. Keep the open choice of plainer
 display names there too; do not ask again for definitions the group
 has already supplied. This adds no separate scientific sign-off gate.
 
-**December answer.** The archive check is complete and Kristen confirmed
-that these are case studies. No other simulations of these two profiles
-exist. The experiment-design questions remain open for future research.
-
-**November follow-up plan (historical).** The owner wanted to discuss filling the gaps
+**Follow-up after 0.4.0.** The owner wants to discuss filling the gaps
 and further guidance with the group after this release, following
 [ADR-0021's follow-up][availability-follow-up]. Prepare that discussion
 in this order:
@@ -485,6 +489,11 @@ The archive investigation, further research questions, possible data
 expansion and additional guidance are post-0.4.0 work. They do not
 add release gates or defer the existing OA-4 review of the wording
 that will ship in 0.4.0.
+
+**December answer, recorded 2026-12-23.** The archive check is
+complete and Kristen confirmed that these are case studies. No other
+simulations of these two profiles exist. The experiment-design
+questions remain open for future research.
 
 ## 9. How should we explain the extra height of a raised ridge?
 
@@ -637,10 +646,18 @@ research review. When the reader enters fault slip directly, the same
 entered range applies to all selected angles; this question concerns
 the surface-offset conversion.
 
-**Answered 2026-11-06.** Convert per angle using
+**Answered 2026-11-06.** Yes — convert per angle; the geometry is
 the dip-slip relation (vertical component = slip × sin of the
-fault dip). D-3 originally misidentified the fitted implementation as
-geometric. The December answer above resolves that discrepancy.
+fault dip), which is what the shipped conversion already does.
+Recorded as PDD D-3, Decided 2026-11-06; no behavior changes.
+
+**December answer, recorded 2026-12-23.** The conversion shipped at
+that time inverted a fitted line, not the geometric relation that the
+answer above names. The December answer settles it: use the geometry.
+See
+[Kristen Chiama’s December reply, recorded 2026-12-23](#kristen-chiamas-december-reply-recorded-2026-12-23)
+and [PDD D-57][decisions] (Offset conversion and field interpretation
+following Kristen’s December reply).
 
 ## 14. Which real measurements should we compare with the results?
 
@@ -673,12 +690,7 @@ measurements are not necessarily equivalent.
 | Deformation-zone width, as a limited comparison | SURE horizontal movement perpendicular to the fault's surface trace, called the fault-normal component |
 | Scarp dip | None: the listed sources provide no comparable measurement |
 
-**December answer.** Identify the SURE database’s fault-normal
-horizontal component separately wherever it appears alongside width.
-The two values describe different distances. The broader decisions
-about which records to include and how to pool them remain open.
-
-**Original question.** SURE's fault-normal component is a
+**A specific point to check:** SURE's fault-normal component is a
 distance moved, **not a width of disturbed ground**. Is showing it
 beside simulated width useful at all? If so, how should we prevent
 readers from mistaking it for a like-for-like comparison? The
@@ -698,12 +710,19 @@ scope.
 circle back”). With questions 2 and 3 resolved, this is the one
 research-side decision still gating the public release.
 
-**Disposition (2026-11-09).** No longer a release question:
+**Current disposition (2026-11-09).** No longer a release question:
 the owner moved real-earthquake measurements on the explorer page
 past this release (PDD D-53; ADR-0017's amendment of 2026-11-09), so
 D-18 stays open for that feature's return. The specific point above
 still applies to the dashboards, which show SURE's fault-normal
 component beside simulated widths.
+
+**December answer, recorded 2026-12-23.** Keep the SURE database’s
+fault-normal horizontal component under that name, and flag and
+mention it separately wherever it appears alongside width. Kristen
+regards it as the closest available match, not the same quantity. The
+broader decisions about which records to include and how to pool them
+remain open.
 
 ## Separate product-owner decisions
 

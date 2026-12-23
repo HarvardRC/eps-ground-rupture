@@ -503,7 +503,7 @@ The pipeline is extended to produce the exports listed in
 - simulation records, one for each recorded stage of each simulation
   trial, organized for browser filtering and calculation;
 - field measurements for comparison with simulation results;
-- fitted coefficients for reproducing the historical comparison,
+- fitted coefficients for reproducing the historical comparison;
 - full-precision reference counts and statistics for predefined test
   scenarios, the golden scenarios of the PDD; and
 - a media index identifying available animations and photographs, their

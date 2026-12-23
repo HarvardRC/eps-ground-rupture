@@ -528,6 +528,9 @@ On mount, including §7's `pageshow` remount, when a record exists:
    are valid to restore (D-30).
 3. Restore draft, display choices, and step. A non-null `confirmed`
    recomputes locally through the ordinary confirmation pipeline.
+   A calculation or data failure keeps the restored draft, shows the
+   §7 retry affordance, and leaves Results unavailable until retry
+   succeeds.
    Navigation or an edit before the calculation frame releases the
    busy state and offers a retry. Ignore the cancelled frame when
    it arrives.
@@ -1419,6 +1422,9 @@ note joins the panel and the report's scarp-height section:
 > Small negative heights can reflect particle-scale resolution,
 > smoothing, or compaction at low slip. The recorded values are retained.
 
+The note carries no **assembled** mark: it is word for word the draft
+the research group was shown and accepted.
+
 Reuse this note in the chart export and the archive's column guide.
 The site glossary records that all negative heights in data-v1 occur
 at less than 0.5 m of fault slip. This observation describes that
@@ -1541,29 +1547,35 @@ strings.
 
 ### 15.13 December research corrections (D-57)
 
+Every reader-facing string below is assembled from the December reply
+and goes to the research group for sight with the next wording
+review.
+
 [Kristen's reply](../../notes/research-group-questions.md) resolves
 the fault-angle wording held in §15.12. Keep “dipping” in the §15.3
 hint. The floating definition and the `fault_dip` entry in §18 share
-the same explanation.
+the same explanation (assembled).
 
 > How steeply the fault is tilted, measured in degrees from horizontal.
 > In this study, faults are shallow at 20° and 30°, moderately dipping
 > at 40° and 45°, and steep at 50° or more.
 
 After “Choose uniform material or a layered profile.” the sediment hint
-adds the following sentence. Keep the release-specific notes in §19.2.
+adds the following sentence (assembled). Keep the release-specific
+notes in §19.2.
 
 > Random Heterogeneous and Alternating Strong-Weak are case studies of
 > conditions engineers may encounter in the field.
 
-The floating explanation for the offset field reads as follows.
+The floating explanation for the offset field reads as follows
+(assembled).
 
 > How much higher one side of a rupture ends up than the other at the
 > ground surface. The Explorer estimates slip along the fault by
 > dividing this offset by the sine of each selected fault angle.
 
 The disclosure “How is surface offset related to fault slip?” explains
-the same calculation with an example.
+the same calculation with an example (assembled).
 
 > Surface offset is a vertical difference at the ground surface. For
 > each fault angle, divide the offset by the sine of that angle. At
@@ -1571,8 +1583,24 @@ the same calculation with an example.
 > suggests 2 m of slip. Pressure ridges can make this estimate too large.
 
 The conversion table's hint includes “Estimated slip = vertical offset
-÷ sin(fault angle).” The linked glossary distinguishes the geometric
-estimate from the fitted line on the slip regression dashboard.
+÷ sin(fault angle)” (assembled). The linked glossary distinguishes the
+geometric estimate from the fitted line on the slip regression
+dashboard.
+
+The other December sentences are assembled in the same way and go to
+the group with these:
+
+- the strings that
+  [PDD §3.5](pdd.md#35-offset-entry-mode-and-conversion-assist-fr-s5)
+  (Offset-entry mode and conversion assist) records under “Geometry
+  and field-comparison strings”, and those in the sections that block
+  names, except the negative-height note (§15.8);
+- on the site's pages, the sentences about the SURE measurements, the
+  two case-study profiles, the geometric estimate beside the fitted
+  line, fault dip, and where negative heights occur;
+- the new labels, titles and captions of the two Tableau workbooks;
+- the sentences added to Lessons 3 and 6, and the course glossary's
+  fault-angle definition.
 
 ## 16. Chart-image export (D-14, FR-D2)
 
@@ -1791,9 +1819,12 @@ this time, so the archive holds the data files without it."
 
 Sentences taken from the page's explanations and the glossary
 keep their wording. The rest is assembled text for the research
-group's sight (D-51). The December reply resolves the original
-fault-dip question (§15.13). The question about what the trial
-identifiers encode is separate.
+group's sight (D-51), with two questions: what the trial
+identifiers encode, and whether the page's own fault-dip
+explanation ("A smaller angle describes a shallower fault")
+should follow the README's "more gently inclined". The December
+reply resolves the second (§15.13); what the trial identifiers
+encode remains an open question for the group.
 
 The text, with the report present (the `provenance.txt` entry as
 amended by [PDD D-56](pdd.md#1-decision-register) on 2026-11-14,
@@ -1831,7 +1862,7 @@ trial
 fault_dip
   How steeply the fault is tilted, measured in degrees from horizontal. In this study, faults are shallow at 20° and 30°, moderately dipping at 40° and 45°, and steep at 50° or more.
 sediment_strength
-  The sediment-strength category or profile name. Strength describes how well sediment resists being pulled apart. Weak, Moderate, and Strong occur in both uniform and layered simulations. Read this column together with set. Cohesive Top Unit is a layered profile. Random Heterogeneous and Alternating Strong-Weak are case studies of conditions engineers may encounter in the field.
+  The sediment-strength category or profile name. Strength describes how well sediment resists being pulled apart. Weak, Moderate, and Strong occur in both uniform and layered simulations. Read this column together with set. The other layered profiles are Alternating Strong-Weak, Cohesive Top Unit, and Random Heterogeneous. Random Heterogeneous and Alternating Strong-Weak are case studies of conditions engineers may encounter in the field.
 cohesion
   The model setting that controls how strongly the simulated particles are bonded to one another. For uniform sediment, a number in pascals (1.00E+05 is 0.1 MPa); for layered sediment, the profile’s code (such as K or R1).
 set

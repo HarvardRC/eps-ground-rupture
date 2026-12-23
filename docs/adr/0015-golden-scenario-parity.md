@@ -4,10 +4,6 @@
 - **Date**: 2026-10-15 (drafted with the HLDD, `docs/app/hldd.md`); rewritten in plain language and accepted 2026-10-28
 - **Deciders**: Michael Bouzinier (project owner)
 
-**Amendment for review, 2026-12-23.** [ADR-0023](0023-geometric-offset.md)
-replaces the fitted conversion in the Explorer. The published data-v1
-artifacts and their historical checks remain intact.
-
 ## Context
 
 The product puts a second implementation of the project's statistics
@@ -166,6 +162,18 @@ own answers, so the two implementations cannot drift apart unnoticed.
   — a deliberate pipeline-first discipline.
 - Golden scenarios double as acceptance-walkthrough material; a parity
   failure blocks merge in `tests.yml`.
+
+> **Amendment 2026-12-23 (proposed).** It takes effect when
+> [ADR-0023 — Estimate slip from fault geometry](0023-geometric-offset.md)
+> is accepted. It replaces the statement under Decision that "The
+> offset-to-slip assist uses the per-dip regression slopes from the
+> pipeline's regression export": the Explorer divides the vertical
+> offset by the sine of each selected fault dip, and GS-1's current
+> offset results are checked against a separate Python calculation.
+> It also lets the unit tests state by hand the closed-form results of
+> that division, an exception to the rejection of hand-maintained
+> expected values under Alternatives considered. The published
+> data-v1 artifacts and their historical checks remain intact.
 
 ## References
 

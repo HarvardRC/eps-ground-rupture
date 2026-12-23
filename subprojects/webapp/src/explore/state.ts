@@ -261,16 +261,23 @@ export function stepDecimal(raw: string, direction: -1 | 1): string {
   return result.kind === 'decimal' ? result.value : raw;
 }
 
+/**
+ * The largest vertical offset the simulations cover at `dip`, in metres,
+ * rounded down to cents. The coverage warning and the shortcut both use it.
+ */
+export function coverageLimit(dip: number, slipMax: number): number {
+  return Math.floor(verticalFraction(dip) * slipMax * 100) / 100;
+}
+
 /** Smallest coverage cap over the chosen angles, rounded down to cents. */
 export function offsetShortcut(dips: readonly number[], slipMax: number): string | null {
   if (!dips.length || !Number.isFinite(slipMax) || slipMax < 0) return null;
   let cap = Infinity;
   for (const dip of dips) {
     if (!(dip > 0 && dip <= 90)) return null;
-    const limit = verticalFraction(dip) * slipMax;
-    cap = Math.min(cap, limit);
+    cap = Math.min(cap, coverageLimit(dip, slipMax));
   }
-  const text = (Math.floor(cap * 100) / 100).toFixed(2);
+  const text = cap.toFixed(2);
   const value = readDecimal(text);
   if (value.kind !== 'decimal' || judgeOffset(value.value).kind !== 'accepted') return null;
   try {

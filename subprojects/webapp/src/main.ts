@@ -323,9 +323,9 @@ interface SchedulerHost {
   recoveryChanged(): void;
 }
 
-/** The scheduler with the operations only `main.ts` uses beside the five of `Scheduler`. */
+/** The scheduler with the operations only `main.ts` uses beside the four of `Scheduler`. */
 interface MountScheduler {
-  /** The `Scheduler` handed to the appliers in their `Wiring`: exactly its five operations. */
+  /** The `Scheduler` handed to the appliers in their `Wiring`: exactly its four operations. */
   readonly api: Scheduler;
   /** Records the first render — sequence number 0, committed by startup — as the last committed frame. */
   commitFirst(input: RenderInput, plan: NoticePlan): void;

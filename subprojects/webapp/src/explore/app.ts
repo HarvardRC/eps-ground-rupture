@@ -1,7 +1,7 @@
 // The guided page owns its interaction state. Scientific selection,
 // statistics, chart geometry, and downloads remain shared with /scenario/.
 import * as config from '../config';
-import { convertWindows, rangeFlag, verticalFraction } from '../convert/convert';
+import { convertWindows, rangeFlag } from '../convert/convert';
 import type { Vintage } from '../decode/decode';
 import type { VersionStamps } from '../download/package';
 import { readDecimal, compareDecimals } from '../state/parse';
@@ -25,7 +25,7 @@ import { densityOrder, densityRank, panelCoverageNotes, resultsBlock, RESULTS_CO
 import { DEFINITIONS, type DefinitionKey } from './glossary';
 import { classifySession, clearSession, loadSession, saveSession, type DisplayChoices, type SessionRecord } from './session';
 import { ANNOTATIONS, STORIES, type AnnotatedField, type StoryLink } from './stories';
-import { cloneDraft, draftChanged, fieldHoldsSample, freshDraft, holdsSample, offsetShortcut, isSampleId, sampleDraft, sedimentGroup, stepDecimal, validateDraft, type Draft, type Issue, type SampleId, type Step } from './state';
+import { cloneDraft, coverageLimit, draftChanged, fieldHoldsSample, freshDraft, holdsSample, offsetShortcut, isSampleId, sampleDraft, sedimentGroup, stepDecimal, validateDraft, type Draft, type Issue, type SampleId, type Step } from './state';
 import { echoText, FULL_RANGE, fullRangeName, isRangeField, RANGE_EMPTY_HINT, RANGE_IF_UNKNOWN, rangeBounds, rangeSet, spokenValue, stopLabel, thumbName, type RangeField } from './range';
 
 export interface ExplorerOptions {
@@ -608,8 +608,8 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
       return `<tr><th scope="row">${w.faultDip}°</th><td>≈ ${displayRound(w.lo, 2)}–${displayRound(w.hi, 2)} m</td><td>${flag === 'in_range' ? 'Within range' : flag === 'partly_out' ? 'Partly covered' : 'Outside modeled range'}</td></tr>`;
     }).join('');
     const warnings = windows.filter(w => rangeFlag(w, manifest.slipWindowBounds) !== 'in_range').map(w => {
-      const cap = verticalFraction(w.faultDip) * manifest.slipWindowBounds.max;
-      return `<p>At ${w.faultDip}°, the simulations cover offsets up to approximately ${displayRound(cap, 2)} m. Your ${escape(value.offsetMax)} m maximum exceeds that coverage.</p>`;
+      const cap = coverageLimit(w.faultDip, manifest.slipWindowBounds.max).toFixed(2);
+      return `<p>At ${w.faultDip}°, the simulations cover offsets up to approximately ${cap} m. Your ${escape(value.offsetMax)} m maximum exceeds that coverage.</p>`;
     }).join('');
     const warningHtml = warnings ? `<div class="gx-warning"><strong>The simulations do not cover the full requested range</strong>${warnings}<p>Results describe only the part covered by the simulations.</p></div>` : '';
     if (part === 'warning') return warningHtml;
@@ -1009,7 +1009,6 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
     const version = navigationVersion;
     const judgment = validateDraft(draft, manifest);
     if (!judgment.scenario) { showIssues(judgment.issues); return; }
-    if (!alive() || version !== navigationVersion) return;
     busy = true; generalError = ''; render();
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     if (!alive() || version !== navigationVersion) { busy = false; return; }

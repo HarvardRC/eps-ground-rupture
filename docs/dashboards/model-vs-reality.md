@@ -35,7 +35,7 @@ cohesion, dem_set, latitude, longitude`), 329,124 rows in the current
 export (DEM 329,045 / SURE 56 / FDHI 17 / Kern 6). Only the 79 non-DEM rows
 carry lat/lon.
 
-The horizontal axis names both quantities in `dzw`. The `Field x quantity`
+The horizontal axis names both quantities in `dzw`. The `Field quantity`
 calculation on Detail uses `source` to identify FDHI fault zone width,
 Kern County deformation zone width or the SURE database's fault-normal
 horizontal component (horizontal displacement perpendicular to the fault

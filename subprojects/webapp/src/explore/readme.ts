@@ -37,7 +37,7 @@ function memberEntries(withReport: boolean): readonly Entry[] {
 export const RECORDS_COLUMN_TEXTS: Readonly<Record<(typeof RECORDS_CSV_COLUMNS)[number], string>> = {
   trial: 'The identifier of the simulation run. Rows with the same trial value belong to the same simulation.',
   fault_dip: DEFINITIONS.faultDip.text,
-  sediment_strength: `The sediment-strength category or profile name. Strength describes how well sediment resists being pulled apart. Weak, Moderate, and Strong occur in both uniform and layered simulations. Read this column together with set. Cohesive Top Unit is a layered profile. ${PROFILE_CASE_STUDIES}`,
+  sediment_strength: `The sediment-strength category or profile name. Strength describes how well sediment resists being pulled apart. Weak, Moderate, and Strong occur in both uniform and layered simulations. Read this column together with set. The other layered profiles are Alternating Strong-Weak, Cohesive Top Unit, and Random Heterogeneous. ${PROFILE_CASE_STUDIES}`,
   cohesion: 'The model setting that controls how strongly the simulated particles are bonded to one another. For uniform sediment, a number in pascals (1.00E+05 is 0.1 MPa); for layered sediment, the profile’s code (such as K or R1).',
   set: 'Homogeneous or Heterogeneous: whether the sediment is one uniform material top to bottom, or layered with different strengths.',
   depth: 'Sediment depth, in metres. The thickness of the sediment above bedrock.',

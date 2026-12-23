@@ -161,8 +161,8 @@ Figure 5 is the real thing — see [The paper](paper.md).*
   height, so a pressure ridge can include uplift above the undeformed
   (flat) hanging-wall surface. Scarp height is therefore not always the
   same as the vertical displacement across the fault.[^measured]
-  In data-v1, every negative scarp height occurs at less than 0.5 m of
-  [fault slip](#slip). Small negative heights can reflect particle-scale
+  In this dataset, every negative scarp height occurs at less than 0.5 m
+  of [fault slip](#slip). Small negative heights can reflect particle-scale
   resolution, smoothing, or compaction at low slip. The recorded values
   are retained.
 
@@ -361,15 +361,15 @@ This is the part that makes the dashboards click.
 
     The [slip regression](dashboards/slip-regression.md) dashboard uses
     the line fitted to the simulations at the chosen angle. It calculates
-    `slip = (vertical displacement − intercept) / slope`. The two methods
-    can give slightly different estimates.
+    `slip = (vertical displacement − intercept) / slope`. The paper does
+    this for Kern County and arrives at up to about 3 m of near-surface
+    slip, consistent with independent published estimates.[^kern] The two
+    methods can give slightly different estimates.
 
-    The paper estimates up to about 3 m of near-surface slip for Kern
-    County, consistent with independent estimates.[^kern] Using scarp
-    height as the vertical displacement assumes the two are equal. This
-    holds closely for simple and monoclinal scarps. A pressure ridge can
-    rise higher, so using its full height can overestimate slip. See
-    [additional uplift](#us-ud).
+    Using scarp height as the vertical displacement assumes the two are
+    equal.[^kern] This holds closely for simple and monoclinal scarps. A
+    pressure ridge can rise higher, so using its full height can
+    overestimate slip. See [additional uplift](#us-ud).
 
 **Magnitude** { #magnitude }
 : A measure of an earthquake's total energy, on a logarithmic scale — each

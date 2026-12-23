@@ -1,4 +1,20 @@
-// See ADR-0023 and DDD §5.5. Both pages use the same geometric estimate.
+// The offset-to-slip conversion assist (docs/app/ddd.md §5.5; ADR-0023;
+// the `convert/` row of §5.1): `convertWindows(offsetMax, dips)`, which
+// back-projects offset mode's one entry `o_max` for each given dip by
+// geometry, from 0 up to `o_max / sin(dip)`, and
+// `rangeFlag(window, bounds)`, which classifies a converted window in the
+// stored space the scan uses (§5.3). Both pages use the same estimate.
+//
+// Entry validation is `state/parse.ts`'s (§5.7). The engine boundary
+// passes an accepted entry as `Number(offsetMax)`; `/explore/`'s
+// conversion table and warning pass any readable decimal, before review.
+// Result computations convert every modeled dip (§5.3).
+// The parity harness replays `convertWindows` in the geometric golden
+// case, and `rangeFlag` also against the reference `synthetic.conversion`
+// cases (§7.2).
+//
+// A browser-and-Node file (§5.1): no DOM global, no DOM type.
+
 import { storedBounds, type PerDipWindows } from '../engine/query';
 
 // --------------------------------------------------------------------
@@ -25,14 +41,31 @@ export type ConvertedWindow = Readonly<{ lo: number; hi: number }>;
 // Conversion
 // --------------------------------------------------------------------
 
+/**
+ * The vertical share of slip on a fault dipping `faultDip` degrees: its
+ * sine (§5.5). Throws unless `faultDip` is above 0 and at most 90.
+ */
 export function verticalFraction(faultDip: number): number {
   if (!(faultDip > 0 && faultDip <= 90)) {
     throw new Error('Invalid fault dip: ' + faultDip);
   }
-  // Keep the exact half at 30° so inclusive boundaries survive conversion.
+  // In float64 sin 30° is just under 0.5; the exact half keeps
+  // 3 ÷ sin 30° exactly 6.
   return faultDip === 30 ? 0.5 : Math.sin(faultDip * Math.PI / 180);
 }
 
+/**
+ * Back-projects `offsetMax` (the float64 `o_max`) for each dip of `dips`
+ * (§5.5), in float64:
+ *
+ *     window_lo(d) = 0
+ *     window_hi(d) = o_max / sin(d)
+ *
+ * Returns one `{ faultDip, lo, hi }` per given dip, ascending by
+ * `faultDip`. Throws — an internal failure (§5.10) — when `offsetMax` is
+ * negative or not finite, when a dip is outside (0, 90], or when a
+ * computed end is not finite.
+ */
 export function convertWindows(offsetMax: number, dips: readonly number[]): PerDipWindows {
   if (!Number.isFinite(offsetMax) || offsetMax < 0) throw new Error('Invalid maximum vertical offset');
   return [...dips].sort((a, b) => a - b).map((faultDip) => {

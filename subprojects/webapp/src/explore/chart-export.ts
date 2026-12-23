@@ -46,8 +46,8 @@ export function kindWords(kind: ChartKind): string {
  * The caveat box above the measurement selector, in the page's wording:
  * the plan's caveats without the scarp-dip notice (the dip panel carries
  * it), and the per-dip sentence only where its window exceeds the modeled
- * maximum — it describes upper exceedance, and the conversion table
- * handles a lower-only partial range (guided DDD §5).
+ * maximum. Every converted window starts at 0 m (ADR-0023), so a partly
+ * covered window always does; the check stays as a guard.
  */
 export function caveatTexts(input: RenderInput): readonly string[] {
   const plan = selectNotices(input, config);

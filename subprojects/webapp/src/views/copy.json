@@ -73,7 +73,7 @@
     "key": "pdd5.7.widthDefault",
     "source": "docs/app/pdd.md#57-field-overlay-framing-cr-6-fr-o5",
     "part": 1,
-    "text": "On the width chart, the SURE fault-normal horizontal component measures how far the two sides of the fault moved across it. Other sources measure the width of the disturbed ground. The default comparison uses the paper's 50 m limit. Larger widths may include deformation along several breaks.",
+    "text": "On the width chart, the SURE fault-normal horizontal component measures how far the two sides of the fault moved across it. Other sources measure the width of the disturbed ground. Width overlays default to measurements under the paper's 50 m criterion; larger field widths may include distributed, multi-strand deformation the model does not represent.",
     "slots": []
   },
   {

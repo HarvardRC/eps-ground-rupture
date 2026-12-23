@@ -11,6 +11,7 @@ import {
   draftChanged,
   freshDraft,
   offsetShortcut,
+  coverageLimit,
   fieldHoldsSample,
   holdsSample,
   invalidNumberMessage,
@@ -274,6 +275,13 @@ describe('exact decimal adjustment and offset shortcut', () => {
     assert.equal(offsetShortcut([30], 5), '2.5');
     assert.equal(offsetShortcut([30], 0), '0');
     assert.equal(offsetShortcut([30], 2000), '1000');
+  });
+
+  test('each angle’s coverage limit is rounded down to cents', () => {
+    const limits = [20, 30, 40, 45, 50, 60, 70].map(dip => coverageLimit(dip, 5.0135).toFixed(2));
+    assert.deepEqual(limits, ['1.71', '2.50', '3.22', '3.54', '3.84', '4.34', '4.71']);
+    assert.equal(offsetShortcut([30], 5.0135), '2.5');
+    assert.equal(offsetShortcut([45], 5.0135), '3.54');
   });
 
   test('no shortcut is offered for an invalid angle, limit or entry', () => {

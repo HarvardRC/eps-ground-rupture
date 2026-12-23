@@ -2,7 +2,7 @@
 // immutable value each render pass receives — the engine result with the
 // statistics and histograms computed from it, the accepted Scenario
 // snapshot with its sequence number, and the `Vintage` they were computed
-// over — plus the four members §5.8 names and every module uses under
+// over — plus the three members §5.8 names and every module uses under
 // these names: `windows`, `flags`, and `field`. The current
 // display state travels beside it, never inside it.
 //

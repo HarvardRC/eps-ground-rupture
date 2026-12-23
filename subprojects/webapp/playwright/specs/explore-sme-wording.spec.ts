@@ -79,6 +79,15 @@ test('site-condition hints, the fault-slip step, and the review blocks (§§15.1
   await expect(page.locator('#gre-explore .gx-main')).not.toContainText(/raised ridge|fault movement/i);
 });
 
+test('at 30° the coverage warning names the limit rounded down, as the shortcut button does', async ({ page }) => {
+  await gotoExplore(page);
+  await pickSample(page, 'illustrative');
+  await action(page, 'Continue to fault slip').click();
+  await typeEntry(page, 'offsetMax', '2.51');
+  await expect(page.locator('#gx-offset-feedback .gx-warning p').first()).toHaveText('At 30°, the simulations cover offsets up to approximately 2.50 m. Your 2.51 m maximum exceeds that coverage.');
+  await expect(page.locator('[data-action="offset-shortcut"]')).toHaveText('Set maximum to 2.5 m');
+});
+
 test('results: the Fault slip summaries, the renamed actions, the width spelling, and the negative-height note (§§15.1, 15.7–15.8, 15.11)', async ({ page }) => {
   await confirmKern(page);
   await expect(page.locator('.gx-context')).toContainText('Vertical surface offset: 0–1.3 m');
@@ -157,7 +166,7 @@ test('the glossary carries the review’s definitions under unchanged anchors, a
     ['back-projection', 'slip = (vertical displacement − intercept) / slope'],
     ['scarp', 'A step, slope, or ridge formed at the ground surface by fault slip and related deformation.'],
     ['scarp-height', 'Scarp height is therefore not always the same as the vertical displacement across the fault.'],
-    ['scarp-height', 'In data-v1, every negative scarp height occurs at less than 0.5 m of fault slip.'],
+    ['scarp-height', 'In this dataset, every negative scarp height occurs at less than 0.5 m of fault slip.'],
     ['scarp-height', NEGATIVE_HEIGHT_NOTE],
     ['us-ud', 'Here, Us is total scarp height and Ud is vertical displacement on the fault at depth.'],
     ['dzw', 'It may not include every secondary fault or distant splay in a natural rupture.'],

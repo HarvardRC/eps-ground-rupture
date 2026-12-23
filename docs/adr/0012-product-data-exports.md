@@ -4,10 +4,6 @@
 - **Date**: 2026-10-15 (drafted with the HLDD, `docs/app/hldd.md`); rewritten in plain language and accepted 2026-10-28
 - **Deciders**: Michael Bouzinier (project owner)
 
-**Amendment for review, 2026-12-23.** [ADR-0023](0023-geometric-offset.md)
-replaces the fitted conversion in the Explorer. The published data-v1
-artifacts and their historical checks remain intact.
-
 ## Context
 
 The product needs compact, versioned data files made for it, because
@@ -153,6 +149,18 @@ a new export task writes it out as the five files below.
 - The app never parses research-shaped data: every product file is
   shaped for its purpose and small — except the scenario artifact,
   which is shaped for its purpose and measured (ADR-0013).
+
+> **Amendment 2026-12-23 (proposed).** It takes effect when
+> [ADR-0023 — Estimate slip from fault geometry](0023-geometric-offset.md)
+> is accepted. It replaces three statements of this record: that the
+> conversion assist needs the regression coefficients (Context); that
+> the Regression export's conversion slope is "used by the
+> offset-to-slip assist" (Decision table); and that the approved
+> back-projection is `slip = (vertical − intercept) / slope` (amendment
+> of 2026-10-29). The Explorer divides the vertical offset by the sine
+> of each selected fault dip instead. The published data-v1 artifacts,
+> the regression export among them, and their historical checks remain
+> intact.
 
 ## References
 

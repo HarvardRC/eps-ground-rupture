@@ -767,7 +767,7 @@ FIELD_ROW_FIELDS: tuple[str, ...] = (
     "kern_field_group",
 )
 
-#: The approved offset-to-slip relationship in words (§3.5), ASCII only.
+#: The fitted relationship of the regression views in words (§3.5), ASCII only.
 REGRESSION_RELATIONSHIP: dict[str, object] = {
     "y": {
         "name": "vd_hw",

@@ -251,6 +251,9 @@ test('typing during a stalled restore cancels it in place', async ({ page }) => 
   await expect(page.locator('.gx-restore-retry')).toContainText(INTERRUPTED);
   await expect(page.locator('.gx-restored')).toHaveCount(0);
   await expectStepClosed(page, 'results');
+  await stepButton(page, 'site').click();
+  await expect(heading(page)).toHaveText(SITE_HEADING);
   await page.locator('#gx-retry-restore').click();
   await expect(stepButton(page, 'results')).toBeEnabled();
+  await expect(heading(page)).toHaveText(SITE_HEADING);
 });

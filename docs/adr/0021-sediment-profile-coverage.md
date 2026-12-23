@@ -833,12 +833,13 @@ implementer to choose wording or product behavior.
 
 ## Follow-up after 0.4.0
 
-**Status, 2026-12-23.** The [December reply and archive comparison](../../notes/research-group-questions.md#what-needs-an-answer-and-when)
-close the inventory follow-up. The 210 randomized and 9 alternating
-runs are deliberately limited case studies. Kristen confirmed there
-are no additional runs of these profiles and no resources to expand
-the study. The rationale for each individual angle remains unspecified.
-Keep the actual combinations and existing choice of controls.
+Inspect the DesignSafe archive inventory, then consult the research
+group through [briefing question 8](../../notes/research-group-questions.md#8-what-do-the-specialist-sediment-labels-mean)
+about any outputs beyond the known 210 + 9 trials, the reasons for the
+limits, and whether useful new experiments can fill them. Display-name
+changes remain with briefing questions 8 and 1. The known three-angle
+restriction and assembled release wording go to the group for sight;
+there is no new pre-release experiment or archive-research requirement.
 
 If additional user guidance is useful, evaluate **2G first, or 2F**,
 as the owner's inclination rather than an accepted feature. They are
@@ -852,6 +853,13 @@ selection policy and accessibility need a later product decision.
 The next-release discussion may conclude that 2B remains sufficient.
 It does not block completing 1F + 2B and the existing 0.4.0 release
 work.
+
+**Status, 2026-12-23.** The [December reply and archive comparison](../../notes/research-group-questions.md#what-needs-an-answer-and-when)
+close the inventory follow-up. The 210 randomized and 9 alternating
+runs are deliberately limited case studies. Kristen confirmed there
+are no additional runs of these profiles and no resources to expand
+the study. The rationale for each individual angle remains unspecified.
+Keep the actual combinations and existing choice of controls.
 
 ## References
 

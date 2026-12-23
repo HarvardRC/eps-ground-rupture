@@ -1927,8 +1927,8 @@ precision as fitted. Every row satisfies `slope > 0`,
 which the export asserts ([§4.1](#41-export-task-and-validation)
 rule `coefficient-reach`), so an offset of 0 m back-projects into
 [0, max] for every dip, and the `out_of_range` flag and a below-zero
-converted endpoint cannot occur with exported coefficients
-([§5.5](#55-offset-to-slip-conversion-assist)). The rows below are
+converted endpoint cannot occur in the data-v1 back-projection with
+exported coefficients. The rows below are
 a drafting measurement on `data/processed/dem/data.parquet` (SHA-256
 `6a6e9149066f503588e09ecb6772a8392685716672e298d75aa925e7826eb303`),
 reproduced by
@@ -2748,8 +2748,8 @@ payload diagnostic line (end of this section).
      `intercept ≤ 0`, and
      `-intercept / slope ≤ slip_window_bounds.max` in float64, so the
      0 m end of every offset window converts to a slip inside the
-     recorded range. The `out_of_range` flag and a converted window
-     starting below 0 m
+     recorded range. In the data-v1 back-projection the
+     `out_of_range` flag and a converted window starting below 0 m
      ([§5.5](#55-offset-to-slip-conversion-assist)) therefore cannot
      occur. The per-dip coverage line of
      [PDD §5.6 — Conversion assist (FR-S5, D-3)](pdd.md#56-conversion-assist-fr-s5-d-3)
@@ -4481,35 +4481,170 @@ References:
 
 ### 5.5 Offset-to-slip conversion assist
 
-[ADR-0023](../adr/0023-geometric-offset.md) and PDD D-57 supersede
-earlier runtime coefficient requirements in §§5–7. §§3–4 still describe
-the immutable data-v1 export. Retain the old fitted GS-1 only in
+[ADR-0023 — Estimate slip from fault geometry](../adr/0023-geometric-offset.md)
+and
+[PDD D-57](pdd.md#1-decision-register) (Offset conversion and field
+interpretation following Kristen’s December reply) supersede earlier
+runtime coefficient requirements in §§5–7. §§3–4 still describe the
+immutable data-v1 export. Retain the old fitted GS-1 only in
 historical tests. Use the independently calculated geometric GS-1
 for application and browser comparisons.
 
-**Conversion.** After §5.7 validation, pass the numeric offset maximum
-and modeled angles to `convertWindows`. Sort by dip. For each angle
-`d` in degrees, the window is `[0, offsetMax / verticalFraction(d)]`.
-Use `sin(d × π / 180)` with exactly 0.5 at 30°. Reject nonfinite
-values, negative offsets, dips outside (0°, 90°] or nonfinite results.
+**One entry, both ends converted by geometry.** Offset mode takes one
+entry, the anticipated maximum vertical surface offset `o_max`: the
+Scenario's `offsetMax`, a canonical decimal string
+([§5.6](#56-scenario-state-and-url-encoding)), converted to float64
+by `Number(offsetMax)` at the engine boundary. "It represents an
+offset range from 0 m to that maximum"
+([PDD §3.5 — Offset-entry mode and conversion assist
+(FR-S5)](pdd.md#35-offset-entry-mode-and-conversion-assist-fr-s5)),
+and offset mode has no second configurable endpoint. For each dip
+`d`, in degrees, that it is given, `convertWindows` converts both ends
+by fault geometry, vertical offset = slip × sin(`d`):
+
+```
+window_lo(d) = 0
+window_hi(d) = o_max / verticalFraction(d)
+```
+
+`verticalFraction(d)` is `sin(d × π / 180)`, with exactly 0.5 at 30°.
+`PerDipWindows` — a type of `src/engine/`, which `convert/` imports
+with `storedBounds` ([§5.1](#51-modules-and-interfaces)) — is a
+readonly array of `{ faultDip, lo, hi }` (metres), one entry per given
+dip, ascending by `faultDip`; [§5.3](#53-query-engine) states why
+production code converts every modeled dip. `convertWindows` throws —
+an internal failure, [§5.10](#510-failure-states) — when `o_max` is
+negative or not finite, when a given dip lies outside (0°, 90°], so
+`window_lo(d) ≤ window_hi(d)` always holds, and when a computed `hi`
+is not finite (`Number.isFinite` false), which the 1000 m bound on
+the entry makes unreachable (Validation, below). No regression fetch,
+retry or coefficient failure applies.
+
 The shortcut multiplies the maximum slip by the same fraction before
-taking the minimum across selections and rounding down to hundredths of
-a metre. No regression fetch, retry or coefficient failure applies.
+taking the minimum across selections and rounding down to hundredths
+of a metre. The coverage warning of `/explore/` prints each angle's
+limit rounded down the same way, with two decimals.
 
-**Range flags.** Use §5.3 `storedBounds` with the recording step.
-Compare the resulting integer endpoints with zero and the rounded
-maximum in stored units. A contained interval is `in_range`, a disjoint
-one `out_of_range` and an overlapping one `partly_out`. Match on
-unrounded per-angle windows. Preserve out-of-bounds requests and warn.
-At 3 m and 30°, report 6.00 m of estimated slip and partial coverage.
+Two consequences follow from the geometry. First, `window_lo(d)` is
+0 for every dip, so an offset-mode window includes the zero-slip
+unclassified stages and always reaches below the 0.5 m low-slip
+trigger of [§5.8](#58-view-layer). Second, GS-1 of
+[PDD §10.2 — Golden scenarios](pdd.md#102-golden-scenarios), with
+`o_max` = 3 m, converts to [0, 6] m at 30°, flagged `partly_out`, and
+to ≈[0, 4.6672] m at 40°, flagged `in_range` — 30° partly out of
+range while 40° is covered, as
+[PDD §3.6 — Multi-dip conversion rule (D-3, Proposed)](pdd.md#36-multi-dip-conversion-rule-d-3-proposed)
+describes; the geometric Python reference
+([§7.2](#72-calculation-parity-tests)) holds these figures as GS-1's
+`converted_windows`. The "flagged beyond the modeled range" of PDD
+§10.2 (GS-1 at 30°) is read as `partly_out`, the only flag a window
+starting at 0 m can carry beyond the range (`out_of_range` needs
+`lo_s > max_s`); the wording is that of the per-dip out-of-range line
+of
+[PDD §5.6 — Conversion assist (FR-S5, D-3)](pdd.md#56-conversion-assist-fr-s5-d-3),
+which §5.8 shows for each `partly_out` dip.
 
-**Display.** Follow [PDD §5.6](pdd.md#56-conversion-assist-fr-s5-d-3)
-with these two lines for each selected dip in ascending order. Use
-`displayRound(v, 2)` for both ends and the §3.5 PDD flag names.
+**Range flags, in stored space.** `rangeFlag(window, bounds)`
+classifies a window on the stored bounds the scan uses
+([§5.3](#53-query-engine)), with `bounds` the decoded
+`slip_window_bounds` record — the manifest's, or a reference
+`synthetic.conversion` case's ([§3.6](#36-reference-results)):
+`[lo_s, hi_s]` =
+`storedBounds(window.lo, window.hi, bounds.recordingStep)`,
+`recordingStep` being 1e-4, the same float64 as the scan's
+`columns.slip.scale` ([§3.2](#32-artifact-manifest)), and
+`max_s = Math.round(bounds.max / bounds.recordingStep)` — 50,135 on
+the shipped vintage ([§3.1](#31-scenario-artifact-binary-layout)),
+rounded and never floored, because 5.0135 / 1e-4 evaluates to
+50134.99999999999 in float64:
+
+- `in_range` ⟺ `lo_s ≥ 0` and `hi_s ≤ max_s`;
+- `out_of_range` ⟺ `hi_s < 0` or `lo_s > max_s`;
+- `partly_out` otherwise.
+
+`o_max` = 0 converts to the single point 0 m at every dip, which
+selects the zero-slip stages. Matching uses the unrounded per-angle
+windows. The reference generator implements the identical rule
+pipeline-first (T-13).
+
+**Unreachable flags.** For an accepted entry (`o_max` ≥ 0,
+[§5.7](#57-scenario-controls)), every window starts at 0 m, so
+`out_of_range` and a window starting below 0 m cannot occur, and
+coverage can fall short only at the upper end. `rangeFlag` still
+implements all three values, exercised by the reference
+`synthetic.conversion` cases, among them an `out_of_range`
+coefficient row with intercept −6 m
+([§3.6](#36-reference-results)).
+
+**Use.** The engine applies each dip's own window to that dip's
+trials ([§5.3](#53-query-engine)). In offset mode the assist panel
+fills the `#gre-assist-body` slot
+([§5.8](#58-view-layer)): the pure builder `assistLines(input)` of
+`src/views/assist.ts` computes its paragraphs from the `RenderInput`
+alone — its Scenario snapshot and its `windows` and `flags` members
+(§5.8) — as a `readonly string[]`, and `render` commits each string as
+one `<p>` of the slot; in slip mode `assistLines` returns null and the
+slot holds nothing. The paragraphs are the first text of
+[PDD §5.6 — Conversion assist (FR-S5, D-3)](pdd.md#56-conversion-assist-fr-s5-d-3)
+with `{X}` = the canonical `offsetMax`, then, for each selected dip
+in ascending order, a window line and a provenance line. Both lines
+are fixed-here copy-registry entries (§5.8), flagged for the
+[SC-7](pdd.md#101-success-criteria) (scientific sign-off) review:
 
 > {Dip}°: fault slip {lo}–{hi} m, {flag}
 
 > Estimated slip = vertical offset ÷ sin({Dip}°).
+
+`{lo}` and `{hi}` are the window's ends by `displayRound(v, 2)` — 2
+being `displayDecimals('slip')`, the
+[D-23](pdd.md#1-decision-register) slip precision of 0.01 m
+(Reader-facing display precision per quantity) from configuration
+([§5.13](#513-application-configuration)) — so they equal the
+`window_lo_display` and `window_hi_display` of the geometric Python
+reference ([§7.2](#72-calculation-parity-tests)); `{flag}` is the
+PDD §3.5 term for the range flag, `in-range`, `partly-out-of-range`,
+or `out-of-range`, a registry entry quoting that section. The PDD §5.6
+per-dip out-of-range line, for each `partly_out` dip, is §5.8's,
+which fixes its `{Dip}` and `{Y}`: `{Y}` is `window_hi(d)`, the
+converted slip of the entered maximum, by `displayRound(v, 2)` as
+`{hi}` above, so on the shipped vintage GS-1's 30° line begins
+"30°: converted slip ≈ 6.00 m".
+
+**Validation.** Entry validation — the grammar, the rejection of an
+unreadable or blank commit or of an offset above 1000 m, and what a
+rejection leaves unchanged — is the free-entry validation table of
+[§5.7](#57-scenario-controls), implemented once in
+`src/state/parse.ts`; this section receives only accepted entries.
+Valid entries that convert partly or entirely outside the modeled
+range are accepted and flagged, never rejected (PDD §3.5). The
+1000 m bound keeps every value finite: with the smallest modeled dip,
+20°, every `window_hi(d)` is at most 1000 / sin 20° ≈ 2923.8 m, so
+every converted window, its stored bounds (§5.3), and each value
+displayed or downloaded from it are finite.
+
+*Verification (planned):* `convert.test.ts`
+([§7.4](#74-application-tests)), for the geometric estimates; GS-1's
+converted windows within the [DD-2](#1-ddd-decision-register)
+tolerance, and its range flags, selections, and window display strings
+(`window_lo_display`, `window_hi_display`) exactly, against the
+geometric snapshot ([§7.2](#72-calculation-parity-tests)); the browser
+lane's `golden-scenario.spec.ts` ([§7.5](#75-browser-test-lane)),
+which compares every converted-window value GS-1 displays — the assist
+panel's `{lo}` and `{hi}` and the `{Y}` of its 30° line — with those
+strings exactly; the reference `boundary_cases`, which move the fitted
+data-v1 GS-1 endpoints inside and outside the guard, and the
+`synthetic.conversion` cases ([§3.6](#36-reference-results)), both
+replayed by §7.2 as historical windows, not as a check of the
+geometric conversion.
+
+References:
+
+- [HLDD §5.7 — Conversion coefficients (ADR-0015)](hldd.md#57-conversion-coefficients-adr-0015).
+- [ADR-0023 — Estimate slip from fault geometry](../adr/0023-geometric-offset.md).
+- [PDD §3.5 — Offset-entry mode and conversion assist
+  (FR-S5)](pdd.md#35-offset-entry-mode-and-conversion-assist-fr-s5);
+  [PDD §3.6 — Multi-dip conversion rule (D-3, Proposed)](pdd.md#36-multi-dip-conversion-rule-d-3-proposed);
+  [PDD §5.6 — Conversion assist (FR-S5, D-3)](pdd.md#56-conversion-assist-fr-s5-d-3).
 
 ### 5.6 Scenario state and URL encoding
 
@@ -5362,7 +5497,7 @@ Scenario snapshot they were computed from with its sequence number
 over — plus the current display state
 ([§5.6](#56-scenario-state-and-url-encoding)). `RenderInput` also
 carries what the assist panel, the caveats, the overlay, and
-`buildPackage` read beyond the result, in four members named here
+`buildPackage` read beyond the result, in three members named here
 and used under these names everywhere:
 
 - `windows` — in offset mode, the `PerDipWindows`
@@ -5721,13 +5856,13 @@ coexist with any of them.
   — "never a silent clip" (PDD §4.5). Its `{Dip}` is the dip in
   degrees and its `{Y}` that dip's `window_hi(d)` — the converted
   slip of the entered maximum, written by `displayRound(v, 2)` as
-  §5.5 writes the window line's `{hi}`, so it equals the reference
-  `window_hi_display` ([§3.6](#36-reference-results)) (fixed here);
+  §5.5 writes the window line's `{hi}`, so it equals the
+  `window_hi_display` of the geometric Python reference
+  ([§7.2](#72-calculation-parity-tests)) (fixed here);
   coverage falls short only at the upper end (§5.5), so the
   window's upper end is the value beyond the modeled range.
-  `out_of_range` is unreachable on any vintage the
-  [§4.1](#41-export-task-and-validation) export accepts, so no copy
-  exists for it (§5.5).
+  `out_of_range` is unreachable, every converted window starting at
+  0 m, so no copy exists for it (§5.5).
 - Short disclaimer
   ([PDD §5.2 — Short disclaimer](pdd.md#52-short-disclaimer)): the
   first line of `#gre-caveats` in every state that commits the
@@ -10396,6 +10531,10 @@ code under test never produces its own expected values.
    `PDD §4.1 transcription`).
 
    Read `subprojects/webapp/test/snapshots/geometry-reference.json`.
+   It is generated by
+   `subprojects/python/tests/geometry_reference.py`, run from
+   `subprojects/python` as
+   `PYTHONPATH=src python -m tests.geometry_reference`.
    Require its `export_version` to match the pointer, its
    `scenario_sha256` to match the uncompressed scenario artifact and
    its single entry to have the same GS-1 identifier and inputs as
@@ -10899,6 +11038,12 @@ injects them. The display-rounding vectors of
 below, and the cumulative curve's step and decimation construction of
 [§5.12](#512-charts) are formatting and drawing conventions this
 document fixes, not calculation answers, and are asserted directly.
+One exception: closed-form identities of the conversion and of the
+coverage limit it implies (offset ÷ sin(dip), for example 3 m at 30°
+is 6 m; and the largest modeled slip × sin(dip), for example
+5.0135 m at 30° gives 2.50675 m, a limit of 2.50 m once rounded
+down) are stated directly in the unit tests; every data-derived
+expectation still comes from a generated reference.
 
 **Fixtures are built in code.** `test/fixtures.ts` assembles a tiny
 [§3.1](#31-scenario-artifact-binary-layout)-conformant artifact — a
@@ -12903,7 +13048,7 @@ deliberately keeps.
 | HLDD §5.6 L1422 | windowed-selection tests | §7.2, §3.6 | test | subprojects/webapp/test/parity.ts::boundary_cases (T-35); subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); subprojects/python/tests/test_reference_results.py (T-16) | planned |
 | HLDD §5.6 L1434-1436 | selection identity, not count | §3.6, §7.2 | text+test | §3.6; subprojects/webapp/test/parity.ts::exact (T-35) | planned |
 | HLDD §5.7 L1465-1474 | regression-export fields | §3.5 | text+test | §3.5; §4.1 step 5 rule format-spec (T-12); §4.1 step 3 rule view-reread (T-12) | planned |
-| HLDD §5.7 L1476-1479 | offset-to-slip equation | §5.5, §3.5 | text+test | §5.5; §3.5; subprojects/webapp/test/parity.ts::tolerance (T-35); subprojects/webapp/test/parity.ts::boundary_cases (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion (T-35) | planned |
+| HLDD §5.7 L1476-1479 | offset-to-slip equation | §5.5, §3.5 | text+test | §5.5; §3.5; subprojects/webapp/test/convert.test.ts (T-33); subprojects/webapp/test/parity.ts::GS-1 geometric snapshot (T-35); subprojects/webapp/test/parity.ts::tolerance (T-35); subprojects/webapp/test/parity.ts::boundary_cases historical data-v1 windows (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion historical data-v1 windows with the current rangeFlag (T-35) | planned |
 | HLDD §5.7 L1500-1501 | no hand-copied pipeline values | Introduction, §5.13 | text+test | Introduction; §5.13; .github/scripts/check_pdd_agreement.py (T-47); subprojects/webapp/test/scenario-controls.test.ts (T-40) | planned |
 | HLDD §5.7 L1503-1506 | product settings in app configuration | §5.13 | text+test | §5.13; .github/scripts/check_pdd_agreement.py (T-47); .github/scripts/test_check_pdd_agreement.py (T-47); subprojects/webapp/test/parity.ts::D-23 transcription (T-35); subprojects/webapp/test/parity.ts::PDD §4.1 transcription (T-35) | planned |
 | HLDD §6 L1528-1530 | module interfaces and structure | §5.1, §2 | text | §5.1; §2 | designed |
@@ -13022,7 +13167,7 @@ deliberately keeps.
 | PDD §3.4 | default displacement-window state (D-22) | §5.6, §5.7 | test | subprojects/webapp/test/state.test.ts (T-36); subprojects/webapp/test/scenario-controls.test.ts (T-40); subprojects/webapp/test/summary.test.ts (T-40); subprojects/webapp/test/parity.ts::GS-0 (T-35) | planned |
 | PDD §3.4 | literal window; data-version-dependent selectable maximum; no-window final-state rule | §5.3, §5.7 | test | subprojects/webapp/test/parity.ts::GS-7, boundary_cases slip path (T-35); subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); subprojects/webapp/test/parse.test.ts (T-36); subprojects/webapp/playwright/specs/failure-states.spec.ts (T-60); subprojects/python/tests/test_scenario_export.py::test_full_* (T-14) | planned |
 | PDD §3.5 | offset mode: no silent conversion; assist-panel contents and per-dip flags | §5.5, §5.7 | test | subprojects/webapp/playwright/specs/interactions.spec.ts (T-60); subprojects/webapp/playwright/specs/golden-scenario.spec.ts (T-60); subprojects/webapp/test/parity.ts::GS-1 (T-35); .github/scripts/check_pdd_agreement.py::step 6 (T-47) | planned |
-| PDD §3.5 | offset-to-slip conversion semantics (0 to max, per-dip endpoints) | §5.5 | test | subprojects/webapp/test/parity.ts::GS-1 (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion (T-35); subprojects/webapp/test/parity.ts::boundary_cases offset path (T-35); subprojects/python/tests/test_reference_results.py (T-16); §4.1 step 3 rule coefficient-reach (T-12) | planned |
+| PDD §3.5 | offset-to-slip conversion semantics (0 to max, per-dip endpoints) | §5.5 | test | subprojects/webapp/test/convert.test.ts (T-33); subprojects/webapp/test/parity.ts::GS-1 geometric snapshot (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion historical data-v1 windows with the current rangeFlag (T-35); subprojects/webapp/test/parity.ts::boundary_cases offset path, historical data-v1 windows (T-35); subprojects/python/tests/test_reference_results.py (T-16); §4.1 step 3 rule coefficient-reach (T-12) | planned |
 | PDD §3.5 | invalid-entry rejection rules (§5.6 message) | §5.7, §5.10 | test | subprojects/webapp/playwright/specs/failure-states.spec.ts (T-60); subprojects/webapp/test/parse.test.ts (T-36); .github/scripts/check_pdd_agreement.py::step 6 (T-47) | planned |
 | PDD §3.6 | multi-dip conversion rule (D-3): per-dip windows, union of matches | §5.3, §5.5 | test | subprojects/webapp/test/parity.ts::GS-1 (T-35); subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); §4.1 step 3 rule coefficient-reach (T-12) | planned |
 | PDD §3.7 Population | population switch semantics and selection order | §5.3, §5.7 | test+release | subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); subprojects/python/tests/test_reference_results.py (T-16); subprojects/webapp/test/parity.ts::GS-2, GS-5, GS-7 (T-35); subprojects/webapp/test/summary.test.ts (T-40); §7.7 item 6 (SC-5 row) | planned |
@@ -13232,7 +13377,7 @@ deliberately keeps.
 | ADR-0013 amendment 2026-10-29 (1) (L58-62) | export-task validation checks within-trial slip ordering | §4.1 | test | §4.1 step 3 rule slip-order (T-12); subprojects/python/tests/test_scenario_export.py (T-16) | planned |
 | ADR-0013 amendment 2026-10-29 (L62-67) | population-selection rule: FR-S6 "last stage" ≡ DR-3 highest-slip-in-window | §3.1, §5.3 | text+test | §3.1 (Stage arrays); §5.3 (one-state selects index b − 1); §4.1 step 3 rule slip-order (T-12); subprojects/webapp/test/parity.ts::exact (T-35) | planned |
 | ADR-0013 amendment 2026-10-29 (2) (L68-71) | artifact manifest schema additions: stage-spacing info and content-hashed filenames of the vintage's other browser-loaded exports | §3.2 | text+test | §3.2 (stage_spacing, files); §4.1 step 5 rules manifest-figures, checksums, format-spec (T-12) | planned |
-| ADR-0013 amendment 2026-10-29 (3) (L71-74) | precomputed side-values include regression intercepts, not slopes alone | §3.5 | text+test | §3.5 (coefficients: slope and intercept at full float64); §5.5 (the back-projection uses both); §4.1 step 3 rule view-reread (T-12); §4.1 step 5 rule format-spec (T-12) | planned |
+| ADR-0013 amendment 2026-10-29 (3) (L71-74) | precomputed side-values include regression intercepts, not slopes alone | §3.5 | text+test | §3.5 (coefficients: slope and intercept at full float64); the data-v1 back-projection of §3.5 uses both; §4.1 step 3 rule view-reread (T-12); §4.1 step 5 rule format-spec (T-12) | planned |
 | ADR-0013 amendment 2026-10-29 (4) (L74-75) | corrected dip-grid count: 102,295 values = 102,294 steps of 0.001° | §3.1 | text+test | §3.1 (scarp_dip row: −12.529…89.765° at 0.001°, a dictionary of 35,854 values); §4.1 step 3 rule bitwise-restore (T-12) | planned |
 | ADR-0013 Decision (L81-86) | no precomputed aggregates: only scalar side-values precomputed; client computes everything else | §3.1, §5.4 | text+test | §3.1 (row-level: every record shipped, only manifest ranges and §3.5 coefficients precomputed); §5.4; subprojects/webapp/test/parity.ts (T-35) | planned |
 | ADR-0018 Decision (L54-56), amending ADR-0013 Decision (L88-94) | artifact organization: row-level, trial-major contiguous runs of manifest-defined N, columnar typed arrays with no parse step | §3.1 | text+test | §3.1; §5.2 (typed-array views, nothing copied); §4.1 step 3 rule counts (T-12); §4.1 step 5 rule block-tiling (T-12); subprojects/webapp/test/decode.test.ts (T-36) | planned |
@@ -13286,7 +13431,7 @@ deliberately keeps.
 | ADR-0015 Decision (L98-106) | separate verification: export-task re-read-and-compare before writing the artifact manifest; CI checksum verification; golden scenarios verify calculations | §4.1, §6.3, §7.2 | test | §4.1 step 3 rules bitwise-restore, view-reread (T-12); .github/workflows/mkdocs.yml::build / Stage scenario assets (T-21); subprojects/webapp/test/parity.ts (T-35) | planned |
 | ADR-0015 Decision (L107-116) | three parity consumers: pytest contracts, webapp parity job (Node, headless, in tests.yml), acceptance walkthroughs | §7.3, §7.2, §7.7 | test+release | subprojects/python/tests/test_reference_results.py (T-16); subprojects/python/tests/test_reference_results.py::test_full_* (T-14); .github/workflows/tests.yml::webapp-test / Parity (T-23); .github/workflows/mkdocs.yml::webapp-bundle / Parity (T-23); §7.7 item 13 | planned |
 | ADR-0015 Decision (L117-124) | DR-3 one-state selection rule: highest slip in window, implemented and tested pipeline-first; client rule must have a pipeline twin | §5.3, §7.3 | text+test | §5.3; §3.6 (generator step 8: the §5.3 steps in order); subprojects/python/tests/test_reference_results.py (T-16); subprojects/python/tests/test_scenario_export.py::test_full_* (T-14); subprojects/webapp/test/parity.ts::boundary_cases (T-35) | planned |
-| ADR-0015 Decision (L125-140) | constant sourcing: regression values from regression export, palette/order only via artifact manifest, ranges and steps from manifest | §5.13, §5.5, §5.7 | text+test | §5.5 (exported coefficients, the provenance line a fixed-here entry with relationship slots); §5.7 (controlModel: option lists and defaults from the manifest); §5.13 (Exclusions); subprojects/webapp/test/scenario-controls.test.ts (T-40); subprojects/webapp/playwright/specs/render.spec.ts (T-60); .github/scripts/check_pdd_agreement.py::step 5 (T-47) | planned |
+| ADR-0015 Decision (L125-140) | constant sourcing: regression values from regression export, palette/order only via artifact manifest, ranges and steps from manifest | §5.13, §5.5, §5.7 | text+test | §5.5 (geometry per ADR-0023 with no exported coefficient at run time, the provenance line a fixed-here entry); §5.7 (controlModel: option lists and defaults from the manifest); §5.13 (Exclusions); subprojects/webapp/test/scenario-controls.test.ts (T-40); subprojects/webapp/playwright/specs/render.spec.ts (T-60); .github/scripts/check_pdd_agreement.py::step 5 (T-47) | planned |
 | ADR-0015 Alternatives (L144-146) | tolerance authority: PDD §10.1 tolerance note is the contract — the DDD does not substitute bit-exact equality or redefine it | §7.1 | text | §7.1 (grounded on the PDD §10.1 closing note, widening a change to the section) | designed |
 | ADR-0015 Alternatives (L147-149) | no hand-maintained expected values in webapp tests — expectations come from generated fixtures | §7.4 | text+test | §7.4 (Pipeline-first rule); subprojects/webapp/test/parity.ts (T-35) | planned |
 | ADR-0015 Alternatives (L150-152) | query engine must be pure and synchronous so Node can drive it headlessly | §5.1, §5.3 | text+test | §5.1 (engine/ pure and synchronous); §2 (TypeScript configuration: tsconfig.node.json); subprojects/webapp/test/engine.test.ts (T-31); subprojects/webapp/test/parity.ts (T-35) | planned |

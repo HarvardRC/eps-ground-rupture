@@ -29,7 +29,7 @@ def test_negative_scarp_heights_at_larger_slips_for_review():
     if not flagged.empty:
         pytest.fail(
             f"{len(flagged)} negative scarp heights at slip >= 0.5 m in {path.name}. "
-            "Retain these measurements and refer them to Kristen for review. "
+            "Retain these measurements and refer them to the research group for review. "
             "Slip and height are in metres.\n" + flagged.to_string(index=False)
         )
 

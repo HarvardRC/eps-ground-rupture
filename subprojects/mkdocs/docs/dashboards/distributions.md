@@ -62,7 +62,8 @@ show the SURE measurements separately.
 - **Measure** switches the histogram between scarp height, Us − Ud,
   deformation zone width and scarp dip, re-binning as it goes (¼ m,
   0.05 m, 1 m and 5° bins respectively). Field lines appear only for
-  scarp height and DZW.
+  scarp height and DZW; on Us − Ud and on scarp dip they disappear — the
+  field datasets carry no comparable value, so nothing is drawn.
 - **Hue By** re-splits the distributions by any of the model's inputs —
   scarp class, sediment density, depth,
   [fault dip](../glossary.md#fault-dip), sediment strength and more —
@@ -75,13 +76,14 @@ show the SURE measurements separately.
   values run higher on final states, because scarps grow as a run
   progresses — both views are legitimate answers to slightly different
   questions.[^pins]
-- **The 50 m limit** controls the field range when `Measure = DZW`.
-  The default keeps values below 50 m. The
+- **DZW field range** applies — or lifts — the 50 m limit on the field
+  range when `Measure = DZW`. *Paper's criterion (< 50 m)*, the default,
+  keeps values below 50 m. The
   [per-event boxplots page](per-event-boxplots.md#why-the-width-axis-is-logarithmic)
-  explains the paper's width criterion. Showing all field values restores
-  459 wider measurements, including every Kaikoura width. The axis then
-  stretches to 1,450 m, squeezing the model results (up to 45.8 m) into
-  the leftmost few per cent of the panel.[^widths]
+  explains the paper's width criterion. Choosing *All field values*
+  restores 459 wider measurements, including every Kaikoura width. The
+  axis then stretches to 1,450 m, squeezing the model results (up to
+  45.8 m) into the leftmost few per cent of the panel.[^widths]
 
 Both summary panels obey the `Measure` control, so they always describe
 the quantity on display. `Population` applies to the histogram and the
