@@ -4052,6 +4052,131 @@ the release does not list, the empty-state placement, and the doubled
 Not verified: browsers other than Chromium, and releases with
 irregular availability beyond the code-built fixtures.
 
+### Gradle download cache in CI, 2026-12-23 (G-36)
+
+G-36 ran under the owner's answer of 2026-12-23 ("Yes, please prepare
+the caching change into 0.4.x"; the record is the owner decision of
+that date above, the G-36 row, and
+[DDD §6.3 — CI workflows](ddd.md#63-ci-workflows), Gradle download
+cache).
+
+**Why.** Two Companion site runs of 2026-12-23 on commit `2122fc7`
+stopped in `webapp-bundle`'s **Webapp checks** with "Could not GET
+'https://repo.maven.apache.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.14.2/jackson-databind-2.14.2.pom'.
+Received status code 429 from server: Too Many Requests": the push
+run 51380505743 (attempt 1, 16:22Z) and the owner's manual deploy
+51383146875 (attempt 1, 16:34Z). Each passed on its second attempt.
+No workflow cached anything.
+
+**What changed** (PR #103, commit `d25d0db`).
+
+- **The cache.** The `actions/setup-java@v6` step of the three jobs
+  that run the wrapper sets `cache: gradle`:
+  - `tests.yml`'s `webapp-test`;
+  - `mkdocs.yml`'s `webapp-bundle`;
+  - `mkdocs.yml`'s `build`.
+
+  `@v6` resolved to v6.3.0 on that day. Keys and paths are the
+  action's defaults.
+- **Unchanged.** `pytest`, `links`, and `deploy` run no Gradle and are
+  untouched. No action is added, and every other step stays.
+- **Docs.** [DDD §6.3 — CI workflows](ddd.md#63-ci-workflows) gains
+  the Gradle download cache paragraphs;
+  `subprojects/mkdocs/DEPLOY.md` says what to do when a download is
+  refused; `docs/setup.md` notes the cache.
+
+**Local trial before the push** (macOS, JDK 17, the same 8.10.2
+wrapper).
+
+- **Empty Gradle home.** A fresh clone ran
+  `./gradlew :subprojects:webapp:check` in 76 s. Afterwards
+  `caches/` held 235 MB and `wrapper/` 145 MB.
+- **Filled Gradle home, offline.** A second fresh clone, given only
+  that Gradle home, passed `./gradlew --offline` for
+  `:subprojects:webapp:check` (30 s) and
+  `:subprojects:webapp:webappBundle`, and the offline dry run of
+  `:subprojects:webapp:webappParity` and of the `build` job's command.
+  `--offline` holds Gradle back, not npm.
+
+**Evidence from the logs** (image ubuntu-26.04 in all three Gradle
+jobs).
+
+- **First run of `d25d0db`** (17:19Z; Tests run 51392681415 and
+  Companion site run 51392681448, attempt 1).
+  - `webapp-test` (job 158791145280) and `webapp-bundle` (job
+    158791146201) started together. Each logged "gradle cache is not
+    found" and "gradle-wrapper cache is not found", then "Downloading
+    https://services.gradle.org/distributions/gradle-8.10.2-bin.zip".
+  - `webapp-bundle` finished first and saved both entries:
+    "gradle-wrapper cache saved with the key:
+    setup-java-Linux-x64-gradle-wrapper-e1f169ea…" (135,976,393 bytes)
+    and "Cache saved with the key:
+    setup-java-Linux-x64-gradle-43a69cf5…" (97,743,910 bytes).
+  - `webapp-test` came second and logged, for each key, "Failed to
+    save: Unable to reserve cache with key …, another job may be
+    creating this cache". The job stayed green, with no warning
+    annotation.
+  - `build` (job 158792150466) started after `webapp-bundle`, in the
+    same run. It logged "Cache restored from key:
+    setup-java-Linux-x64-gradle-43a69cf5…" and "gradle-wrapper cache
+    restored from key: setup-java-Linux-x64-gradle-wrapper-e1f169ea…",
+    and no "Downloading https://services.gradle.org/…" line. **Stage
+    scenario and guided explorer assets** took 14 s; in a run before
+    the change, without a cache (51380505743, attempt 2), it took 43 s.
+- **Second run of the same commit** (17:22Z; attempt 2 of both runs,
+  every job run again). `webapp-test` (job 158793467753),
+  `webapp-bundle` (job 158793475698), and `build` (job 158794028406)
+  each logged both restore lines, no "Downloading
+  https://services.gradle.org/…" line, and "Cache hit occurred on the
+  primary key …, not saving cache." **Webapp checks** took 24 s in
+  `webapp-test` (66 s in the first run) and 27 s in `webapp-bundle`
+  (52 s).
+- **Checks.** `pytest`, `webapp-test`, `webapp-bundle`, and `build`
+  are green in both runs. `links`, which runs no Gradle, ran once and
+  is green (Doc links run 51392681626). `deploy` was skipped.
+- **Entries.** After the second run the repository held exactly
+  those two entries, in the pull request's scope
+  `refs/pull/103/merge`. No JDK entry exists: each of the three jobs
+  logs "Resolved Java 21.0.13+2 from tool-cache".
+- **Bundle.** The four `webapp-dist` files are byte-identical in the
+  first run, in the second run, and in a run before the change,
+  without a cache (`2122fc7`, run 51380505743, attempt 2). Their
+  SHA-256 values begin `066e39f8` (`app.js`), `08bebc04` (`app.css`),
+  `f0d0e048` (`explore.js`), and `cb02ce90` (`explore.css`).
+
+**Review.** Four independent reviews and a verifier ran before the
+push, with no blocking finding. They covered:
+
+- the workflow change against the action's v6.3.0 source: keys, paths,
+  when an entry is saved, the race between two jobs, and the JDK
+  cache;
+- every added sentence against the logs, the source, and GitHub's
+  documentation;
+- the document rules and the precedents (G-31, G-34);
+- what the change could make worse: who can write an entry a
+  deploying run restores, and which runs still start without one.
+
+Their corrections were applied before the push. The main ones: the
+text now says that the `build` job never downloaded the Node archive,
+that a change to a build file leaves the distribution's entry in
+place, and which runs still start without an entry
+([DDD §6.3 — CI workflows](ddd.md#63-ci-workflows)). Two further
+readers then checked this section against the saved logs before it
+was committed; their corrections are applied too.
+
+Not verified:
+
+- a run on `dev-v.0.4.x` after the merge. That branch cannot read the
+  pull request's entries, so the cache helps there only once a run on
+  the branch has succeeded and saved its own; that a later run
+  restores those is not yet shown;
+- the owner's manual deploy with a restored cache;
+- a job whose cache restore fails or whose restored entry is damaged
+  (the only failure seen is a lost save race, which is logged while
+  the job goes on);
+- what the JDK cache would store if the runner image stopped carrying
+  JDK 21; today it stores nothing.
+
 ## Separate CI investigation
 
 The reported job `126383105016` belongs to historical run
