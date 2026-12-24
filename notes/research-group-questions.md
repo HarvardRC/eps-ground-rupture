@@ -52,12 +52,17 @@ follow-ups below.
    1.064 m. Kristen considers the 9 mm difference negligible, being
    well below the uncertainty and the particle size.
    Use geometry, including zero slip at zero offset, in both Explorer
-   views. Keep the empirical plots for studying the data. See
+   views. Keep the empirical plots for studying the data. Keeping them
+   is the project’s proposal. The reply does not settle whether the
+   slip regression dashboard should go on estimating slip from the
+   fitted line. See
    [ADR-0023](../docs/adr/0023-geometric-offset.md).
-2. **Negative heights (question 6).** Keep the proposed note and all
-   observations. Kristen asked us to flag significant negative heights
-   at larger *slip*. She did not establish the cause of each unusually
-   large negative *height*. In the current data all 1,232 negatives
+2. **Negative heights (question 6).** The proposed note may stay, and
+   all observations are kept. Kristen asked us to flag significant
+   negative heights at larger *slip*. Our question was about the larger
+   negative *heights*: the reply does not say whether the note covers
+   them, or what causes them. That stays open and goes to the wording
+   review (OA-4) with the note. In the current data all 1,232 negatives
    occur below 0.5 m of slip, including 495 below −0.02 m and 37 below
    −0.04 m. The minimum is −0.182 m. Recheck new data and refer any
    high-slip exceptions for review. The 0.5 m screen is our current
@@ -106,7 +111,7 @@ case study. Keep the published sources for the course.
 | 3 | Kern County comparison with real measurements | Answered 2026-11-06: deferred past the MVP (PDD D-49) |
 | 4 | Reliability at small fault movements | Answered 2026-11-06: 0.5 m warning kept, text supplied (PDD D-4) |
 | 5 | Correction to scarp-slope measurements | Answered 2026-11-06: corrected; one confirmation still needed (PDD D-5) |
-| 6 | Meaning of negative scarp heights | Answered 2026-11-06: particle-scale resolution effect (PDD D-46). 2026-12-23: December reply — keep the note and values, and recheck larger slips on data updates. The cause of the largest negative values is not established. |
+| 6 | Meaning of negative scarp heights | Answered 2026-11-06: particle-scale resolution effect (PDD D-46). 2026-12-23: December reply — the note may stay; Kristen asks to be told of significant negative heights at larger slip. The project keeps the values and rechecks larger slips on data updates. Still open, for the wording review (OA-4): whether the note covers the larger negative heights, and what causes them. |
 | 7 | Weak / Moderate / Strong in different models | Answered 2026-11-06: parameter tables supplied |
 | 8 | Layered sediment names and model availability | Arrangements answered 2026-11-06; 0.4.0 availability wording follows question 1/OA-4; additional models and guidance follow after 0.4.0 (disposition 2026-11-14 below). 2026-12-23: December reply — case studies confirmed; no additional runs exist for these profiles. |
 | 9 | Explanation of a raised ridge | Answered 2026-11-06: pressure ridge, additional uplift (Us − Ud) |
@@ -371,6 +376,15 @@ Recorded as PDD D-46 (Decided 2026-11-06); the display sentence is
 assembled from this answer's words (guided DDD §15.8), goes back
 to the group for sight, and reaches the scarp-height panel with
 task G-26.
+
+**December answer, recorded 2026-12-23.** We asked whether a revised
+draft of the note also covers the larger negative heights in the data,
+or whether they need their own explanation or a data check. The reply
+allows keeping the note and asks us to report significant negative
+heights at larger slip. It does not say whether the note covers the
+larger heights. That question stays open and goes to the wording
+review (OA-4) with the note. See
+[Kristen Chiama’s December reply, recorded 2026-12-23](#kristen-chiamas-december-reply-recorded-2026-12-23).
 
 ## 7. Does “Strong” mean the same thing in uniform and layered sediment?
 
@@ -653,7 +667,7 @@ Recorded as PDD D-3, Decided 2026-11-06; no behavior changes.
 
 **December answer, recorded 2026-12-23.** The conversion shipped at
 that time inverted a fitted line, not the geometric relation that the
-answer above names. The December answer settles it: use the geometry.
+answer above names. The December answer recommends the geometry.
 See
 [Kristen Chiama’s December reply, recorded 2026-12-23](#kristen-chiamas-december-reply-recorded-2026-12-23)
 and [PDD D-57][decisions] (Offset conversion and field interpretation
@@ -718,11 +732,10 @@ still applies to the dashboards, which show SURE's fault-normal
 component beside simulated widths.
 
 **December answer, recorded 2026-12-23.** Keep the SURE database’s
-fault-normal horizontal component under that name, and flag and
-mention it separately wherever it appears alongside width. Kristen
-regards it as the closest available match, not the same quantity. The
-broader decisions about which records to include and how to pool them
-remain open.
+fault-normal horizontal component under that name, and give it a flag
+and a mention of its own. Kristen regards it as the closest available
+match, not the same quantity. The broader decisions about which
+records to include and how to pool them remain open.
 
 ## Separate product-owner decisions
 

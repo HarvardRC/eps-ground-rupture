@@ -20,8 +20,8 @@ source before reading a star as a width.** The SURE database records
 horizontal movement on this axis.
 
 The paper's finding is that the simulations "comprehensively describe the
-range of historic surface rupture observations" in the field
-compilation.[^abstract]
+range of historic surface rupture observations in the Fault Displacement
+Hazards Initiative (FDHI) dataset".[^abstract]
 
 !!! tip "Unfamiliar terms?"
     Hover any acronym for its expansion. For fuller definitions:

@@ -1422,8 +1422,11 @@ note joins the panel and the report's scarp-height section:
 > Small negative heights can reflect particle-scale resolution,
 > smoothing, or compaction at low slip. The recorded values are retained.
 
-The note carries no **assembled** mark: it is word for word the draft
-the research group was shown and accepted.
+The note is **assembled**. It is word for word the draft the research
+group was shown. The December reply allows keeping it but does not say
+whether it covers the larger negative heights, so the note goes to the
+group with the other December sentences
+([15.13 December research corrections (D-57)](#1513-december-research-corrections-d-57)).
 
 Reuse this note in the chart export and the archive's column guide.
 The site glossary records that all negative heights in data-v1 occur
@@ -1547,9 +1550,9 @@ strings.
 
 ### 15.13 December research corrections (D-57)
 
-Every reader-facing string below is assembled from the December reply
-and goes to the research group for sight with the next wording
-review.
+Every reader-facing string below is assembled, from the December reply
+where it gives the substance, and goes to the research group for sight
+with the next wording review.
 
 [Kristen's reply](../../notes/research-group-questions.md) resolves
 the fault-angle wording held in §15.12. Keep “dipping” in the §15.3
@@ -1594,7 +1597,8 @@ the group with these:
   [PDD §3.5](pdd.md#35-offset-entry-mode-and-conversion-assist-fr-s5)
   (Offset-entry mode and conversion assist) records under “Geometry
   and field-comparison strings”, and those in the sections that block
-  names, except the negative-height note (§15.8);
+  names, the negative-height note (§15.8, drafted before the reply)
+  among them;
 - on the site's pages, the sentences about the SURE measurements, the
   two case-study profiles, the geometric estimate beside the fitted
   line, fault dip, and where negative heights occur;

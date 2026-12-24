@@ -536,12 +536,13 @@ drills, is retired: the drills run against a stub `gh` instead.
   sign-off), naming the approved texts, the `data_tag`, and the
   `app.js` and `app.css` SHA-256s; a later change to any of them needs
   a new record.
-  [Kristen’s December reply](research-group-questions.md) resolves the
-  offset rule, dip terminology, negative-height note (not the cause of
-  the largest negative values, which is not established), SURE
-  comparison label and availability of the two case studies. She still
-  needs to check the language. Include these edits in the next wording
-  review.
+  [Kristen’s December reply](research-group-questions.md) recommends
+  the geometric offset rule and answers on dip terminology, the SURE
+  comparison label and the availability of the two case studies. It
+  allows keeping the negative-height note but does not say whether the
+  note covers the larger negative heights, or what causes them. She
+  still needs to check the language. Include these edits and that open
+  question in the next wording review.
   The owner chose to include the unlisted course for review in
   0.4.1 with a notice and disclaimer. Also check the
   [course review inventory](../docs/app/morphology-review.md) and

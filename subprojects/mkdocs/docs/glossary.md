@@ -359,12 +359,15 @@ This is the part that makes the dashboards click.
   `slip = vertical offset / sin(fault dip)`. At 30°, the vertical movement
   is half the slip, so a 1 m offset gives an estimate of 2 m of slip.
 
+    The paper estimates slip for Kern County with the same geometry (its
+    Equation 2). With the reported 30° fault dip, it arrives at up to
+    about 3 m of near-surface slip, consistent with independent published
+    estimates.[^kern]
+
     The [slip regression](dashboards/slip-regression.md) dashboard uses
     the line fitted to the simulations at the chosen angle. It calculates
-    `slip = (vertical displacement − intercept) / slope`. The paper does
-    this for Kern County and arrives at up to about 3 m of near-surface
-    slip, consistent with independent published estimates.[^kern] The two
-    methods can give slightly different estimates.
+    `slip = (vertical displacement − intercept) / slope`. The two methods
+    can give slightly different estimates.
 
     Using scarp height as the vertical displacement assumes the two are
     equal.[^kern] This holds closely for simple and monoclinal scarps. A

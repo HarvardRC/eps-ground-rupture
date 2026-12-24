@@ -186,20 +186,29 @@ test('reload recovery: the record is consumed once, and no re-entry re-reads or 
   }
 });
 
-test('an aborted restoring mount commits and announces nothing after the abort', async ({ page }) => {
+/**
+ * Waits for the loader's `egr:decode-end` mark. The load is shared and goes
+ * on after an abort, and a mount that wrongly continued would commit as
+ * soon as the load resolves. A check made before that can pass only
+ * because it is early.
+ */
+const loadFinished = (page: Page): Promise<unknown> =>
+  page.waitForFunction(() => performance.getEntriesByName('egr:decode-end').length > 0, undefined, { timeout: 30_000 });
+
+test('aborting offset restoration while the manifest is pending prevents any later commit or announcement', async ({ page }) => {
   const errors = pageErrors(page);
   await installRecorder(page);
   const net = await new Net(page).install();
   const gs1 = gs('GS-1');
   await seedRecovery(page, recoveryRecord(gs1.inputs));
-  // The scenario file pending, as in the next test, here for an offset Scenario.
-  const held = net.hold(manifest().files.scenario_artifact);
+  const held = net.hold('manifest-');
   await page.goto('scenario/');
   await held.arrived;
   const root = await page.locator('#gre-root').elementHandle();
   await leaveToGlossary(page);
   await clearRecorded(page);
   held.release();
+  await loadFinished(page);
   await settle(page);
   await settle(page);
   expect(await recordedEntries(page)).toEqual([]);
@@ -219,6 +228,7 @@ test('an aborted restoring mount with its vintage pending commits and announces 
   await leaveToGlossary(page);
   await clearRecorded(page);
   held.release();
+  await loadFinished(page);
   await settle(page);
   await settle(page);
   expect(await recordedEntries(page)).toEqual([]);
