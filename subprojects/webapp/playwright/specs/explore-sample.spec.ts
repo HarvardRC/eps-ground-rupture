@@ -721,7 +721,7 @@ for (const sample of SAMPLES) {
 
     // Fault movement: the offset annotation below the entry, updated in place while typing.
     await action(page, 'Continue to fault slip').click();
-    // The conversion data re-renders the step once it loads; probe after that.
+    // Check that editing updates the estimate in place.
     await page.locator('#gx-offset-feedback table').waitFor();
     await expect(note(page, 'offsetMax')).toContainText(straight(expected.offsetMax));
     await expect(note(page, 'offsetMax').locator('a')).toHaveCount(expected.sources.offsetMax);
@@ -774,17 +774,34 @@ for (const sample of SAMPLES) {
     await expect(page.locator('.gx-annotation')).toHaveCount(0);
   });
 
-  test(`${sample.id}: focus stays on the trigger or a source when the offset table refreshes`, async ({ page }) => {
-    await gotoExplore(page);
-    await pickSample(page, sample.id);
-    await action(page, 'Continue to fault slip').click();
-    for (const target of ['#gx-sample-story-trigger', '#gx-annotation-offsetMax-source-0']) {
-      await page.locator(target).focus();
-      // Recalculate the existing value without moving focus or clearing the sample's annotation.
-      await page.locator('#gx-offsetMax').dispatchEvent('input');
+  for (const [label, selector] of [
+    ['story trigger', '#gx-sample-story-trigger'],
+    ['source link', '#gx-annotation-offsetMax-source-0'],
+  ] as const) {
+    test(`${sample.id}: restoring results keeps focus on the ${label} across a movement-step redraw`, async ({ page }) => {
+      await gotoExplore(page);
+      await pickSample(page, sample.id);
+      await action(page, 'Continue to fault slip').click();
+      await action(page, 'Review scenario').click();
+      await action(page, 'Show results').click();
+      await expect(page.locator('.gx-context')).toBeVisible();
+      await stepButton(page, 'movement').click();
+
+      // While the confirmed result is being rebuilt the reader can already
+      // move focus. Finishing that work replaces the whole step.
+      const release = await holdRestoreFrame(page);
+      await page.reload();
+      await explorerReady(page);
+      await expect(page.locator('.gx-restoring')).toBeVisible();
+      const target = page.locator(selector);
+      await target.focus();
+      await expect(target).toBeFocused();
+      await target.evaluate(node => node.setAttribute('data-before-restore', 'true'));
+      await release();
+      await expect(page.locator('.gx-restored')).toBeVisible();
       await expect(page.locator('#gx-offset-feedback tbody tr')).toHaveCount(2);
-      await settleFrames(page);
-      await expect(page.locator(target)).toBeFocused();
-    }
-  });
+      await expect(target).not.toHaveAttribute('data-before-restore');
+      await expect(target).toBeFocused();
+    });
+  }
 }

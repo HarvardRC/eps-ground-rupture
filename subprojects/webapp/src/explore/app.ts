@@ -419,7 +419,7 @@ export function mountExplorer(root: HTMLElement, options: ExplorerOptions): void
   function annotation(field: AnnotatedField): string {
     if (!sampleFill || !fieldHoldsSample(draft, sampleFill.values, field)) return '';
     const note = ANNOTATIONS[sampleFill.id][field];
-    // Ids let a re-render (the conversion data arriving) keep focus on a source link.
+    // Stable ids let a completed restore return focus to the replacement source link.
     const sources = note.sources.length ? ` ${note.sources.map((item, i) => link(item.href, item.label, `gx-annotation-${field}-source-${i}`)).join('; ')}.` : '';
     return `<p class="gx-annotation" id="gx-annotation-${field}">${escape(note.text)}${sources}</p>`;
   }

@@ -16,6 +16,8 @@ import {
   gotoScenario,
   gs,
   installRecorder,
+  installTimerWrapper,
+  isHeld,
   leaveToGlossary,
   manifest,
   mounted,
@@ -23,6 +25,8 @@ import {
   pointer,
   recorded,
   recordedEntries,
+  regionIndex,
+  releaseHeld,
   recoveryRecord,
   seedRecovery,
   settle,
@@ -235,6 +239,28 @@ test('an aborted restoring mount with its vintage pending commits and announces 
   expect(await root!.evaluate((el) => el.hasAttribute('data-gre-mounted') || el.querySelector('#gre-panels') !== null)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+// Isolate the guard inside the queued announcement. Leaving before the
+// data loads also prevents the announcement from ever being scheduled.
+for (const leave of [false, true]) {
+  const outcome = leave ? 'stays silent after navigation' : 'announces once on the current page';
+  test(`a queued restoration message ${outcome}`, async ({ page }) => {
+    await installRecorder(page);
+    await installTimerWrapper(page, 'restored');
+    await seedRecovery(page, recoveryRecord(gs('GS-1').inputs));
+    await gotoScenario(page);
+    const text = fillCopy('ddd5.10.recoveryRestored', { current: pointer().export_version });
+    await expect(page.locator('#gre-recovery')).toHaveText(text);
+    expect(await isHeld(page)).toBe(true);
+    expect(await recorded(page, 'status')).not.toContain(text);
+    const region = await regionIndex(page, 'status');
+    await clearRecorded(page);
+    if (leave) await leaveToGlossary(page);
+    expect(await releaseHeld(page)).toBe(true);
+    await settle(page);
+    expect(await recordedEntries(page)).toEqual(leave ? [] : [{ role: 'status', region, text, connected: true }]);
+  });
+}
 
 test('resuming from a blocked decision keeps the same #gre-root, skeleton containers, and live regions', async ({ page }) => {
   await installRecorder(page);

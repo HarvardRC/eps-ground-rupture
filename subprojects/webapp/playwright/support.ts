@@ -574,19 +574,25 @@ export async function clearRecorded(page: Page): Promise<void> {
  * but has no `data-gre-mounted` (`mode` 'mount'), or the first zero-delay
  * callback at all (`mode` 'commit', armed for one commit by the caller);
  * every other timer is delegated unchanged and cancellation is honoured.
- * `armAtStart` arms it for the first mount of every document.
+ * At document start, true holds the loading announcement and 'restored'
+ * holds the first callback queued after the restored result is mounted.
  */
-export async function installTimerWrapper(page: Page, armAtStart: boolean): Promise<void> {
-  await page.addInitScript((armedAtStart: boolean) => {
+export async function installTimerWrapper(page: Page, armAtStart: boolean | 'restored'): Promise<void> {
+  await page.addInitScript((armedAtStart: boolean | 'restored') => {
     const w = window as Window;
     const origSet = window.setTimeout.bind(window);
     const origClear = window.clearTimeout.bind(window);
     w.__greOrig = { setTimeout: origSet as typeof setTimeout, clearTimeout: origClear as typeof clearTimeout };
-    let armed: 'mount' | 'commit' | null = armedAtStart ? 'mount' : null;
+    let armed: 'mount' | 'commit' | 'restored' | null =
+      armedAtStart === 'restored' ? 'restored' : armedAtStart ? 'mount' : null;
     let held: { id: number; run: () => void } | null = null;
     let fakeId = -1;
-    const mountWindow = (): boolean => {
+    const shouldHold = (): boolean => {
+      if (armed === 'commit') return true;
       const root = document.getElementById('gre-root');
+      if (armed === 'restored') {
+        return !!root?.hasAttribute('data-gre-mounted') && !!root.querySelector('#gre-recovery')?.textContent;
+      }
       return (
         root !== null &&
         !root.hasAttribute('data-gre-mounted') &&
@@ -596,7 +602,7 @@ export async function installTimerWrapper(page: Page, armAtStart: boolean): Prom
     };
     function wrappedSet(handler: TimerHandler, delay?: number, ...args: unknown[]): number {
       const zero = delay === undefined || Number(delay) <= 0;
-      if (armed !== null && held === null && zero && typeof handler === 'function' && (armed === 'commit' || mountWindow())) {
+      if (armed !== null && held === null && zero && typeof handler === 'function' && shouldHold()) {
         armed = null;
         const id = fakeId--;
         held = { id, run: () => (handler as (...a: unknown[]) => void)(...args) };
