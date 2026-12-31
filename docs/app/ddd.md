@@ -11525,7 +11525,17 @@ verifies consumption/removal once, then leaves and returns through
 instant navigation: no packet re-read or restoration replay, including
 a changed bundle instance in the same document. Abort a restoring mount
 while its manifest or scenario artifact is pending. It must commit or announce
-nothing after abort. Resuming from a blocked decision preserves the
+nothing after abort. For the queued §5.10 restoration message, the
+wrapper of Startup announcement ordering has a third arming: it holds
+the first zero-delay callback scheduled once `#gre-root` has
+`data-gre-mounted` and `#gre-recovery` holds text. With a valid
+recovery record of GS-1's inputs, `#gre-recovery` shows the restoration
+message while the callback is held and the status region has not yet
+received it. Released while the reader stays on the page, the callback
+writes the message once to the status region; released after the
+reader has left by the Glossary nav link, it writes nothing, even on
+the detached status element.
+Resuming from a blocked decision preserves the
 same `#gre-root`, skeleton containers, and two live-region nodes.
 `a11y.spec.ts` exercises these states in the `desktop` project:
 buttons are keyboard-operable, storage errors keep action focus,
