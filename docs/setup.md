@@ -312,7 +312,9 @@ Verified 2026-10-12:
   decimals they are enforced to three.
 - `./gradlew :subprojects:python:pytest` — same suite via the orchestrator
   (Gradle 8.10.2 wrapper; nothing in the build pins a JDK toolchain, and
-  CI installs JDK 21 before every job that runs the wrapper).
+  CI installs JDK 21 before every job that runs the wrapper; since
+  2026-12-23 those jobs also keep Gradle's downloads in the GitHub
+  Actions cache between runs).
 - `poetry run egr-build` — requires all four raw inputs, exits 2 naming any
   that are missing.
 - The companion site, as of 2026-12-23: it builds `--strict` on every

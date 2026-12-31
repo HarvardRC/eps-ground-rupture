@@ -9916,6 +9916,66 @@ section says the wrapper runs on the runner's preinstalled JDK, read
 JDK 21 as set up by that step. Upgrading the wrapper to a release
 that runs on newer JDKs is a separate change. Guided task G-31.
 
+**Gradle download cache (2026-12-23).** The same three jobs —
+`webapp-test`, `webapp-bundle`, and `build` — downloaded, on every
+run, what Gradle fetches for this build. All three downloaded its
+8.10.2 distribution, from `services.gradle.org`, and the node-gradle
+plugin with that plugin's dependencies, from the Gradle Plugin
+Portal, which redirects the requests for the dependencies to Maven
+Central; `webapp-test` and `webapp-bundle` also downloaded the
+archive of the
+[§2](#2-repository-structure-naming-and-toolchain)-pinned Node
+runtime, from `nodejs.org`. Maven Central limits the requests it
+takes from one network address, and GitHub-hosted runners share
+addresses. On 2026-12-23 it answered HTTP 429 (Too Many Requests) in
+two Companion site runs, a push run and the owner's manual deploy.
+Each stopped in `webapp-bundle`'s **Webapp checks** while Gradle
+configured the build, before any check ran, and each passed when its
+failed job was run again.
+
+Each of the three `actions/setup-java` steps therefore sets
+`cache: gradle`. Before the job's first Gradle step it restores two
+entries from the GitHub Actions cache: `~/.gradle/wrapper`, which
+holds the distribution, and `~/.gradle/caches`, which holds the
+plugin, its dependencies, the Node archive, and the jars and
+compiled build scripts Gradle generates. A job that restores both
+asks none of those servers for anything. After a job that succeeded,
+the step saves each entry that did not exist yet; it never replaces
+one. The option also turns on the action's JDK cache, which stores
+nothing while the runner image already carries JDK 21. The keys are
+the action's defaults: the runner's operating system and
+architecture and a hash — of
+`gradle/wrapper/gradle-wrapper.properties` for the first entry, and
+of that file together with every Gradle build and settings file the
+action's default patterns cover (here the `*.gradle.kts` files) for
+the second — with no fallback key, so a change to one of those files
+starts the affected entry empty.
+
+A run can read the entries saved by runs on its own branch or pull
+request, on its pull request's base branch, and on `main`; the base
+branch cannot read a pull request's entries. GitHub removes an entry
+that nothing has read for seven days, and the least recently read
+entries when the repository's caches pass 10 GB. A run that can read
+no entry for its key downloads again what that entry would have
+held, and can still meet a 429: a pull request's first run after
+such a change; the push run after its merge; and, once an entry has
+been removed, each new pull request until a push run or a manual run
+on the base branch saves it again. A change to a build file alone
+leaves the distribution's entry in place. Running the failed jobs
+again is the remedy
+([How to deploy](../../subprojects/mkdocs/DEPLOY.md#how-to-deploy)).
+An entry is never replaced, so a damaged one has to be deleted by
+hand, under Actions → Caches in the repository, where these entries'
+names begin `setup-java-`; the next run saves a new one.
+
+Where this section speaks of the download of the Node runtime, read:
+from `nodejs.org`, or from the restored cache when it holds the
+archive. The npm packages, the Python packages, and the pinned data
+vintage are not cached, and every run still downloads them.
+Resolving the plugin's dependencies from a mirror of Maven Central
+is a separate change. Guided task G-36 of the
+[Guided explorer: implementation plan and execution record](guided-journey-ip.md).
+
 **Required checks.** Blocking a merge is a repository setting, not
 workflow text. The owner's ruleset on `main` and the release branch
 (Branches, above; `dev-v.0.5.x` joins it when that branch is created) —
