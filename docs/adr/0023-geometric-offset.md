@@ -7,9 +7,11 @@
 
 ## Context
 
-[Kristen’s reply](../../notes/research-group-questions.md) distinguishes
-the intended field estimate from the fitted lines that describe the
-simulations. Inverting a fitted line could give nonzero slip at zero
+[Kristen’s reply](../../notes/research-group-questions.md) says that the
+geometric relationship was what was originally intended and is the
+easiest to use in field investigations. It is the project’s own reading
+that the fitted lines describe the simulations and are not the field
+estimate. Inverting a fitted line could give nonzero slip at zero
 offset. The small numerical difference at 1 m and 70° matters less
 than making the estimate match the stated physical assumption.
 
@@ -31,9 +33,8 @@ offset can overestimate slip. Direct entry of slip stays unchanged.
   the fitted line, so one site would give two answers.
 - **Use geometry in both Explorer pages and their downloads**, leaving
   the slip-regression dashboard as a description of the data. This is
-  the decision proposed above. Using geometry follows the research
-  group’s December answer; keeping the dashboard is the project’s own
-  proposal.
+  the decision proposed above. Using geometry follows Kristen’s
+  December reply; keeping the dashboard is the project’s own proposal.
 
 ## Consequences
 

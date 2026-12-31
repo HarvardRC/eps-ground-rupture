@@ -856,10 +856,10 @@ work.
 
 **Status, 2026-12-23.** The [December reply and archive comparison](../../notes/research-group-questions.md#what-needs-an-answer-and-when)
 close the inventory follow-up. The 210 randomized and 9 alternating
-runs are deliberately limited case studies. Kristen confirmed there
-are no additional runs of these profiles and no resources to expand
-the study. The rationale for each individual angle remains unspecified.
-Keep the actual combinations and existing choice of controls.
+runs are deliberately limited case studies. Kristen confirmed that no
+further simulations of these profiles were run. The rationale for each
+individual angle remains unspecified. Keep the actual combinations and
+existing choice of controls.
 
 ## References
 

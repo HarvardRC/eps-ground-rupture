@@ -81,7 +81,7 @@ follow-ups below.
    Kristen adds, citing Andersonian tectonics, that thrust and reverse
    faults usually form near 30°, the orientation in which rock
    fractures most easily under the stress field, and that steeper and
-   shallower ones occur where rock type, strength and friction differ.
+   shallower ones can occur where rock type, strength and friction differ.
 5. **Limited profiles (question 8).** The 210 randomized and 9 alternating
    runs are illustrative case studies. Both use dense sediment 10 m deep.
    The first spans all seven angles and the second only 20°, 40° and 60°.
@@ -111,14 +111,14 @@ case study. Keep the published sources for the course.
 | 3 | Kern County comparison with real measurements | Answered 2026-11-06: deferred past the MVP (PDD D-49) |
 | 4 | Reliability at small fault movements | Answered 2026-11-06: 0.5 m warning kept, text supplied (PDD D-4) |
 | 5 | Correction to scarp-slope measurements | Answered 2026-11-06: corrected; one confirmation still needed (PDD D-5) |
-| 6 | Meaning of negative scarp heights | Answered 2026-11-06: particle-scale resolution effect (PDD D-46). 2026-12-23: December reply — the note may stay; Kristen asks to be told of significant negative heights at larger slip. The project keeps the values and rechecks larger slips on data updates. Still open, for the wording review (OA-4): whether the note covers the larger negative heights, and what causes them. |
+| 6 | Meaning of negative scarp heights | Answered 2026-11-06: particle-scale resolution effect (PDD D-46). 2026-12-23: December reply — the note may stay; Kristen asks to be told of significant negative heights at larger slip. The project keeps the values and rechecks larger slips on data updates. Still open, for the wording review (OA-4): whether the note covers the larger negative heights, and what causes them. Also open since 2026-12-31: which particle size to quote; the paper gives 0.025 to 0.06625 m. |
 | 7 | Weak / Moderate / Strong in different models | Answered 2026-11-06: parameter tables supplied |
-| 8 | Layered sediment names and model availability | Arrangements answered 2026-11-06; 0.4.0 availability wording follows question 1/OA-4; additional models and guidance follow after 0.4.0 (disposition 2026-11-14 below). 2026-12-23: December reply — case studies confirmed; no additional runs exist for these profiles. |
+| 8 | Layered sediment names and model availability | Arrangements answered 2026-11-06; 0.4.0 availability wording follows question 1/OA-4; additional models and guidance follow after 0.4.0 (disposition 2026-11-14 below). 2026-12-23: December reply — case studies confirmed; no further simulations of these profiles were run. |
 | 9 | Explanation of a raised ridge | Answered 2026-11-06: pressure ridge, additional uplift (Us − Ud) |
 | 10 | Scientific accuracy of the sample stories | Part of question 1; no reply yet (2026-11-06) |
 | 11 | Additional uplift as another result | Answered 2026-11-06: yes — still a later feature (PDD D-20) |
 | 12 | Animations and other supporting material | Answered 2026-11-06: full collection, rights confirmed in writing. 2026-12-23: December reply — DesignSafe sources supplied. |
-| 13 | Surface-offset conversion for several angles | Answered 2026-11-06: approved (PDD D-3). 2026-12-23: December reply — use geometry at each dip (PDD D-57). |
+| 13 | Surface-offset conversion for several angles | Answered 2026-11-06: approved (PDD D-3). 2026-12-23: December reply — geometry is what was intended; the project proposes it at each dip (PDD D-57). |
 | 14 | Which real measurements to show alongside results | The group will circle back (2026-11-06); no longer gates the release since 2026-11-09 (PDD D-53). 2026-12-23: December reply — flag SURE displacement separately; broader selection remains open. |
 
 The minimum viable product (**MVP**) is the initial agreed feature
@@ -386,6 +386,12 @@ larger heights. That question stays open and goes to the wording
 review (OA-4) with the note. See
 [Kristen Chiama’s December reply, recorded 2026-12-23](#kristen-chiamas-december-reply-recorded-2026-12-23).
 
+**Open since 2026-12-31: which particle size to quote.** The answer of
+2026-11-06 describes values of −0.02 m as the size of the model's
+particles. The paper gives particle sizes of 0.025 to 0.06625 m, and
+the site's slip regression page now quotes that range. The question
+goes to the wording review (OA-4).
+
 ## 7. Does “Strong” mean the same thing in uniform and layered sediment?
 
 **Reference: wording audit, entry 9; [review record][audit].**
@@ -505,8 +511,8 @@ add release gates or defer the existing OA-4 review of the wording
 that will ship in 0.4.0.
 
 **December answer, recorded 2026-12-23.** The archive check is
-complete and Kristen confirmed that these are case studies. No other
-simulations of these two profiles exist. The experiment-design
+complete and Kristen confirmed that these are case studies. No further
+simulations of these two profiles were run. The experiment-design
 questions remain open for future research.
 
 ## 9. How should we explain the extra height of a raised ridge?
@@ -667,7 +673,9 @@ Recorded as PDD D-3, Decided 2026-11-06; no behavior changes.
 
 **December answer, recorded 2026-12-23.** The conversion shipped at
 that time inverted a fitted line, not the geometric relation that the
-answer above names. The December answer recommends the geometry.
+answer above names. The December answer says that the geometric
+relationship was what was originally intended and is the easiest to
+use in field investigations.
 See
 [Kristen Chiama’s December reply, recorded 2026-12-23](#kristen-chiamas-december-reply-recorded-2026-12-23)
 and [PDD D-57][decisions] (Offset conversion and field interpretation

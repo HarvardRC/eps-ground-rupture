@@ -536,13 +536,18 @@ drills, is retired: the drills run against a stub `gh` instead.
   sign-off), naming the approved texts, the `data_tag`, and the
   `app.js` and `app.css` SHA-256s; a later change to any of them needs
   a new record.
-  [Kristen’s December reply](research-group-questions.md) recommends
-  the geometric offset rule and answers on dip terminology, the SURE
-  comparison label and the availability of the two case studies. It
-  allows keeping the negative-height note but does not say whether the
-  note covers the larger negative heights, or what causes them. She
-  still needs to check the language. Include these edits and that open
-  question in the next wording review.
+  [Kristen’s December reply](research-group-questions.md) says that
+  the geometric relationship was what was originally intended and is
+  the easiest to use in field investigations. It also answers on dip
+  terminology, the SURE comparison label and the availability of the
+  two case studies. It allows keeping the negative-height note but
+  does not say whether the note covers the larger negative heights, or
+  what causes them. She still needs to check the language. Include
+  these edits and that open question in the next wording review. Open
+  since 2026-12-31, for the same review: which particle size to quote.
+  See
+  [briefing question 6](research-group-questions.md#6-what-should-a-reader-understand-from-a-negative-scarp-height)
+  (What should a reader understand from a negative scarp height?).
   The owner chose to include the unlisted course for review in
   0.4.1 with a notice and disclaimer. Also check the
   [course review inventory](../docs/app/morphology-review.md) and
