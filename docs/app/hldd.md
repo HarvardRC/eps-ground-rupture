@@ -151,10 +151,10 @@ approves it, incorporating any amendments agreed during review.
 |---|---|---|
 | [ADR-0010](../adr/0010-native-client-side-scenario-app.md) | **Application platform and site integration.** Build the scenario page as a client-side application within the existing MkDocs site. Filtering and calculations run in the browser, without a backend or browser-based Python runtime. Reuse existing dashboards through links and use static pages for educational and contact content. | [§4.1 Native client-side application](#41-native-client-side-application-adr-0010), [§4.2 Surface map](#42-surface-map-adr-0010), [§6 Application architecture](#6-application-architecture), [§6.1 Failure honesty](#61-failure-honesty-adr-0010) |
 | [ADR-0011](../adr/0011-webapp-toolchain.md) | **Language and build tools.** Use TypeScript and esbuild, without an application framework. Draw charts using SVG. Add a Gradle subproject to build and test the application. CI builds the application bundle; it is never committed. | [§4.3 Language, toolchain, and repository structure](#43-language-toolchain-and-repository-structure-adr-0011), [§9 Testing and release architecture](#9-testing-and-release-architecture) |
-| [ADR-0012](../adr/0012-product-data-exports.md) | **Data supplied by the pipeline.** Export simulation records, field measurements, conversion coefficients, reference results for testing, and a media index for the later education pages and animation offers. The application does not load the existing Tableau-oriented `dem.csv` file. | [§5.1 Application data exports](#51-application-data-exports-adr-0012), [§5.5 Field-data export](#55-field-data-export-adr-0012), [§6.2 Media architecture](#62-media-architecture-adr-0012) |
+| [ADR-0012](../adr/0012-product-data-exports.md) | **Data supplied by the pipeline.** Export simulation records, field measurements, historical regression coefficients, reference results for testing, and a media index for the later education pages and animation offers. The application does not load the existing Tableau-oriented `dem.csv` file. | [§5.1 Application data exports](#51-application-data-exports-adr-0012), [§5.5 Field-data export](#55-field-data-export-adr-0012), [§6.2 Media architecture](#62-media-architecture-adr-0012) |
 | [ADR-0013](../adr/0013-row-level-scenario-artifact.md), amended by [ADR-0018](../adr/0018-manifest-defined-stage-count.md) | **Simulation-data organization and calculation.** The browser receives the individual recorded stages of the simulations, not just precomputed counts or summary statistics. Site conditions are stored once per simulation trial; measurements are stored for each recorded stage, grouped by measurement rather than by record. When a user changes the scenario, the browser selects the matching records and calculates their counts, percentiles, and other statistics. | [§5.2 Simulation data organization](#52-simulation-data-organization-adr-0013), [§5.3 Records rather than precomputed summaries](#53-records-rather-than-precomputed-summaries-adr-0013), [§7.1 Performance estimates and verification](#71-performance-estimates-and-verification) |
 | [ADR-0014](../adr/0014-committed-content-hashed-artifacts.md), amended by [ADR-0019](../adr/0019-release-based-data-identity.md) | **Data publication and versioning.** Store the application data files as GitHub release assets; commit only a pointer manifest that selects a published data release and its exact asset checksums. Publish compressed simulation data and use filenames that change when file content changes. Deploy only the pinned data vintage; retain earlier vintages as release assets. Derived data keeps its source terms: it never enters the repository, and each release carries it as a data asset. | [§5.4 Pinned, versioned artifacts](#54-pinned-versioned-artifacts-adr-0014), [§7.3 Delivery and caching](#73-delivery-and-caching) |
-| [ADR-0015](../adr/0015-golden-scenario-parity.md) | **Data and calculation verification.** Verify two things separately: that the exported application data preserves the pipeline's approved records and values, and that the application's filtering and statistics reproduce independently calculated pipeline results for predefined test scenarios. The pipeline also supplies the surface-offset-to-slip conversion coefficients, so the application does not maintain a separate copy of those numbers. | [§5.6 Reference results and verification](#56-reference-results-and-verification-adr-0015), [§5.7 Conversion coefficients](#57-conversion-coefficients-adr-0015), [§9 Testing and release architecture](#9-testing-and-release-architecture) |
+| [ADR-0015](../adr/0015-golden-scenario-parity.md) | **Data and calculation verification.** Verify two things separately: that the exported application data preserves the pipeline's approved records and values, and that the application's filtering and statistics reproduce independently calculated pipeline results for predefined test scenarios. [ADR-0023](../adr/0023-geometric-offset.md) uses fault geometry to estimate slip. Python independently checks that calculation. | [§5.6 Reference results and verification](#56-reference-results-and-verification-adr-0015), [§5.7 Conversion coefficients](#57-conversion-coefficients-adr-0015), [§9 Testing and release architecture](#9-testing-and-release-architecture) |
 | [ADR-0016](../adr/0016-performance-reference-environment.md) | **Performance reference environment.** Measure the performance budgets on an AWS virtual machine of fixed specification, defined by a Terraform configuration in the repository: each measurement run creates it if it does not exist, runs against the locally built site, and destroys it when the run succeeds. Each time budget is judged at the 95th percentile of 30 measured runs. | [Performance budgets](#performance-budgets), [§7.1 Performance estimates and verification](#71-performance-estimates-and-verification) |
 | [ADR-0017](../adr/0017-unadvertised-prototype-before-public-release.md) | **Prototype before public release.** Deploy the application first as an unadvertised prototype — no navigation entry, excluded from site search and the sitemap, marked as a prototype, with the licensing decision deferred and the current licensing stated as an assumption — so the research group can review it; approvals, the D-10 text and the licensing decision are required at activation and at the first software release, not at the prototype deployment. Its amendment of 2026-11-01 deploys the prototype by the owner's manual runs of the site workflow on the development branch, `dev-v.0.4.x`, until the release sequence begins; pushes deploy only from `main`, which alone deploys after the first release. Its amendment of 2026-11-12 drops the pre-release deploy stop (OA-21 retired unexecuted), makes the listed explorer public before the release, and defers the scenario page's activation past v0.4.0. | [Static hosting](#static-hosting), [Licensing and media permissions](#licensing-and-media-permissions), [§9 Testing and release architecture](#9-testing-and-release-architecture) |
 | [ADR-0018](../adr/0018-manifest-defined-stage-count.md) | **Uniform stage count per vintage.** The manifest records a measured count N shared by every trial, and queries use N as their stride. Schema 1 requires at least two stages per trial; the current dataset's 101 stages remain a completeness check, not a universal format constant. | [§5.2 Simulation data organization](#52-simulation-data-organization-adr-0013), [§5.3 Records rather than precomputed summaries](#53-records-rather-than-precomputed-summaries-adr-0013) |
@@ -503,8 +503,7 @@ The pipeline is extended to produce the exports listed in
 - simulation records, one for each recorded stage of each simulation
   trial, organized for browser filtering and calculation;
 - field measurements for comparison with simulation results;
-- coefficients for converting an anticipated vertical surface offset
-  into fault slip at depth;
+- fitted coefficients for reproducing the historical comparison;
 - full-precision reference counts and statistics for predefined test
   scenarios, the golden scenarios of the PDD; and
 - a media index identifying available animations and photographs, their
@@ -916,7 +915,7 @@ permissions; it does not require a research-data query.
 |---|---|---|---|
 | **Scenario artifact** | Individual simulation records, organized to avoid repeating trial-level site conditions, together with its artifact manifest — the metadata describing how to read them ([§5.2](#52-simulation-data-organization-adr-0013)). | Browser application. | Approximately 3.1–3.8 MB before compression for the stage arrays alone; the trial table, dictionaries, and artifact manifest add to the total (size accounting: §5.2). |
 | **Field export** | Measurements from past earthquakes, with normalized event names, source-specific measurement definitions, and provenance. | Browser field overlays and the Kern County worked example. | Tens of kilobytes. |
-| **Regression export** | Per-dip coefficients for converting anticipated vertical surface offset into fault slip at depth. | Browser conversion assist. | Less than 1 KB. |
+| **Regression export** | Per-dip fits of vertical displacement against slip. | Historical checks of the published data-v1 calculation. | Less than 1 KB. |
 | **Reference results** | Expected selections (record identities with their scarp-type classes, or an exact comparison signature covering both, such as a checksum of them; [§5.6](#56-reference-results-and-verification-adr-0015)), offset-mode converted windows and range flags, counts, and statistics for the eight golden scenarios, GS-0–GS-7, at full calculation precision. | Automated comparison tests and acceptance checks; not required by the browser during normal use. | Tens of kilobytes. |
 | **Media index (P2)** | Available animations and photographs, including scarp type, attribution, captions, and permission status. The index does not contain the media files themselves. | Educational pages and scenario-linked animation offers. | Less than 10 KB. |
 
@@ -1072,7 +1071,7 @@ The application receives individual simulation records and calculates
 results for the selected scenario in the browser. It does not rely on
 a table of precomputed answers for every possible scenario.
 
-The pipeline supplies conversion coefficients and descriptive metadata,
+The pipeline supplies descriptive metadata,
 such as column ranges, alongside the simulation records. These do not
 replace the records needed for filtering, statistics, and downloads.
 
@@ -1514,8 +1513,11 @@ For each scenario, the reference results include:
   [FR-O2](prd.md#fr-o2-summary-statistics) (Summary statistics).
 
 The pipeline writes these results at full calculation precision into
-the versioned reference-results export. The manifests identify the
-scenario artifact and reference results that belong together.
+the versioned reference-results export. Its data-v1 offset example
+uses the historical fit. For the current [geometric estimate](#57-conversion-coefficients-adr-0015),
+Python separately computes the same scenario using the same records.
+Tests check the scenario inputs and data checksum before comparing
+the two implementations.
 
 #### Compare the application with the references
 
@@ -1584,38 +1586,13 @@ References:
 
 ### 5.7 Conversion coefficients (ADR-0015)
 
-The offset-to-slip assist uses the pipeline's exported regression
-relationship for each selected fault dip. The application does not
-maintain a separate, manually copied set of coefficients.
-
-This is the relationship already presented by the project's dashboards
-and tested in `test_regression_views.py`. For example, the currently
-tested slopes are 0.5021 at 30° and 0.6453 at 40°.
-
-#### Regression export
-
-For each modeled fault dip, the regression export identifies:
-
-- the fault dip;
-- the coefficients required by the approved relationship;
-- the equation's direction: which quantity is expressed as a function
-  of which;
-- the quantities and units used;
-- whether the relationship includes an intercept or is constrained
-  through zero; and
-- the relationship's source and version.
-
-The DDD specifies the equation and how the application uses it to
-convert anticipated vertical surface offset into fault slip at depth.
-It must reproduce the pipeline's approved relationship rather than
-derive a new conversion.
-
-The application applies the relationship according to the PDD's
-multi-dip conversion rule
-([PDD §3.6](pdd.md#36-multi-dip-conversion-rule-d-3-proposed)).
-Conversion results and out-of-range behavior are covered by the
-reference comparisons described in
-[§5.6](#56-reference-results-and-verification-adr-0015).
+[ADR-0023](../adr/0023-geometric-offset.md) changes the Explorer
+calculation. Both views convert offset locally for each dip, using the
+same geometry for coverage, matching and downloads. The regression
+export remains part of the published data and historical verification.
+It has no role in loading, restoring or reviewing a scenario. The
+reference comparisons in [§5.6](#56-reference-results-and-verification-adr-0015)
+use a separate geometric reference for the offset scenario.
 
 #### Other pipeline-supplied values
 
@@ -2031,7 +2008,7 @@ intended to meet it, and the evidence still required.
 
 | Budget | Architectural approach | Estimate and required verification |
 |---|---|---|
-| Initial application data ≤ 4 MB compressed | Compact simulation records, pre-compressed before publication, with small metadata and coefficient files. | Candidate scenario encodings have measured compressed sizes of approximately 0.84–1.07 MB. Measure the complete selected export, including its metadata and supporting runtime data. |
+| Initial application data ≤ 4 MB compressed | Compact simulation records, pre-compressed before publication, with a small manifest. | Candidate scenario encodings have measured compressed sizes of approximately 0.84–1.07 MB. Measure the complete selected export, including its metadata and supporting runtime data. |
 | First meaningful render ≤ 2.0 seconds with an empty cache at 10 Mbps | Load a small application bundle and compressed data; decode the data; calculate the initial scenario; render its first measurement panel and statistics. | Approximately 1.0–1.25 MB of total initial resources would require roughly 0.8–1.0 seconds of transfer at the nominal connection rate, excluding latency and processing. End-to-end compliance is not yet established. |
 | Repeat-visit render ≤ 1.0 second with a warm cache | Reuse previously downloaded application and data files where the browser cache permits. | Measure loading, decompression, initialization, calculation, and rendering on a repeat visit. Cached downloads do not eliminate these processing costs. |
 | Scenario change → updated results ≤ 200 ms at the 95th percentile | Filter compact arrays, calculate the selected statistics, and update only the affected displays. | Measure the complete update, including percentile calculation, diagnostics where applicable, and rendering. Include the full-ensemble scenario and other representative workloads. |
@@ -2039,8 +2016,9 @@ intended to meet it, and the evidence still required.
 #### What the payload measurement includes
 
 The data budget includes all data required to produce the initial
-scenario result: the scenario artifact, artifact manifest, regression
-export, and any other data loaded initially.
+scenario result, including the scenario artifact, its manifest and
+any other data loaded initially. The browser never requests the
+regression export.
 
 The end-to-end loading measurement also includes the page, application
 JavaScript, stylesheets, and other resources needed to display that
@@ -2445,7 +2423,7 @@ answers.
 
 The tests evaluate every golden scenario
 ([PDD §10.2](pdd.md#102-golden-scenarios) Golden scenarios) using the
-pinned scenario artifact and reference-results export. Following the
+pinned simulation records and the [paired Python references](#56-reference-results-and-verification-adr-0015). Following the
 comparison rules of
 [§5.6](#56-reference-results-and-verification-adr-0015), they compare:
 
@@ -2867,7 +2845,8 @@ The ten decisions supporting this design are:
 - **[ADR-0015](../adr/0015-golden-scenario-parity.md):**
   export-integrity checks, independently calculated Python reference
   results, application calculation-parity tests, and the
-  pipeline-supplied offset-to-slip conversion coefficients.
+  historical coefficient checks. The current offset rule follows
+  [ADR-0023](../adr/0023-geometric-offset.md).
 - **[ADR-0016](../adr/0016-performance-reference-environment.md):**
   the performance reference environment, an AWS virtual machine of
   fixed specification defined by Terraform, and the judging of each

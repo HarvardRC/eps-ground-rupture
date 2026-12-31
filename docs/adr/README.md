@@ -35,10 +35,10 @@ old number to its fate. The originals remain in git history.
 | [0009](0009-github-pages-hosting.md)                  | GitHub Pages (via Actions) as site hosting   | Accepted |
 | [0010](0010-native-client-side-scenario-app.md)       | Ground Rupture Explorer: native client-side app; surface map | Accepted |
 | [0011](0011-webapp-toolchain.md)                      | Webapp toolchain — TypeScript + esbuild, no framework, SVG charts | Accepted |
-| [0012](0012-product-data-exports.md)                  | Purpose-built product exports feed the scenario app | Accepted |
+| [0012](0012-product-data-exports.md)                  | Purpose-built product exports feed the scenario app | Accepted; amended by [0023](0023-geometric-offset.md) (proposed) |
 | [0013](0013-row-level-scenario-artifact.md)           | Row-level, trial-major columnar scenario artifact | Accepted; amended by [0018](0018-manifest-defined-stage-count.md) |
 | [0014](0014-committed-content-hashed-artifacts.md)    | Product artifacts in release assets, pinned by a committed manifest | Accepted; amended by [0019](0019-release-based-data-identity.md) |
-| [0015](0015-golden-scenario-parity.md)                | Golden-scenario references; pipeline↔client parity harness | Accepted |
+| [0015](0015-golden-scenario-parity.md)                | Golden-scenario references; pipeline↔client parity harness | Accepted; amended by [0023](0023-geometric-offset.md) (proposed) |
 | [0016](0016-performance-reference-environment.md)     | Performance reference environment — an on-demand AWS VM defined by Terraform | Accepted |
 | [0017](0017-unadvertised-prototype-before-public-release.md) | An unadvertised prototype deployment precedes the public release | Accepted |
 | [0018](0018-manifest-defined-stage-count.md)          | Manifest-defined uniform stage count | Accepted; amends [0013](0013-row-level-scenario-artifact.md) |
@@ -46,11 +46,12 @@ old number to its fate. The originals remain in git history.
 | [0020](0020-parallel-guided-explorer.md) | Parallel guided explorer over the shared scientific core | Decided for implementation candidate, 2026-11-04; owner review pending |
 | [0021](0021-sediment-profile-coverage.md) | Explaining sediment-profile coverage and contribution | Accepted; 0.4.0 uses 1F + 2B |
 | [0022](0022-scarp-animation-examples.md) | Which part of a simulation illustrates a scarp shape? | Accepted for unlisted review in 0.4.1 |
+| [0023](0023-geometric-offset.md) | Estimate slip from fault geometry | Proposed, 2026-12-23; amends [0012](0012-product-data-exports.md) and [0015](0015-golden-scenario-parity.md) when accepted |
 | [—](dead-ends.md)                                     | **Dead ends** — the retired 2026-05/06 architecture, as one story | Retrospective |
 
 ## Adding a new ADR
 
-1. Pick the next number (`0023` is next).
+1. Pick the next number (`0024` is next).
 2. Filename: `NNNN-short-kebab-title.md`.
 3. Copy the structure of an existing ADR (or use MADR's template).
 4. Add a row to this index.

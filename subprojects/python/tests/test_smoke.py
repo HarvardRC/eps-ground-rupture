@@ -19,6 +19,21 @@ def test_repo_paths_exist():
     assert config.DATA_DIR.is_dir()
 
 
+def test_negative_scarp_heights_at_larger_slips_for_review():
+    """The project's 0.5 m review trigger leaves the physical interpretation open."""
+    path = config.RAW_DIR / io.DEM_NAME
+    if not path.is_file():
+        pytest.skip(f"{path.name} not present in this checkout")
+    dem = pd.read_csv(path, usecols=["Trial", "Slip", "Scarp_Height"])
+    flagged = dem[(dem["Scarp_Height"] < 0) & (dem["Slip"] >= 0.5)]
+    if not flagged.empty:
+        pytest.fail(
+            f"{len(flagged)} negative scarp heights at slip >= 0.5 m in {path.name}. "
+            "Retain these measurements and refer them to the research group for review. "
+            "Slip and height are in metres.\n" + flagged.to_string(index=False)
+        )
+
+
 def test_sure_loader_strips_bom_and_returns_frame():
     """The SURE CSV ships with a UTF-8 BOM on `IdE`; load_sure must strip it."""
     if not (config.RAW_DIR / "SURE.csv").is_file():

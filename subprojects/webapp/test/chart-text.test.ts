@@ -144,7 +144,7 @@ describe('fieldTableSpec', () => {
     groups: [
       { source: 'FDHI', sourceQuantity: 'fzw_central_meters', label: 'FDHI fault-zone width' },
       { source: 'Kern', sourceQuantity: 'DZW', label: 'Kern County deformation-zone width' },
-      { source: 'SURE', sourceQuantity: 'FNC', label: 'SURE fault-normal component' },
+      { source: 'SURE', sourceQuantity: 'FNC', label: 'SURE fault-normal horizontal component' },
     ],
     limitedComparison: ' (limited comparison)',
   };
@@ -167,7 +167,7 @@ describe('fieldTableSpec', () => {
         ['FDHI fault-zone width', 'Zeta (M 6.5)', '12.0'],
         ['FDHI fault-zone width', 'alpha (M 7.1)', '12.0'],
         ['Kern County deformation-zone width', 'Kern County', '4.0'],
-        ['SURE fault-normal component (limited comparison)', 'Napa (M 6)', '3.3'],
+        ['SURE fault-normal horizontal component (limited comparison)', 'Napa (M 6)', '3.3'],
       ],
     );
     assert.ok(table.rows.every((r) => r.header === null));

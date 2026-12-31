@@ -1,8 +1,7 @@
 // Isolated entry for the guided /explore/ candidate. The legacy entry is
 // deliberately not imported: it owns a different navigation lifecycle.
-import { loadRegression, loadVintage } from '../decode/decode';
+import { loadVintage } from '../decode/decode';
 import { LoadError } from '../decode/load-error';
-import type { Regression } from '../decode/fields';
 import { mountExplorer } from './app';
 import { SESSION_KEY } from './session';
 
@@ -73,17 +72,7 @@ async function start(mount: Mount, tag: HTMLScriptElement): Promise<void> {
     const manifestUrl = new URL(manifest, tag.src);
     const vintage = await loadVintage(manifestUrl, { exportVersion: dataVersion, schemaVersions: [1] });
     if (!alive()) return;
-    let regression: Promise<Regression> | null = null;
-    const regressionUrl = new URL(vintage.manifest.files.regressionExport, manifestUrl);
-    const getRegression = (): Promise<Regression> => {
-      if (regression === null) {
-        const pending = loadRegression(regressionUrl, vintage.manifest.exportVersion);
-        regression = pending;
-        pending.catch(() => { if (regression === pending) regression = null; });
-      }
-      return regression;
-    };
-    mountExplorer(root, { vintage, stamps: { softwareVersion, dataVersion }, loadRegression: getRegression, signal: abort.signal, storage: tabStorage() });
+    mountExplorer(root, { vintage, stamps: { softwareVersion, dataVersion }, signal: abort.signal, storage: tabStorage() });
   } catch (error) {
     if (!alive()) return;
     console.error('Guided explorer startup:', error);

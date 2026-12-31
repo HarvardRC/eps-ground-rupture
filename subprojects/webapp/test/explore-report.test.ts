@@ -72,12 +72,12 @@ let large: Vintage;
 
 before(async () => {
   large = await decodeFixture(await buildFixture(stageCountSpec(102)));
-  full = computeResult(large, defaultScenario(large.manifest), 1, null);
-  empty = computeResult(large, { ...defaultScenario(large.manifest), scarpClass: [] }, 2, null);
-  noValid = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '0' } }, 4, null);
+  full = computeResult(large, defaultScenario(large.manifest), 1);
+  empty = computeResult(large, { ...defaultScenario(large.manifest), scarpClass: [] }, 2);
+  noValid = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '0' } }, 4);
   const small: Vintage = await decodeFixture(await buildFixture(stageCountSpec(12)));
   const scenario: Scenario = { ...defaultScenario(small.manifest), faultDip: [30] };
-  mixed = computeResult(small, scenario, 3, null);
+  mixed = computeResult(small, scenario, 3);
 });
 
 // --------------------------------------------------------------------
@@ -193,7 +193,7 @@ describe('report: the .docx part set (§13.4)', () => {
 
   test('the XML parts are deterministic; only the rasterizer sees the charts, at their CSS size', async () => {
     // A result computed afresh from the same vintage and scenario gives the same document.
-    const again = computeResult(large, defaultScenario(large.manifest), 9, null);
+    const again = computeResult(large, defaultScenario(large.manifest), 9);
     assert.notEqual(again, full);
     assert.equal(documentXml(again, STAMPS, new Date(AT.getTime())), documentXml(full, STAMPS, AT));
     const { rasterize, calls } = recording();
@@ -225,7 +225,7 @@ describe('report: the document (§13.2, §13.3)', () => {
 
   test('the scenario table: the summary\u2019s seven conditions, labelled, in their own words, the label column shaded', async () => {
     const small = await decodeFixture(await buildFixture(stageCountSpec(12)));
-    const narrowed = computeResult(small, { ...defaultScenario(small.manifest), faultDip: [30, 70], depth: [10], density: ['Medium'], window: { mode: 'slip', min: '0.5', max: '2' }, population: 'one_state_per_trial' }, 5, null);
+    const narrowed = computeResult(small, { ...defaultScenario(small.manifest), faultDip: [30, 70], depth: [10], density: ['Medium'], window: { mode: 'slip', min: '0.5', max: '2' }, population: 'one_state_per_trial' }, 5);
     const rows = scenarioRows(narrowed);
     // The guided page's own condition names (§13.2 item 1), the movement row named for the mode.
     assert.deepEqual(rows.map(([label]) => label), ['Fault angle', 'Sediment strength and structure', 'Sediment depth', 'Sediment density', 'Fault slip', 'Simulation stages', 'Scarp types']);
@@ -445,7 +445,7 @@ describe('report: the guided archive (§13.1, §13.5, §13.6)', () => {
   });
 
   test('adopted caveats and labels survive both a complete archive and report fallback', async () => {
-    const lowSlip = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '1' } }, 10, null);
+    const lowSlip = computeResult(large, { ...defaultScenario(large.manifest), window: { mode: 'slip', min: '0', max: '1' } }, 10);
     const decided = 'Low-slip measurements may be less reliable. Below 0.5 m of fault slip, surface deformation can be difficult to distinguish from model roughness. These values are shown, but interpret them with caution.';
     assert.ok(reportCharts(lowSlip).length > 0, 'the failing rasterizer is reached');
     for (const rasterize of [recording().rasterize, async () => { throw new Error('no canvas'); }]) {

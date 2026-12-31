@@ -187,7 +187,6 @@ const FAILURE_KEYS = {
   reasonSchemaVersion: 'ddd5.10.reasonSchemaVersion',
   reasonDataVersion: 'ddd5.10.reasonDataVersion',
   reasonMissingAttribute: 'ddd5.10.reasonMissingAttribute',
-  reasonCoefficients: 'ddd5.10.reasonCoefficients',
   reasonInternal: 'ddd5.10.reasonInternal',
   loadFailed: 'ddd5.10.recoveryLoadFailed',
   saveFailed: 'ddd5.10.recoverySaveFailed',
@@ -350,18 +349,15 @@ export interface UnavailableFailure {
   /**
    * The failed step when the error alone does not name its row:
    * `'attributes'` for a missing or empty `data-*` attribute of
-   * `#gre-app` (T-50); `'regression'` for the regression-export request
-   * of an accepted offset-mode Scenario, which takes its row whatever the
-   * error. Otherwise the row follows the error: each `LoadError` kind its
+   * `#gre-app` (T-50). Otherwise the row follows the error, each `LoadError` kind its
    * own, any other throw and a routed `window` error the internal one.
    */
-  readonly step?: 'attributes' | 'regression';
+  readonly step?: 'attributes';
 }
 
 /** The `{reason}` of a failure (§5.10 table), as a registry key with its slot values. */
 export function unavailableReason(failure: UnavailableFailure): NoticeRef {
   if (failure.step === 'attributes') return { key: FAILURE_KEYS.reasonMissingAttribute, slots: {} };
-  if (failure.step === 'regression') return { key: FAILURE_KEYS.reasonCoefficients, slots: {} };
   const error = failure.error;
   if (error instanceof LoadError) {
     if (error.kind === 'data-version') {
@@ -473,7 +469,7 @@ function savedSummary(doc: Document, summary: string): HTMLElement {
 
 /** A message `#gre-recovery` shows (§5.10, Reload recovery presentation and startup table). */
 export type RecoveryMessage =
-  /** A field-export failure while the overlay is on, or the accepted offset Scenario's failed regression load. */
+  /** A field-export failure while the overlay is on. */
   | { readonly kind: 'load-failed' }
   /** The save or its exact read-back failed. */
   | { readonly kind: 'save-failed' }

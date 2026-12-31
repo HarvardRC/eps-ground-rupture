@@ -1569,7 +1569,7 @@ them is the unavailable state, never a guess.
 | `trials` | array | Exactly `counts.trials` pipeline `Trial` strings (currently 3,434), in `trial_id` order — selection identities and downloads name trials by these strings, never by position alone. |
 | `stage_spacing` | object | Record {`min`, `max`, `mean`} in metres: consecutive within-trial slip differences — drafting measurement 0.0468 / 0.0565 / 0.0501 m on the [§3.1](#31-scenario-artifact-binary-layout) input, reproduced by every export run (T-11). This is the simulation spacing that [PDD §3.4 — Displacement window (FR-S5)](pdd.md#34-displacement-window-fr-s5) calls the "recording step (~0.05 m)" and the [§5.7](#57-scenario-controls) helper line states; it is never a storage scale. |
 | `slip_window_bounds` | object | Record {`min`, `max`, `recording_step`} in metres: `min` 0; `max` the largest recorded slip (≈5.0135 m currently, per PDD §3.4); `recording_step` 0.0001. The shortest round-trip decimal string of `max` (`String` in JavaScript; in Python `repr` with grammar G's canonical form of [§5.7](#57-scenario-controls) applied — a trailing `.0` dropped, so `5.0` gives `5`) is the canonical decimal against which the slip-window rules of §5.7 compare entries. `recording_step` is the storage grid of recorded slip — the unit of the stored window bounds ([§5.3](#53-query-engine)) and of the `step` shifts of the [§3.6](#36-reference-results) boundary cases — and is not the PDD's "recording step", which is `stage_spacing`. |
-| `files` | object | Record of the vintage's browser-loaded files, with exactly the keys `scenario_artifact`, `field_export`, `regression_export`, plus `media_index` from [P2](prd.md#22-mvp-and-delivery-priorities) (the second delivery priority, after the MVP); the values are the content-hashed names `scenario-<h12>.bin.gz`, `field-<h12>.json.gz`, `regression-<h12>.json.gz`, and `media-<h12>.json` of [§4.1](#41-export-task-and-validation). Keys matching `^scenario_artifact_[a-z0-9]+$` are reserved (below). |
+| `files` | object | Record of the vintage's named data files, with exactly the keys `scenario_artifact`, `field_export`, `regression_export`, plus `media_index` from [P2](prd.md#22-mvp-and-delivery-priorities) (the second delivery priority, after the MVP); the values are the content-hashed names `scenario-<h12>.bin.gz`, `field-<h12>.json.gz`, `regression-<h12>.json.gz`, and `media-<h12>.json` of [§4.1](#41-export-task-and-validation). Keys matching `^scenario_artifact_[a-z0-9]+$` are reserved (below). |
 | `reference_results_version` | string | The paired reference file's `reference_version` ([§3.6](#36-reference-results)); equal to `export_version`. |
 | `checksums` | object | Map from file name to SHA-256 whose keys are exactly the values of `files` — never the manifest itself (the pointer manifest checksums it; the graph stays acyclic). |
 
@@ -1912,15 +1912,11 @@ bytes are the same in Python, in JSON, and in the TypeScript tests:
 | `fit` | `ordinary least squares of vd_hw on slip per fault_dip over all dem records with both vd_hw and slip present; intercept fitted, not constrained through zero; DuckDB regr_slope, regr_intercept, and regr_r2 in the view dem_regression` |
 | `back_projection` | `slip = (vd_hw - intercept) / slope` |
 
-The back-projection is the approved one
-([ADR-0012](../adr/0012-product-data-exports.md), amendment of
-2026-10-29). The assist's provenance line
-([§5.5](#55-offset-to-slip-conversion-assist)) is a fixed-here
-copy-registry entry of [§5.8](#58-view-layer), so it joins the
-[SC-7](pdd.md#101-success-criteria) (scientific sign-off) review;
-its slots take `form`, `back_projection`, and each selected dip's
-`slope` and `intercept` from this file, and the client never
-re-types the relationship.
+This is the published data-v1 rule of
+[ADR-0012](../adr/0012-product-data-exports.md) as amended on 2026-10-29.
+Keep it for historical verification. [ADR-0023](../adr/0023-geometric-offset.md)
+specifies the [current estimate](#55-offset-to-slip-conversion-assist)
+and its on-screen explanation.
 
 **`coefficients`** — an array of seven records {`fault_dip` int,
 `n` int, `slope` number (m per m), `intercept` number (m), `r2`
@@ -1931,8 +1927,8 @@ precision as fitted. Every row satisfies `slope > 0`,
 which the export asserts ([§4.1](#41-export-task-and-validation)
 rule `coefficient-reach`), so an offset of 0 m back-projects into
 [0, max] for every dip, and the `out_of_range` flag and a below-zero
-converted endpoint cannot occur with exported coefficients
-([§5.5](#55-offset-to-slip-conversion-assist)). The rows below are
+converted endpoint cannot occur in the data-v1 back-projection with
+exported coefficients. The rows below are
 a drafting measurement on `data/processed/dem/data.parquet` (SHA-256
 `6a6e9149066f503588e09ecb6772a8392685716672e298d75aa925e7826eb303`),
 reproduced by
@@ -2085,9 +2081,9 @@ rather than the mechanism:
    envelope records as `log_scale_min_decades`.
 7. **Display strings.** `display_round` applies the display rounding
    of [§5.8](#58-view-layer).
-8. **Windows, flags, and selection.** Converted windows apply the
-   back-projection of [§5.5](#55-offset-to-slip-conversion-assist)
-   with `o_max = float(offset_max)`; range flags apply the
+8. **Windows, flags, and selection.** Published data-v1 windows use
+   the fitted relation of [§3.5](#35-regression-export) with
+   `o_max = float(offset_max)`. Range flags apply the
    stored-space rule of §5.5. The selection takes the steps of
    [§5.3](#53-query-engine) in its order on the view records: the
    trial conditions; then the window, comparing each record's slip
@@ -2298,9 +2294,8 @@ lane shares ([§7.3](#73-pipeline-and-export-tests)):
   `offset_max` `"0"`, and `offset_max` `"1000"` — the largest entry
   R2 of [§5.7](#57-scenario-controls) accepts — on a row of slope 0.3
   and intercept −0.02, a smaller slope than any exported row's
-  (§3.5), whose converted windows are finite. The client's
-  conversion has no hand-written unit expectations; these cases test
-  it ([§7.2](#72-calculation-parity-tests)).
+  (§3.5), whose converted windows are finite. These cases remain
+  part of the [historical replay](#72-calculation-parity-tests).
 
 **Animation offer.** When the
 [P2](prd.md#22-mvp-and-delivery-priorities) (the second delivery
@@ -2753,8 +2748,8 @@ payload diagnostic line (end of this section).
      `intercept ≤ 0`, and
      `-intercept / slope ≤ slip_window_bounds.max` in float64, so the
      0 m end of every offset window converts to a slip inside the
-     recorded range. The `out_of_range` flag and a converted window
-     starting below 0 m
+     recorded range. In the data-v1 back-projection the
+     `out_of_range` flag and a converted window starting below 0 m
      ([§5.5](#55-offset-to-slip-conversion-assist)) therefore cannot
      occur. The per-dip coverage line of
      [PDD §5.6 — Conversion assist (FR-S5, D-3)](pdd.md#56-conversion-assist-fr-s5-d-3)
@@ -3735,10 +3730,10 @@ and only the browser lane executes it
 
 | Module | Interface | Environment |
 |---|---|---|
-| `decode/` | `loadVintage(manifestUrl, expected: { exportVersion, schemaVersions }) → Promise<Vintage>`, a fetching wrapper around the in-memory core `decodeVintage(manifestBytes, readFile, expected) → Promise<Vintage>`; `loadFieldExport(url, expectedExportVersion: string) → Promise<FieldRow[]>`; `loadRegression(url, expectedExportVersion: string) → Promise<Regression>`; `parseReferences(bytes) → References` (parity harness only); `fields.ts` — the [DD-10](#1-ddd-decision-register) mapping tables, `mapRecord(raw, spec, path)`, the `ColumnName` and `BlockName` unions, and the trial-table and CSV column lists ([§5.2](#52-artifact-loading-and-decoding)). | browser and Node |
+| `decode/` | `loadVintage(manifestUrl, expected: { exportVersion, schemaVersions }) → Promise<Vintage>`, a fetching wrapper around the in-memory core `decodeVintage(manifestBytes, readFile, expected) → Promise<Vintage>`; `loadFieldExport(url, expectedExportVersion: string) → Promise<FieldRow[]>`; `loadRegression(url, expectedExportVersion: string) → Promise<Regression>` (historical tests only); `parseReferences(bytes) → References` (parity harness only); `fields.ts` — the [DD-10](#1-ddd-decision-register) mapping tables, `mapRecord(raw, spec, path)`, the `ColumnName` and `BlockName` unions, and the trial-table and CSV column lists ([§5.2](#52-artifact-loading-and-decoding)). | browser and Node |
 | `engine/` | `query(vintage, scenario, windows?: PerDipWindows) → Selection`, `storedBounds(lo, hi, scale) → [number, number]`, the `MeasurementCounts` type of each `Selection.perMeasurement` entry, and the `PerDipWindows` type, which `convert/` imports together with `storedBounds` ([§5.5](#55-offset-to-slip-conversion-assist)) — pure and synchronous ([ADR-0015](../adr/0015-golden-scenario-parity.md)): no DOM, no clock, no randomness, no I/O ([§5.3](#53-query-engine)). | browser and Node |
 | `stats/` | `validValues(vintage, selection, measurement) → ValidValues`; `summarize(values: ValidValues) → Stats \| null`, with `Stats.sd: number \| null` — the [FR-O2 — Summary statistics](prd.md#fr-o2-summary-statistics) set ([§5.4](#54-statistics)); `quantile.ts` — `quantileLinear(sorted, p) → number`; `histogram.ts` — `histogram(steps, classes, sorted, displayDecimals) → Histogram \| null`, the [DD-5](#1-ddd-decision-register) bin rule, and `histogramLog(steps: Int32Array, classes: Uint8Array, offerRatio: number) → HistogramLog \| null`, the width panel's logarithmic bins, null exactly when the logarithmic axis is not offered (valid = 0 included), its caller passing `logScaleOfferRatio()` of `config.ts` ([§5.13](#513-application-configuration)) as `offerRatio` — both of [§5.12](#512-charts), each result the camelCase form of its [§3.6](#36-reference-results) record (`histogram.<m>`; `histogram_log.dzw`, so `HistogramLog` is `{ firstEdge, bins, counts, belowCounts }`). | browser and Node |
-| `convert/` | `convertWindows(offsetMax: number, dips: readonly number[], coefficients) → PerDipWindows` and `rangeFlag(window, bounds) → RangeFlag` ([§5.5](#55-offset-to-slip-conversion-assist)). | browser and Node |
+| `convert/` | `verticalFraction(faultDip: number) → number`, `convertWindows(offsetMax: number, dips: readonly number[]) → PerDipWindows` and `rangeFlag(window, bounds) → RangeFlag` ([§5.5](#55-offset-to-slip-conversion-assist)). | browser and Node |
 | `state/` | the `Scenario` and `DisplayState` types, `defaultScenario(manifest)`, and pure reducers ([§5.6](#56-scenario-state-and-url-encoding)); `parse.ts` — grammar G and the free-entry validation of [§5.7](#57-scenario-controls), and `storedBoundsFromDecimal(min, max)` ([§5.3](#53-query-engine)); `recovery.ts` — `serializeRecovery`, `readRecovery`, and `restoreRecovery` (§5.6), all pure; `scenario-json.ts` — `serializeScenario`, `parseScenario`, and `canonicalJson` ([DD-11](#1-ddd-decision-register), [§5.6](#56-scenario-state-and-url-encoding)). | browser and Node |
 | `views/*.ts` | builders: `format.ts` — `displayRound(v, decimals)`, `formatCount(n)`; `svg.ts` — `SvgNode`, `serializeSvg`; `charts.ts` — `histogramSvg(spec, width)`, `ecdfSvg(spec, width)`, `ecdfSteps(sorted)`; `chart-text.ts` — `chartLabel(state)`, `binTableSpec(binsByGroup, groups, edges)`, `fieldTableSpec(rows, order)`, `segmentTitle`; `summary.ts` — `summaryText(state, counts)`, `settingsText(state)`, `populationText(state)`, `chartSummary(stats: Stats, counts: MeasurementCounts, measurement, cfg)`; `assist.ts` — `assistLines(input)`, the assist panel's lines ([§5.5](#55-offset-to-slip-conversion-assist)); `render-input.ts` — the `RenderInput` type ([§5.8](#58-view-layer)); `notices.ts` — `selectNotices(input, cfg)`; `stats-table.ts` — `statsRows(stats: Stats \| null, counts: MeasurementCounts, measurement, cfg)` and `unclassifiedLine(unclassified: number) → string \| null`; `scenario-controls.ts` — `controlModel(manifest, state)`, `dipRangeEcho(entry, dips)`; `copy.ts` with `copy.json`; `offer.ts` (P2) ([§5.7](#57-scenario-controls), [§5.8](#58-view-layer), [§5.12](#512-charts)). | browser and Node |
 | `views/dom/` | appliers: `svg.ts` — `toSvgElement`; `panels.ts`; `controls.ts`, with `commitField(id)` and `sync(scenario)`; `table.ts`; `notices.ts`; `glossary.ts` — `linkGlossary`, the first-use glossary linker; `export.ts` (P2); `marks.ts` — `markAfterPaint(name, seq, check, live)`; and `render.ts` — `render`, the render pass ([§5.8](#58-view-layer), [§5.12](#512-charts)); beside them `wiring.ts`, which declares the `Wiring` and `Scheduler` types (Wiring, below). | browser only |
@@ -3762,8 +3757,8 @@ accepted Scenario, `convertWindows` and each selected dip's
 `validValues`, `summarize`, and `histogram`, and for `dzw`
 `histogramLog`; `render` (`views/dom/render.ts`) and `announce`
 (`a11y/`) consume the result as the `RenderInput` of
-[§5.8](#58-view-layer), whose members `windows`, `flags`,
-`regression`, and `field` carry what the views read beyond the
+[§5.8](#58-view-layer), whose members `windows`, `flags` and
+`field` carry what the views read beyond the
 engine's output. No browser-and-Node module touches the DOM, so
 everything the parity harness of
 [§7.2](#72-calculation-parity-tests) replays — `decode/`,
@@ -3803,9 +3798,9 @@ the `Scheduler` type in `src/views/dom/wiring.ts`: `signal` is the
 mount's `a.ac.signal`, given as the `signal` option of every
 `addEventListener` call the module makes
 ([§5.10](#510-failure-states)); `scheduler` is the per-mount
-scheduler, reached only through the five operations of its
+scheduler, reached only through the four operations of its
 `Scheduler` type — `current()`, `update(next)`,
-`prefetchRegression()`, `rerenderChart(measurement)`, and
+`rerenderChart(measurement)`, and
 `lastRenderInput()` ([§5.3](#53-query-engine), Scheduling); and
 `status` is the `role="status"` live region, the `region` of the
 module's own `announce` calls — a rejected entry, a committed
@@ -3922,40 +3917,23 @@ view's float64 value bit for bit; `offset + stored · scale`,
 `10 ** decimals`, and `Math.pow` are never used.
 [§5.4](#54-statistics) applies the rule.
 
-**Lazy exports.** The regression export and the field export load
-only when needed — the regression export for offset mode, the field
-export for the overlay — at the requests the scheduler of
-[§5.3](#53-query-engine) makes. Each is the file its manifest
-`files` key (`regression_export`, `field_export`) names, resolved
-against `manifestUrl`: `loadRegression(url, expectedExportVersion)` and
-`loadFieldExport(url, expectedExportVersion)` decompress it behind the
-step-2 gzip guard, require `schema_version` 1, and map it through
-`REGRESSION_FIELDS` or `FIELD_EXPORT_FIELDS`, rejecting with
-`LoadError` as the steps above do. Each loader requires the mapped
-envelope's `exportVersion` to equal its required string argument
-`expectedExportVersion` before returning anything; a mismatch rejects
-with kind `'data-version'`, `expected` that argument and `loaded` the
-envelope's version. `loadFieldExport` then returns only the
-envelope's `rows` as `FieldRow[]`; `loadRegression` returns the
-mapped `Regression`. The scheduler passes
-`vintage.manifest.exportVersion`; the parity harness passes the
-pointer's `export_version`. No caller checks a version on
-`FieldRow[]`, and no metadata is attached to that array. The load
-promises are the
-`regression` and `field` members of the vintage cache entry of
-[§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle),
-under that section's rules: never aborted by a mount's disposal, and
-deleted when rejected, so the next request fetches again. The loaded
-records reach the views only as the `regression` and `field` members
-of the `RenderInput` of [§5.8](#58-view-layer), and a settled
-field-export load re-renders the slots that read `field`
-([§5.3](#53-query-engine) item 3). A failure is handled
-by [§5.10](#510-failure-states): a failed regression export that an
-accepted offset-mode Scenario awaits gives the unavailable state
-naming the conversion coefficients; a failed field export gives a
-fixed-here line in the overlay legend ([§5.8](#58-view-layer)) and
-leaves the simulation results untouched. The reference results are
-test inputs only: the page never fetches them,
+**Lazy exports.** Only the field overlay needs a separate data request.
+The [scheduler](#53-query-engine) resolves `files.field_export` against
+`manifestUrl`. It calls `loadFieldExport(url, vintage.manifest.exportVersion)`,
+which returns `FieldRow[]` from the envelope's `rows`.
+[Historical parity tests](#72-calculation-parity-tests) call
+`loadRegression(url, pointer.exportVersion)` to obtain the original
+`Regression`. Both loaders apply the step-2 gzip guard, require
+`schema_version` 1 and map their own field table. Each rejects a
+mismatched `exportVersion` with a `LoadError` of kind `'data-version'`
+carrying the expected and loaded versions.
+
+The vintage cache keeps the field promise under `field`
+([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)).
+Only `RenderInput.field` exposes the rows to the views. A failed load
+adds a message to the overlay legend and leaves the simulation results
+available ([§5.10](#510-failure-states)). The browser never fetches
+the regression export or reference results.
 `parseReferences(bytes)` maps the decompressed reference JSON
 through `REFERENCE_FIELDS` only inside the parity harness, which
 fetches, verifies, and gunzips the file first, and they are excluded
@@ -4041,7 +4019,7 @@ and returns a `Selection`. `windows` is given exactly when the
 Scenario's window is in offset mode, and it must hold an entry for
 every dip the query masks in, the empty-result diagnostic below
 included. Production code therefore converts every modeled dip —
-`convertWindows(Number(offsetMax), modeledDips, coefficients)` with
+`convertWindows(Number(offsetMax), modeledDips)` with
 `modeledDips` the manifest's `trial_columns.fault_dip`
 ([§5.5](#55-offset-to-slip-conversion-assist)) — and the parity
 harness ([§7.2](#72-calculation-parity-tests)) turns a reference
@@ -4209,15 +4187,15 @@ creates one scheduler for that mount in `main.ts`. It holds the latest
 accepted `Scenario` and `DisplayState`, a sequence number, the last
 computed result with the sequence number it belongs to, the field
 export's state (item 3), and at most one pending animation frame.
-Other modules reach it only through the five operations of its
+Other modules reach it only through the four operations of its
 `Scheduler` type ([§5.1](#51-modules-and-interfaces), Wiring):
 
 - `current()` returns the held `{ scenario, display }`, remaining
   readable after a terminal stop so reload recovery can save the
   latest accepted inputs rather than an older rendered result;
-- `update(next)` takes the next `{ scenario, display }`, makes
-  item 3's requests for an accepted offset-mode Scenario and for
-  `next.display.overlay` turning true, and returns the sequence
+- `update(next)` takes the next `{ scenario, display }`, requests the
+  field export when `next.display.overlay` turns true (item 3)
+  and returns the sequence
   number it stamped, or null when it stamped none. It is an accepted
   Scenario change (item 1) when
   `next.scenario !== current().scenario`, so Reset's default
@@ -4228,7 +4206,6 @@ Other modules reach it only through the five operations of its
   whose display state changed, a change of `overlay` or
   `familyView` counting for every panel, and the slots that item 3
   marks for re-rendering;
-- `prefetchRegression()` is item 3's prefetch;
 - `rerenderChart(measurement)` re-renders that panel's `.gre-chart`
   slot, the contents of its chart-data disclosure included, from
   the last committed `RenderInput` at the panel's current width —
@@ -4254,7 +4231,7 @@ it to the scheduler; the scheduler makes every later render:
    same way without a new stamp.
 2. The frame callback returns at once when the scheduler has stopped
    (item 5). If the latest stamp is newer than the last computed
-   result's and its inputs are loaded (item 3), it computes that
+   result's, it computes that
    result — in offset mode `convertWindows` and each selected dip's
    `rangeFlag` against the manifest's `slip_window_bounds`
    ([§5.5](#55-offset-to-slip-conversion-assist)), then `query`, then
@@ -4266,7 +4243,7 @@ it to the scheduler; the scheduler makes every later render:
    whose `dzw` `histogramLog` is null also sets `logScale` to false
    ([§5.6](#56-scenario-state-and-url-encoding)).
    It then renders the `RenderInput` of [§5.8](#58-view-layer) — the
-   last computed result with the `windows`, `flags`, and `regression`
+   last computed result with the `windows` and `flags`
    fixed when it was computed, and the `field` of the field-export
    state then held (item 3) — with the current display state, so the
    field export's arrival repeats no calculation. When the render
@@ -4285,27 +4262,11 @@ it to the scheduler; the scheduler makes every later render:
    Scenario supersedes before those tasks run is therefore never
    marked as painted and never announced (fixed here), and any later
    callback scheduled for a committed result is bound the same way.
-3. Lazy exports ([§5.2](#52-artifact-loading-and-decoding)) load
-   on events or the explicit restored-startup path of §5.10, never from
-   a frame. The regression export is
-   prefetched when the entry-mode radio selects offset mode, and
-   requested — started, or joined while in flight — when an
-   offset-mode Scenario is accepted before it has loaded; that
-   request carries the Scenario's sequence number. The field export
-   is requested when the overlay switch turns on while its state is
-   `absent` or `failed`. A frame whose latest Scenario is in offset
-   mode while the regression export has not loaded renders no new
-   result, so the displayed results and summary stay those of the
-   last rendered Scenario. When a request settles, its continuation
-   returns if the scheduler has stopped (item 5) or, for the
-   regression export, if a newer Scenario has been accepted since.
-   Otherwise, for the regression export, it requests a frame on
-   fulfilment — that frame computes the awaiting result, whose
-   commit renders every slot — and on rejection it applies the
-   failure handling of [§5.10](#510-failure-states) and requests
-   nothing — the next request fetches again; no slot reads the
-   regression export except through a computed result. A failed
-   prefetch shows nothing. The field export's state is `absent`
+3. The [field export](#52-artifact-loading-and-decoding) loads when the
+   user enables the overlay while its state is `absent` or `failed`,
+   or after a restored result commits with the overlay enabled
+   ([§5.10](#510-failure-states)). Ignore completion if the scheduler
+   has stopped (item 5). The field export's state is `absent`
    before its first request, `loading` while a request is in flight,
    and then `ready`, with its rows, or `failed` (fixed here). Its
    continuation sets `ready` or `failed` — on `failed` also
@@ -4520,61 +4481,66 @@ References:
 
 ### 5.5 Offset-to-slip conversion assist
 
-**One entry, both ends back-projected.** Offset mode takes one
+[ADR-0023 — Estimate slip from fault geometry](../adr/0023-geometric-offset.md)
+and
+[PDD D-57](pdd.md#1-decision-register) (Offset conversion and field
+interpretation following Kristen’s December reply) supersede earlier
+runtime coefficient requirements in §§5–7. §§3–4 still describe the
+immutable data-v1 export. Retain the old fitted GS-1 only in
+historical tests. Use the independently calculated geometric GS-1
+for application and browser comparisons.
+
+**One entry, both ends converted by geometry.** Offset mode takes one
 entry, the anticipated maximum vertical surface offset `o_max`: the
 Scenario's `offsetMax`, a canonical decimal string
 ([§5.6](#56-scenario-state-and-url-encoding)), converted to float64
 by `Number(offsetMax)` at the engine boundary. "It represents an
-offset range from 0 m to the entered maximum"
+offset range from 0 m to that maximum"
 ([PDD §3.5 — Offset-entry mode and conversion assist
 (FR-S5)](pdd.md#35-offset-entry-mode-and-conversion-assist-fr-s5)),
 and offset mode has no second configurable endpoint. For each dip
-`d` it is given, `convertWindows` back-projects both ends with the
-exported coefficients of [§3.5](#35-regression-export) — never a
-hardcoded copy — through the approved back-projection
-`slip = (vd_hw − intercept) / slope`:
+`d`, in degrees, that it is given, `convertWindows` converts both ends
+by fault geometry, vertical offset = slip × sin(`d`):
 
 ```
-window_lo(d) = (0 − intercept_d) / slope_d
-window_hi(d) = (o_max − intercept_d) / slope_d
+window_lo(d) = 0
+window_hi(d) = o_max / verticalFraction(d)
 ```
 
-Each is evaluated in float64 exactly as written — one subtraction,
-one division — by the reference generator as well, so both produce
-the same bits. `PerDipWindows` — a type of `src/engine/`, which
-`convert/` imports with `storedBounds`
-([§5.1](#51-modules-and-interfaces)) — is a readonly array of
-`{ faultDip, lo, hi }` (metres), one entry per given dip, ascending
-by `faultDip`; [§5.3](#53-query-engine) states why production code
-converts every modeled dip. `convertWindows` throws — an internal
-failure, [§5.10](#510-failure-states) — when a given dip has no
-coefficient row or its `slope_d` is not positive, so
-`window_lo(d) ≤ window_hi(d)` always holds, and when a computed `lo`
-or `hi` is not finite (`Number.isFinite` false), which the 1000 m
-bound on the entry makes unreachable on the shipped coefficients
-(Validation, below).
+`verticalFraction(d)` is `sin(d × π / 180)`, with exactly 0.5 at 30°.
+`PerDipWindows` — a type of `src/engine/`, which `convert/` imports
+with `storedBounds` ([§5.1](#51-modules-and-interfaces)) — is a
+readonly array of `{ faultDip, lo, hi }` (metres), one entry per given
+dip, ascending by `faultDip`; [§5.3](#53-query-engine) states why
+production code converts every modeled dip. `convertWindows` throws —
+an internal failure, [§5.10](#510-failure-states) — when `o_max` is
+negative or not finite, when a given dip lies outside (0°, 90°], so
+`window_lo(d) ≤ window_hi(d)` always holds, and when a computed `hi`
+is not finite (`Number.isFinite` false), which the 1000 m bound on
+the entry makes unreachable (Validation, below). No regression fetch,
+retry or coefficient failure applies.
 
-Two consequences follow from the shipped coefficients of §3.5 — a
-drafting measurement on `data/processed/dem/data.parquet` (SHA-256
-`6a6e9149066f503588e09ecb6772a8392685716672e298d75aa925e7826eb303`)
-whose rows the export task reproduces against `dem_regression`
-([§4.1](#41-export-task-and-validation); T-12). First,
-`window_lo(d)` lies between 0.0102 m and 0.0145 m for every dip, so
-an offset-mode window never includes a zero-slip unclassified stage
-and always reaches below the 0.5 m low-slip trigger of
-[§5.8](#58-view-layer). Second, GS-1 of
+The shortcut multiplies the maximum slip by the same fraction before
+taking the minimum across selections and rounding down to hundredths
+of a metre. The coverage warning of `/explore/` prints each angle's
+limit rounded down the same way, with two decimals.
+
+Two consequences follow from the geometry. First, `window_lo(d)` is
+0 for every dip, so an offset-mode window includes the zero-slip
+unclassified stages and always reaches below the 0.5 m low-slip
+trigger of [§5.8](#58-view-layer). Second, GS-1 of
 [PDD §10.2 — Golden scenarios](pdd.md#102-golden-scenarios), with
-`o_max` = 3 m, converts to ≈[0.0102, 5.9854] m at 30°, flagged
-`partly_out`, and to ≈[0.0111, 4.6600] m at 40°, flagged
-`in_range` — 30° partly out of range while 40° is covered, as
+`o_max` = 3 m, converts to [0, 6] m at 30°, flagged `partly_out`, and
+to ≈[0, 4.6672] m at 40°, flagged `in_range` — 30° partly out of
+range while 40° is covered, as
 [PDD §3.6 — Multi-dip conversion rule (D-3, Proposed)](pdd.md#36-multi-dip-conversion-rule-d-3-proposed)
-describes; the reference generator in `product_export.py`
-reproduces these figures as GS-1's `converted_windows` (T-13). The
-"flagged beyond the modeled range" of PDD §10.2 (GS-1 at 30°) is
-read as `partly_out`, the only flag a window starting at 0.0102 m
-can carry (`out_of_range` needs `lo_s > max_s`, which the
-`coefficient-reach` rule of [§4.1](#41-export-task-and-validation)
-excludes); the wording is that of the per-dip out-of-range line of
+describes; the geometric Python reference
+([§7.2](#72-calculation-parity-tests)) holds these figures as GS-1's
+`converted_windows`. The "flagged beyond the modeled range" of PDD
+§10.2 (GS-1 at 30°) is read as `partly_out`, the only flag a window
+starting at 0 m can carry beyond the range (`out_of_range` needs
+`lo_s > max_s`); the wording is that of the per-dip out-of-range line
+of
 [PDD §5.6 — Conversion assist (FR-S5, D-3)](pdd.md#56-conversion-assist-fr-s5-d-3),
 which §5.8 shows for each `partly_out` dip.
 
@@ -4596,38 +4562,29 @@ rounded and never floored, because 5.0135 / 1e-4 evaluates to
 - `out_of_range` ⟺ `hi_s < 0` or `lo_s > max_s`;
 - `partly_out` otherwise.
 
-A window with `hi_s < lo_s` is valid and empty; `o_max` = 0, for
-instance, converts to the single point `−intercept_d / slope_d`,
-which selects nothing unless it lies within the §5.3 guard of a
-1e-4 m grid point. The reference generator implements the identical
-rule pipeline-first (T-13).
+`o_max` = 0 converts to the single point 0 m at every dip, which
+selects the zero-slip stages. Matching uses the unrounded per-angle
+windows. The reference generator implements the identical rule
+pipeline-first (T-13).
 
 **Unreachable flags.** For an accepted entry (`o_max` ≥ 0,
-[§5.7](#57-scenario-controls)), the export's `coefficient-reach`
-rule ([§4.1](#41-export-task-and-validation)) — `slope_d > 0`,
-`intercept_d ≤ 0`, and
-`−intercept_d / slope_d ≤ slip_window_bounds.max` for every dip —
-puts `window_lo(d)` inside the recorded range, so `out_of_range` and
-a window starting below 0 m cannot occur with exported coefficients,
-and coverage can fall short only at the upper end; §4.1 states why
-a vintage that could reach them fails export. The `convertWindows`
-throw on a non-positive slope stays as the client's own guard, and
-`rangeFlag` still implements all three values, exercised by the
-reference `synthetic.conversion` cases, among them an
-`out_of_range` coefficient row with intercept −6 m
+[§5.7](#57-scenario-controls)), every window starts at 0 m, so
+`out_of_range` and a window starting below 0 m cannot occur, and
+coverage can fall short only at the upper end. `rangeFlag` still
+implements all three values, exercised by the reference
+`synthetic.conversion` cases, among them an `out_of_range`
+coefficient row with intercept −6 m
 ([§3.6](#36-reference-results)).
 
 **Use.** The engine applies each dip's own window to that dip's
-trials ([§5.3](#53-query-engine)), so a dip whose stored window
-holds no recorded slip contributes no records. In offset mode the
-assist panel fills the `#gre-assist-body` slot
+trials ([§5.3](#53-query-engine)). In offset mode the assist panel
+fills the `#gre-assist-body` slot
 ([§5.8](#58-view-layer)): the pure builder `assistLines(input)` of
 `src/views/assist.ts` computes its paragraphs from the `RenderInput`
-alone — its Scenario snapshot and its `windows`, `flags`, and
-`regression` members (§5.8) — as a `readonly string[]`, and `render`
-commits each string as one `<p>` of the slot; in slip mode
-`assistLines` returns null and the slot holds nothing. The
-paragraphs are the first text of
+alone — its Scenario snapshot and its `windows` and `flags` members
+(§5.8) — as a `readonly string[]`, and `render` commits each string as
+one `<p>` of the slot; in slip mode `assistLines` returns null and the
+slot holds nothing. The paragraphs are the first text of
 [PDD §5.6 — Conversion assist (FR-S5, D-3)](pdd.md#56-conversion-assist-fr-s5-d-3)
 with `{X}` = the canonical `offsetMax`, then, for each selected dip
 in ascending order, a window line and a provenance line. Both lines
@@ -4636,27 +4593,22 @@ are fixed-here copy-registry entries (§5.8), flagged for the
 
 > {Dip}°: fault slip {lo}–{hi} m, {flag}
 
-> {Dip}° — {back_projection}, inverting {form} with slope {slope}
-> and intercept {intercept} m.
+> Estimated slip = vertical offset ÷ sin({Dip}°).
 
 `{lo}` and `{hi}` are the window's ends by `displayRound(v, 2)` — 2
 being `displayDecimals('slip')`, the
 [D-23](pdd.md#1-decision-register) slip precision of 0.01 m
 (Reader-facing display precision per quantity) from configuration
 ([§5.13](#513-application-configuration)) — so they equal the
-reference `window_lo_display` and `window_hi_display`
-([§3.6](#36-reference-results)); `{flag}` is the PDD §3.5 term for
-the range flag, `in-range`, `partly-out-of-range`, or
-`out-of-range`, a registry entry quoting that section; `{form}` and
-`{back_projection}` are the `relationship` strings of §3.5,
-verbatim; and `{slope}` and `{intercept}` are that dip's
-coefficients by `displayRound(v, 6)` — six decimals, the reading
-precision of the §3.5 coefficient table (fixed here). The PDD §5.6
+`window_lo_display` and `window_hi_display` of the geometric Python
+reference ([§7.2](#72-calculation-parity-tests)); `{flag}` is the
+PDD §3.5 term for the range flag, `in-range`, `partly-out-of-range`,
+or `out-of-range`, a registry entry quoting that section. The PDD §5.6
 per-dip out-of-range line, for each `partly_out` dip, is §5.8's,
 which fixes its `{Dip}` and `{Y}`: `{Y}` is `window_hi(d)`, the
 converted slip of the entered maximum, by `displayRound(v, 2)` as
 `{hi}` above, so on the shipped vintage GS-1's 30° line begins
-"30°: converted slip ≈ 5.99 m".
+"30°: converted slip ≈ 6.00 m".
 
 **Validation.** Entry validation — the grammar, the rejection of an
 unreadable or blank commit or of an offset above 1000 m, and what a
@@ -4665,32 +4617,30 @@ rejection leaves unchanged — is the free-entry validation table of
 `src/state/parse.ts`; this section receives only accepted entries.
 Valid entries that convert partly or entirely outside the modeled
 range are accepted and flagged, never rejected (PDD §3.5). The
-1000 m bound keeps every value finite: with the smallest slope,
-0.343631 (20°), and the most negative intercept, −0.013348 (70°), of
-the §3.5 drafting measurement, every `window_hi(d)` is at most
-(1000 + 0.013348) / 0.343631 ≈ 2910.1 m, so every converted window,
-its stored bounds (§5.3), and each value displayed or downloaded
-from it are finite.
+1000 m bound keeps every value finite: with the smallest modeled dip,
+20°, every `window_hi(d)` is at most 1000 / sin 20° ≈ 2923.8 m, so
+every converted window, its stored bounds (§5.3), and each value
+displayed or downloaded from it are finite.
 
-*Verification (planned):* GS-1's converted windows within the
-[DD-2](#1-ddd-decision-register) tolerance, and its range flags,
-selections, and window display strings (`window_lo_display`,
-`window_hi_display`) exactly ([§7.2](#72-calculation-parity-tests));
-the browser lane's `golden-scenario.spec.ts`
-([§7.5](#75-browser-test-lane)), which compares every
-converted-window value GS-1 displays — the assist panel's `{lo}` and
-`{hi}` and the `{Y}` of its 30° line — with those strings exactly;
-the reference `boundary_cases`, which move GS-1's converted
-endpoints inside and outside the guard, and the
+*Verification (planned):* `convert.test.ts`
+([§7.4](#74-application-tests)), for the geometric estimates; GS-1's
+converted windows within the [DD-2](#1-ddd-decision-register)
+tolerance, and its range flags, selections, and window display strings
+(`window_lo_display`, `window_hi_display`) exactly, against the
+geometric snapshot ([§7.2](#72-calculation-parity-tests)); the browser
+lane's `golden-scenario.spec.ts` ([§7.5](#75-browser-test-lane)),
+which compares every converted-window value GS-1 displays — the assist
+panel's `{lo}` and `{hi}` and the `{Y}` of its 30° line — with those
+strings exactly; the reference `boundary_cases`, which move the fitted
+data-v1 GS-1 endpoints inside and outside the guard, and the
 `synthetic.conversion` cases ([§3.6](#36-reference-results)), both
-replayed by §7.2; the export's `coefficient-reach` rule
-([§4.1](#41-export-task-and-validation)).
+replayed by §7.2 as historical windows, not as a check of the
+geometric conversion.
 
 References:
 
 - [HLDD §5.7 — Conversion coefficients (ADR-0015)](hldd.md#57-conversion-coefficients-adr-0015).
-- [ADR-0012](../adr/0012-product-data-exports.md) (amendment of
-  2026-10-29, the approved back-projection).
+- [ADR-0023 — Estimate slip from fault geometry](../adr/0023-geometric-offset.md).
 - [PDD §3.5 — Offset-entry mode and conversion assist
   (FR-S5)](pdd.md#35-offset-entry-mode-and-conversion-assist-fr-s5);
   [PDD §3.6 — Multi-dip conversion rule (D-3, Proposed)](pdd.md#36-multi-dip-conversion-rule-d-3-proposed);
@@ -4962,8 +4912,8 @@ owns the raw text in memory; abort discards it without replay elsewhere.
   choices operate in the same live mount, never through automatic
   reload. Do not repeatedly read storage or retry a load on a timer.
 
-A consumed valid record remains in memory if the vintage or required
-regression subsequently fails to load, so another explicit preserving
+A consumed valid record remains in memory if loading the vintage
+fails, so another explicit preserving
 reload can save it again. No restoration, default result, or success
 notice is committed before §5.10's startup decision. Storage is optional:
 when the initial read itself is impossible, ordinary startup may show
@@ -5228,8 +5178,8 @@ rows:
   engine boundary ([§5.5](#55-offset-to-slip-conversion-assist)).
   The 1000 m bound is fixed here: far above any offset the modeled
   slips produce, it keeps every converted window finite (§5.5).
-  `0` is valid: every converted window is then the single point
-  `−intercept_d/slope_d` (§5.5). Rejected: INVALID text, a canonical
+  An offset of `0` is valid. It gives `[0, 0]` at every dip (§5.5).
+  Reject INVALID text, a canonical
   decimal above `1000`, and BLANK at a commit — a blank entry "is not
   a non-negative number"
   ([PDD §3.5 — Offset-entry mode and conversion assist (FR-S5)](pdd.md#35-offset-entry-mode-and-conversion-assist-fr-s5))
@@ -5241,9 +5191,8 @@ rows:
   `partly_out` dip, the per-dip line of [§5.8](#58-view-layer).
 - **R3 — entry-mode radios.** Each mode keeps its own field text;
   the radio's `change` shows the chosen mode's fieldset and sets
-  `hidden` on the other's, and a change to offset mode starts the
-  regression-export prefetch through the scheduler's
-  `prefetchRegression()` ([§5.3](#53-query-engine)). A switch judges
+  `hidden` on the other's. Switching modes requires no network
+  request. A switch judges
   the chosen mode's retained texts through R1 or R2 directly, never
   through `commitField`'s last-committed records — so a switch back
   to texts committed earlier applies them again — and then sets
@@ -5548,7 +5497,7 @@ Scenario snapshot they were computed from with its sequence number
 over — plus the current display state
 ([§5.6](#56-scenario-state-and-url-encoding)). `RenderInput` also
 carries what the assist panel, the caveats, the overlay, and
-`buildPackage` read beyond the result, in four members named here
+`buildPackage` read beyond the result, in three members named here
 and used under these names everywhere:
 
 - `windows` — in offset mode, the `PerDipWindows`
@@ -5560,15 +5509,12 @@ and used under these names everywhere:
   `rangeFlag(window, bounds)` of §5.5 against the vintage
   manifest's `slip_window_bounds`, computed in the frame that
   computes the result ([§5.3](#53-query-engine));
-- `regression` — in offset mode, the loaded `Regression`
-  ([§3.5](#35-regression-export): its `relationship` strings and
-  coefficient rows) that the windows were converted with;
 - `field` — the loaded field-export rows, `FieldRow[]`
   ([§3.4](#34-field-data-export)), while the field export's state
   ([§5.3](#53-query-engine) item 3) is `ready`; the string `'failed'`
   while it is `failed`; and null otherwise.
 
-`windows`, `flags`, and `regression` are null in slip mode. The
+`windows` and `flags` are null in slip mode. The
 frame that computes a result fixes every member but `field`; a later
 render — a display-only update, or the re-render of the slots that
 read `field` when the field export's state changes (§5.3 item 3) —
@@ -5897,11 +5843,9 @@ coexist with any of them.
   converted window in `windows` (`storedBounds`,
   [§5.3](#53-query-engine)) is below
   `t_s`, `lowSlipThresholdStored()` of `config.ts` (§5.13) — 5,000
-  at 0.5 m. An offset-mode window starts at the
-  back-projection of 0 m, `window_lo(d)`, which lies below 0.5 m for
-  every dip on the shipped vintage
-  ([§5.5](#55-offset-to-slip-conversion-assist)), so there every
-  offset-mode scenario with a selected dip fires it. The
+  at 0.5 m. Every [converted window](#55-offset-to-slip-conversion-assist)
+  starts at zero, so the caveat applies in offset mode whenever at
+  least one dip is selected. The
   inactive-window default never fires it
   ([PDD §4.6 — Low-slip caveat (D-4, Interim)](pdd.md#46-low-slip-caveat-d-4-interim)).
 - Partial coverage: the per-dip flags belong to the assist panel
@@ -5912,13 +5856,13 @@ coexist with any of them.
   — "never a silent clip" (PDD §4.5). Its `{Dip}` is the dip in
   degrees and its `{Y}` that dip's `window_hi(d)` — the converted
   slip of the entered maximum, written by `displayRound(v, 2)` as
-  §5.5 writes the window line's `{hi}`, so it equals the reference
-  `window_hi_display` ([§3.6](#36-reference-results)) (fixed here);
+  §5.5 writes the window line's `{hi}`, so it equals the
+  `window_hi_display` of the geometric Python reference
+  ([§7.2](#72-calculation-parity-tests)) (fixed here);
   coverage falls short only at the upper end (§5.5), so the
   window's upper end is the value beyond the modeled range.
-  `out_of_range` is unreachable on any vintage the
-  [§4.1](#41-export-task-and-validation) export accepts, so no copy
-  exists for it (§5.5).
+  `out_of_range` is unreachable, every converted window starting at
+  0 m, so no copy exists for it (§5.5).
 - Short disclaimer
   ([PDD §5.2 — Short disclaimer](pdd.md#52-short-disclaimer)): the
   first line of `#gre-caveats` in every state that commits the
@@ -6055,7 +5999,7 @@ a section that marks a further one fixed here adds it to the table.
 | Defined in | Fixed-here user-visible behaviors |
 |---|---|
 | [§5.3](#53-query-engine) | the empty-result diagnostic's reading of "relaxing that condition alone": one condition group reset to its default, the population never relaxed, an offset-mode window relaxed to the inactive slip-mode window; the field export's four states, a retry showing neither the failure line nor marks while it loads; a committed result that a newer accepted Scenario supersedes before its announcement's write, never announced |
-| [§5.5](#55-offset-to-slip-conversion-assist) | the conversion coefficients shown to six decimals in the assist panel's provenance line |
+| [§5.5](#55-offset-to-slip-conversion-assist) | the geometric formula and the two-decimal slip endpoints shown for each selected dip |
 | [§5.7](#57-scenario-controls) | grammar G's readings — a lone comma as the decimal point, the canonical forms, the 16-character limit after trimming, R4's included, and on the canonical form; the 1000 m bound on the offset maximum; a lone slip endpoint read as a window from 0 or to the recorded maximum; Enter in the dip-range field activating Apply; no error for a never-committed blank offset field at the mode switch; the rejection mechanics, a switch's judgment of the retained texts included; the 768 CSS px breakpoint; the sticky summary below it |
 | [§5.8](#58-view-layer) (this section) | the prototype notice at the head of the results header while `copy.json` holds its entry, which the activation commit of §6.1 deletes; the histogram as each panel's opening view; the display-rounding tie rule and the comma thousands separator; the explainer's second sentence only with a non-empty diagnosed set; a partial scarp-type filter unchecking and disabling the family toggle; the 60 % fill opacity; the overlay source-link targets; `{Y}` of the per-dip line as the window's upper end; the DD-4 overlay reading (the switch stays enabled, the scarp-dip note in its legend) |
 | [§5.9](#59-downloads) | one ZIP archive per download; a header-only records file for an empty match; `model_family` left out of `records.csv`; the full-precision `statistics.csv` columns |
@@ -6160,7 +6104,7 @@ Field overlay). Mechanics, each a citation of
   | height | `Kern` | `Vertical` | Kern County's vertical scarp-height values | `../data/#kern-county-1952` |
   | width | `FDHI` | `fzw_central_meters` | FDHI fault-zone width | `../data/#fdhi-flatfile` |
   | width | `Kern` | `DZW` | Kern County deformation-zone width | `../data/#kern-county-1952` |
-  | width | `SURE` | `FNC` | SURE fault-normal component | `../data/#sure-database` |
+  | width | `SURE` | `FNC` | SURE fault-normal horizontal component | `../data/#sure-database` |
 
 - default sets — PDD §4.4's "project's established labeled event
   set", whose membership per source is a D-18 choice of the owner
@@ -6344,8 +6288,8 @@ Its handler, in `deliver.ts`, reads the clock once
 committed frame, which `scheduler.lastRenderInput()` of its
 `Wiring` returns ([§5.3](#53-query-engine); [§5.8](#58-view-layer))
 — the engine result with the accepted Scenario snapshot it was
-computed from and, in offset mode, the `windows`, `flags`, and
-`regression` it was converted with — and calls `buildPackage` with
+computed from and, in offset mode, the corresponding `windows`
+and `flags` — and calls `buildPackage` with
 them and the page's version stamps
 ([§6.2](#62-software-and-data-version-stamps)): the whole package is
 a pure function of those three arguments and the
@@ -6466,7 +6410,7 @@ fixed here), its content lines, and one empty line.
 | 2 | `DesignSafe DOIs` | one line per 2D DEM DesignSafe-CI entry under "How to cite this data" in `subprojects/mkdocs/docs/data.md` (DOIs `10.17603/ds2-xpq0-gw80` and `10.17603/ds2-gfsj-pp60`), as plain text |
 | 3 | `Software version` | the `data-software-version` stamp |
 | 4 | `Data-export version and date` | `{export_version} ({export_date})` from the loaded manifest |
-| 5 | `Scenario settings` | `settingsText(state)` ([§5.7](#57-scenario-controls)) — the full scenario settings in the scenario summary's wording |
+| 5 | `Scenario settings` | `settingsText(state)` ([§5.7](#57-scenario-controls)) gives the full settings in the scenario summary's wording. In offset mode only, append a second line reading "Estimated slip = vertical offset ÷ sin(fault dip), calculated separately for each angle." |
 | 6 | `Population` | `populationText(state)` |
 | 7 | `Counts` | `matching records: {count}`, then one line `{label}: N = {N}` per panel, in canonical order, counts through `formatCount` |
 | 8 | `Generated (UTC)` | `generatedAt` as `YYYY-MM-DDTHH:MM:SSZ` |
@@ -6725,11 +6669,9 @@ Rules binding `start` and everything it schedules:
   registered and the reload actions that `#gre-recovery` keeps stay
   usable; a recovery-decision state's actions, which exist to resume
   startup, are removed (Reload recovery presentation and startup,
-  below). After every `await` of the startup recipe — steps 2 and 3,
-  the restored-offset regression await, and a resumption after a
-  recovery decision (Reload recovery presentation and startup,
-  below) — and immediately before each commit it makes of results or
-  of a recovery-decision state, the recipe returns at once when
+  below). Check `terminal` after every `await` during initial startup
+  or resumption and immediately before committing a result or
+  recovery decision. The recipe returns at once when
   `terminal` is true, a rejection that arrives then being logged
   with `console.debug`, never rendered; so no such commit, no focus
   move, and no first-result mark follows the unavailable state;
@@ -6739,8 +6681,8 @@ Rules binding `start` and everything it schedules:
   so a queued startup announcement writes nothing, and a resumption
   clears its own §5.11 `resumePending` flag the same way before the
   resumed first commit;
-- it never aborts the shared vintage load, nor the field- and
-  regression-export loads kept on the same cache entry (§5.11):
+- it never aborts the shared vintage load or the field-export
+  load kept on the same cache entry (§5.11):
   their files are content-hashed, so re-entry reuses them;
 - the scheduler is per mount and stops on the signal's `abort` event
   ([§5.3](#53-query-engine) item 5);
@@ -6877,11 +6819,10 @@ attribute of `#gre-app`
 ([§6.2](#62-software-and-data-version-stamps)), or a throw while
 calculating or rendering, the unclassified-record check of
 [§5.4](#54-statistics) included; a later throw inside the
-scheduler's guarded step ([§5.3](#53-query-engine)); a failed
-regression-export request of an accepted offset-mode Scenario
-(below); and a routed `window` error. The
-loaders of [§5.2](#52-artifact-loading-and-decoding) —
-`loadVintage`, `loadRegression`, and `loadFieldExport` — reject with
+scheduler's guarded step ([§5.3](#53-query-engine)), or a routed
+`window` error. The browser loaders of
+[§5.2](#52-artifact-loading-and-decoding), `loadVintage` and
+`loadFieldExport`, reject with
 `LoadError`, whose `kind` is `'retrieval'`, `'read'`,
 `'schema-version'`, or `'data-version'`, the last carrying
 `expected` and `loaded` (fixed here); a `SchemaError` of `mapRecord`
@@ -6908,9 +6849,7 @@ counts as `'read'`. The state is one presentation, built by
   built with the mount's `Wiring`: this path reads nothing from the
   vintage, so it cannot fail for the reason the startup did.
 
-`{reason}` names the failed step in one fixed-here phrase; a failed
-regression-export request of an accepted offset-mode Scenario
-(Lazy-load failures, below) takes its row whatever the error:
+`{reason}` names the failed step in one fixed phrase.
 
 | Failure | `{reason}` |
 |---|---|
@@ -6919,7 +6858,6 @@ regression-export request of an accepted offset-mode Scenario
 | `'schema-version'`: an unsupported `schema_version` | the simulation data has a format version this application does not support |
 | `'data-version'`: the loaded `export_version` differs from the page's stamp | this page expects data version {expected}, but the loaded data is version {loaded} |
 | a missing or empty `data-*` attribute of `#gre-app` (`data-software-version`, `data-data-version`, or `data-manifest`) | the page is missing information it needs to load the data |
-| the regression-export request of an accepted offset-mode Scenario | the conversion coefficients could not be loaded |
 | any other throw, and a routed `window` error | an internal error stopped the calculation or display of results |
 
 `{expected}` is the page's `data-data-version` and `{loaded}` the
@@ -6952,15 +6890,9 @@ it moves any focus inside `#gre-root` to `#gre-state` (§5.11,
 rule 2).
 
 **Lazy-load failures.** The [§5.3](#53-query-engine) scheduler
-requests the regression export for offset mode and the field export
-for the overlay ([§5.2](#52-artifact-loading-and-decoding)), and a
-failed load is never cached. A failed prefetch — the one the
-entry-mode radio starts — shows nothing. When the request for an
-accepted offset-mode Scenario fails, the unavailable state follows
-with the coefficients reason, because offset-mode results cannot be
-computed without the coefficients and no slip-mode substitute is
-shown. A failed field-export load is not
-a results failure: the simulation results stay as rendered, the
+requests the field export for the overlay
+([§5.2](#52-artifact-loading-and-decoding)). It discards a failed
+request from the cache. The simulation results stay as rendered, the
 height and width legends carry the fixed-here line of
 [§5.8](#58-view-layer), the switch stays on, and switching it off
 and on again requests the export again. The one `#gre-recovery`
@@ -6974,7 +6906,7 @@ scheduler's field-export state with no Scenario or display change
 [PDD §7.3](pdd.md#73-reload-recovery-mvp) and the record/storage rules
 of §5.6. `main.ts` owns the recovery listeners, registered with the
 mount's `AbortSignal`; `notices.ts` renders their presentation. No applier imports
-`main.ts`, and the Scheduler retains its five operations.
+`main.ts`. The Scheduler has four operations.
 
 There is one stable `#gre-recovery` region in the results header,
 after `#gre-download`, separate from `#gre-caveats`. It contains a
@@ -6986,8 +6918,8 @@ and the verified newly loaded manifest's `exportVersion`.
 
 | Situation | Message and actions |
 |---|---|
-| Field export failed while overlay is on, or the accepted offset Scenario's regression load failed | "Some required data could not be loaded. Reload to retry while keeping your accepted settings."; **Reload and restore settings**, **Reload without restoring settings**. Keep the existing field-legend or unavailable-results reason. Do not assert that a release occurred. |
-| A consumed valid recovery record's startup load or required regression fails | The same actions, using the retained record; the ordinary unavailable-state reason remains. |
+| Field export failed while overlay is on | "Some required data could not be loaded. Reload to retry while keeping your accepted settings." Offer **Reload and restore settings** and **Reload without restoring settings**. Keep the existing field-legend reason. Do not assert that a release occurred. |
+| Startup data load fails after consuming a valid recovery record | Offer the same actions using the retained record. Keep the ordinary unavailable-state reason. |
 | Save or exact read-back fails | "Your browser could not save your settings. The page has not been reloaded. Reloading without restoration will reset your settings." Keep the retry and explicit non-restoring actions available; neither is automatic. |
 | `location.reload()` throws | "The page could not be reloaded. Your current settings are still on this page. Try again or reload using your browser." |
 | Initial storage read is impossible | "Saved reload settings could not be checked because browser storage is unavailable." When a default result commits, append "The page started with default settings." If startup fails before any result, keep only the first sentence beside the unavailable-state reason. Ordinary default startup is permitted only with this persistent notice and its one announcement. |
@@ -7048,9 +6980,9 @@ enters the unavailable state moves that focus to `#gre-state`
 rule 2). The alert region announces the unavailable state once.
 
 For ready recovery, step 3 uses the restored Scenario and display as
-its initial state. If it is offset mode, await the current manifest's
-regression export with `loadRegression(url, manifest.exportVersion)`
-before computing sequence 0. Never show a temporary default or old
+its initial state. Compute sequence 0 directly from the current
+vintage and the restored inputs, applying [§5.5](#55-offset-to-slip-conversion-assist)
+in offset mode. Never show a temporary default or old
 result. Commit the skeleton/result, synchronize controls from the
 restored Scenario, and run initial focus/scroll only if this is the
 mount's first commit; otherwise use the explicit-decision focus rule
@@ -7125,18 +7057,14 @@ unavailable state, the last naming both versions — never empty or
 stale results — and the scenario HTML served by `page.route` with
 `data-software-version=""` gives it with the reason "the page is
 missing information it needs to load the data" and an empty
-`#gre-versions`. With
-every regression-export request aborted, choosing offset mode shows
-nothing (the failed prefetch), and the offset `3`, committed by
-moving focus to the short disclaimer's link (the field's `change`),
-then gives the coefficients reason and moves focus from that link
-to `#gre-state`; an aborted field-export request with the overlay on
+`#gre-versions`. Entering offset mode, accepting `3` and restoring
+a saved offset all succeed without requesting a regression file.
+An aborted field-export request with the overlay on
 gives the legend line, the results unchanged, and switching the
 overlay off and on again unrouted gives the marks and no line. An
 error thrown by an unrelated injected script leaves the results
-rendered. A routed error dispatched while a response is held — the
-artifact on first startup, the regression export while a restored
-offset Scenario loads, the artifact while a resumed startup waits —
+rendered. A routed error dispatched while the scenario artifact is
+pending on first startup, during offset restoration or on resumption
 enters the unavailable state, and releasing the response commits
 nothing over it; one dispatched while an incompatible record's
 decision state is shown leaves the saved summary but neither
@@ -7314,9 +7242,8 @@ unavailable state, or of the invalid-record or incompatible-settings
 state, which **Retry recovery**, resuming with the retained text,
 can reach — it sets `resumePending = false` and empties the
 status region, so only a resumption that waits for a network load
-announces. Without such a decision, a restored offset keeps
-`initialPending` true while awaiting the coefficients needed for the
-first result; the restored overlay's later load affects neither flag.
+announces. Both entry modes wait for the same simulation data.
+The restored overlay's later load affects neither flag.
 A new mount creates a new flag. Capability failure creates no mount
 or live regions, as below.
 `announce(region, text, live?)` empties the region and writes `text`
@@ -7644,7 +7571,7 @@ mount is live; no DOM marker does:
 const SELF = import.meta.url;
 const SLOT = Symbol.for('gre.activeMount');   // document-global: at most one live mount
 type Active = { build: string; root: HTMLElement; ac: AbortController };
-type Entry = { key: string; vintage: Promise<Vintage>; field?: Promise<FieldRow[]>; regression?: Promise<Regression> };
+type Entry = { key: string; vintage: Promise<Vintage>; field?: Promise<FieldRow[]> };
 const g = window as unknown as { [SLOT]?: Active };
 const same = (a: string, b: string) => { const x = new URL(a), y = new URL(b); return x.pathname + x.search === y.pathname + y.search; };
 let cache: Entry | null = null;   // one vintage per bundle instance
@@ -7733,12 +7660,11 @@ render, as the §5.10 startup sequence fixes them. Rules binding
   startup announcement then writes nothing even on a cached load.
   A resumption clears its own `resumePending` the same way before
   the resumed first commit (Live announcements above).
-- Never abort the shared vintage load, nor the lazily loaded field
-  and regression exports ([§5.2](#52-artifact-loading-and-decoding)),
-  kept on the vintage's cache entry as `field` and `regression`:
-  their files are content-hashed, so re-entry reuses them, and a
-  rejected lazy load deletes its member, so no failure is cached. A
-  render pass reads their resolved rows only through `RenderInput`
+- Keep the shared vintage and any field-export request alive across
+  navigation ([§5.2](#52-artifact-loading-and-decoding)). Re-entry
+  reuses the content-hashed files. Remove the cached `field` promise
+  on rejection so a later request can retry. A render pass reads
+  the resolved rows only through `RenderInput`
   ([§5.8](#58-view-layer)).
 - Add every listener — control, window, and document level, the
   §5.10 `window` `error` and `unhandledrejection` listeners
@@ -8542,11 +8468,11 @@ and owner action OA-4
 
 **Exclusions.** No research-derived value may appear in
 `config.json`: class names, the palette, canonical orders, physical
-ranges, recording steps, stage spacing, and regression coefficients
-arrive only through the pipeline-written exports
-([§3.2](#32-artifact-manifest), [§3.5](#35-regression-export);
-[ADR-0015](../adr/0015-golden-scenario-parity.md), amendment of
-2026-10-29). Software and data versions are build stamps
+ranges, recording steps and stage spacing come from the
+[artifact manifest](#32-artifact-manifest). Fitted coefficients belong
+only to the [regression export](#35-regression-export) under
+[ADR-0015](../adr/0015-golden-scenario-parity.md).
+Software and data versions are build stamps
 ([§6.2](#62-software-and-data-version-stamps)), not configuration.
 The quality bars of [D-9](pdd.md#1-decision-register) (Numeric
 performance and payload budgets),
@@ -10624,11 +10550,10 @@ fails, so `build` and `deploy` never run for that commit — and blocks
 merge under the owner's ruleset on `main` and the release branch
 ([OA-10](ip.md#4-owner-and-research-group-actions)), which requires
 the `webapp-test` and `webapp-bundle` checks. The harness
-implements [Calculation parity](hldd.md#calculation-parity): it
-replays the pipeline's references and never computes an expected
-value — every expected number, string, bound, and selection is read
-from the reference-results file of [§3.6](#36-reference-results). Its
-sequence:
+implements [Calculation parity](hldd.md#calculation-parity).
+Read expected values from the [published reference results](#36-reference-results)
+and an independent Python snapshot for geometric GS-1. The application
+code under test never produces its own expected values.
 
 1. **Fetch and verify.** Read the committed pointer manifest
    `subprojects/webapp/data/pointer.json`
@@ -10647,7 +10572,7 @@ sequence:
    returning the verified bytes of the named file and `expected` being
    `{ exportVersion: <the pointer's export_version>, schemaVersions: [1] }`,
    so decompression and structural validation run exactly as in the
-   browser. Load the regression export with the real
+   browser. For historical data-v1 replay only, load the regression export with
    `loadRegression(url, <the pointer's export_version>)` — which rejects
    a version mismatch before returning — through a `fetch` the harness
    installs for its own process, which answers `file:` URLs inside the
@@ -10664,6 +10589,16 @@ sequence:
    `logScaleMinDecades` entry of `src/config.json` (§5.13) to equal
    the envelope's `log_scale_min_decades` (rule
    `PDD §4.1 transcription`).
+
+   Read `subprojects/webapp/test/snapshots/geometry-reference.json`.
+   It is generated by
+   `subprojects/python/tests/geometry_reference.py`, run from
+   `subprojects/python` as
+   `PYTHONPATH=src python -m tests.geometry_reference`.
+   Require its `export_version` to match the pointer, its
+   `scenario_sha256` to match the uncompressed scenario artifact and
+   its single entry to have the same GS-1 identifier and inputs as
+   the published reference. Reject a mismatch before replay.
 3. **Golden scenarios.** For each `scenarios` entry, in file order —
    GS-0 to GS-7 of
    [PDD §10.2 — Golden scenarios](pdd.md#102-golden-scenarios), GS-3
@@ -10682,8 +10617,13 @@ sequence:
    ([§5.12](#512-charts)), then `displayRound` for every displayed
    value — and, in offset mode, `rangeFlag(window, bounds)`
    ([§5.5](#55-offset-to-slip-conversion-assist)) for each selected
-   dip's window with the manifest's `slip_window_bounds`; then
-   compare:
+   dip's window with the manifest's `slip_window_bounds`.
+
+   Compare the current GS-1 result with the geometric Python snapshot.
+   Separately replay `GS-1-data-v1-regression` using the archived
+   coefficients and the published GS-1 expectations. Both runs use
+   the same selection, statistics and display checks. For all cases
+   apply these rules in order.
    - **presence first** (rule `presence`): a null on one side against
      a value on the other fails before any other rule applies;
    - **exactly** (rule `exact`): `counts` — `matching_records`,
@@ -10776,10 +10716,11 @@ sequence:
    `expected.histogram_log` against `histogramLog` with
    `logScaleOfferRatio()` when its `display_decimals` is 1, while
    any other case requires `expected.histogram_log` to be null; and
-   the `synthetic.conversion` cases through `convertWindows` and
-   `rangeFlag(window, bounds)` with the case's `slip_window_bounds`
-   as `bounds` — windows within the tolerance, range flags exactly —
-   the `out_of_range` row with intercept −6 m included.
+   the archived `synthetic.conversion` cases through the test-only
+   fitted calculation and production `rangeFlag(window, bounds)`
+   using the supplied `slip_window_bounds`. Compare endpoints within
+   tolerance and flags exactly, including the synthetic `out_of_range`
+   case.
 
 **Report.** Agreement prints nothing; each difference prints one line
 naming the case (`GS-<n>`, or the boundary or synthetic case `id`),
@@ -10965,7 +10906,7 @@ under the flag.
 |---|---|---|
 | `test_scenario_export.py` | Drives the [§4.1](#41-export-task-and-validation) export and validation code on synthetic frames shaped like the `dem` view (the suite's established synthetic-frame style): lossless round trip of every [§3.1](#31-scenario-artifact-binary-layout) encoding, the [DD-1](#1-ddd-decision-register) dictionary included, with every restored value equal to its source double bit for bit (`float.hex`, rule `bitwise-restore`). Valid uniform N = 2, 100, 101, 102 with multiple trials each round-trip unchanged. Empty input, one-stage trials, and unequal trial lengths fail `counts` before packing — `counts: FAILED` is the run's first failing line and no `scenario-<h12>.bin.gz` is written; the arithmetic-boundary cases — a count above 4,294,967,295, `trials * N` above it, and `records` other than `trials * N` — call `check_counts` of [§3.2](#32-artifact-manifest) directly, without allocating enormous frames. One single-property corruption per rule of §4.1 steps 3 and 5, each failing at that rule's `<rule>: FAILED` line — among them a stored value equal to its column's null sentinel (`sentinel-collision`); a within-trial slip tie or inversion (`slip-order`); a source value off its recording grid (`bitwise-restore`); an unclassified record carrying a valid measurement (`unclassified-has-no-valid-measurement`); a regression row with `slope` 0, a positive intercept, or `−intercept/slope` above `slip_window_bounds.max` (`coefficient-reach`); block offsets that break the §3.1 alignment rule (`block-tiling`); a field name outside the closed [§3.2](#32-artifact-manifest)–[§3.6](#36-reference-results) field lists, or an unknown manifest field (`format-spec`); and a pipeline-column name outside the [DD-10](#1-ddd-decision-register) table (`dd10-names`) — one column renamed consistently in the export's writer and in its closed format spec, so that the run prints `format-spec: ok` and then fails at `dd10-names: FAILED`, naming the column. A NaN or an infinity fails `finite-reference-values` in the reference file and the canonical serializer's `allow_nan=False` in any other JSON payload. | Re-verifies the shipped ensemble: the [§3.2](#32-artifact-manifest) `counts` (records 346,834, trials 3,434, stages_per_trial 101); the bitwise restore of every stored value; zero within-trial slip ties or inversions and zero ties at any trial's maximum slip (zero in the drafting measurement on `data/processed/dem/data.parquet`, SHA-256 `6a6e9149066f503588e09ecb6772a8392685716672e298d75aa925e7826eb303`, reproduced by this lane, T-14; the [DR-3 — One-state-per-trial population](prd.md#dr-3-one-state-per-trial-population) invariant [ADR-0015](../adr/0015-golden-scenario-parity.md) pins pipeline-first); no unclassified record with a valid measurement; the final-stage slip envelope, pinned at 5.0128–5.0135 m (the "slip ≈ 5.013 m" of [PDD §10.2 — Golden scenarios](pdd.md#102-golden-scenarios), GS-7). |
 | `test_field_export.py` | The [§3.4](#34-field-data-export) rules on synthetic source frames: each (source, analogue) arm admits only rows whose source quantity is positive; `criterion_sub50` is `met` exactly for `dzw` rows with value below 50.0, `not_met` for `dzw` rows at 50.0 or above (50.0 itself included), and `not_applicable` for `scarp_height` rows, never conflating not-applicable with failed; `limited_comparison` is true exactly on SURE `FNC` width rows; `labeled_set` follows `config.LABELED_FIELD_EVENTS` ([§3.4](#34-field-data-export)) — true exactly on the rows of a source it maps to `None` and on the rows whose `eq_name` its source's tuple names; Kern rows carry the fixed event identity; names arrive normalized; rows sort ascending by (`source`, `analogue`, `eq_name`, `source_quantity`, `value`); the envelope carries `pipeline_version`. | Pins the per-(source, analogue) row counts on the shipped sources and checks labeled-set membership against `config.LABELED_FIELD_EVENTS`, which it imports instead of re-pinning ([§3.4](#34-field-data-export)), extending the populations `test_historic_events.py` (per-source measurement rows FDHI 2,392 / SURE 203 / Kern 21) and `test_fdhi_flatfile.py` (the fzw and vs populations; Bohol's 121 sh-only rows stay outside the [§3.4](#34-field-data-export) map) already pin; the first full-data run records the new pins, which thereafter change only by deliberate re-pin. |
-| `test_reference_results.py` | The [§3.6](#36-reference-results) generator definitions on inputs from `eps_ground_rupture/reference_cases.py`, each against an independent recomputation: `quantile_linear(v, q/100).hex() == float(np.percentile(v, q, method='linear')).hex()` for q = 0 to 100 on n ∈ {1, 2, 3, 10, 1000}, duplicates and negatives on a 0.001 grid included; the null rules — valid 0 gives `statistics` null, valid 1 gives `sd` null with median, `p16`, and `p84` equal to `min` and `max` — on a GS-6-shaped and a single-valid fixture; the integer-sum mean equal to `float(Fraction(sum(s), n * 10**d))` over the integer steps `s`; per class, `histogram()` counts equal to `numpy.histogram(s, bins=edges)` over the `synthetic.histograms` cases, and for their log cases `histogram_log()` counts equal to `numpy.histogram` over the steps of at least 100 with the octave edges `first_edge · 2^j` for j = 0 to `bins`, and `below_counts` equal to the count of steps below 100, with `histogram_log()` returning None on the threshold case `maxpos_s = 100 · minpos_s` and a record on `maxpos_s = 100 · minpos_s + 1` ([PDD §4.1 — Measurement views (FR-O1)](pdd.md#41-measurement-views-fr-o1): "more than two decades"); `display_round` on the vectors below; `_stored_bounds` at 0.3, 1.0049, 4.6633, and 5.0135, each exact, ±1e-14 (bound unchanged), and ±1e-12, where only the inward shift — +1e-12 on a lower bound, −1e-12 on an upper bound — moves the bound, by one stored unit, and the outward shift leaves it; `stored_bounds_from_decimal` with lower `"0.00005"` → 1 and upper `"5.01349"` → 50134 and `"5.0135"` → 50135; all four `synthetic.ensembles` (N = 2, 100, 101, 102), including for each N each population under inactive, slip, and offset-mode per-dip windows, first- and last-trial masks, inclusive endpoints, and empty matches, against independent pandas recomputation grouped by trial identity rather than flat-stride arithmetic; the range flags of the `synthetic.conversion` rows; the identities-versus-signature rule at the 10,000-record threshold, with class code 255 for unclassified records; a GS-4-style diagnosed-condition set; the generator's GS-1 `inputs` serializing to the [§5.6](#56-scenario-state-and-url-encoding) golden bytes; a non-finite value failing `finite-reference-values`. | Regenerates the references for GS-0–GS-7 (GS-3 once [D-6](pdd.md#1-decision-register) (Kern County field-data group and principal-width rule) is decided) and asserts what [PDD §10.2 — Golden scenarios](pdd.md#102-golden-scenarios) states: GS-0's 346,834 matching records with 3,434 `unclassified`; GS-1's `range_flag` `partly_out` at 30° — the "flagged beyond the modeled range" of PDD §10.2 read as `partly_out` ([§5.5](#55-offset-to-slip-conversion-assist)) — and `in_range` at 40°; GS-2's 18 and GS-5's 9 scarp-height `valid` — this document reads the PDD's "valid measurements" of GS-2 and GS-5 as the scarp-height panel, the one shown on load, a reading that changes no pin: a drafting measurement on `data/processed/dem/data.parquet` (SHA-256 `6a6e9149066f503588e09ecb6772a8392685716672e298d75aa925e7826eb303`) gives 18 and 9 valid in all three panels, reproduced in the regenerated `counts.per_measurement` (T-14); GS-4's `diagnosed_conditions` `["sediment", "depth"]`; GS-6's 3,434 matching records with `valid` 0 and `excluded_null` 3,434 in every panel; and GS-7's 3,434 matching records. It regenerates `boundary_cases` and asserts that for each dip at least one `out±` or `step±` case changes the selection relative to its `exact` case, so the battery stays discriminating; asserts that DuckDB `quantile_cont` and `quantile_linear` agree within one ulp at p16, p50, and p84 on every shipped column (the [§3.6](#36-reference-results) claim); and runs the two evidence tests below. |
+| `test_reference_results.py` | The [§3.6](#36-reference-results) generator definitions on inputs from `eps_ground_rupture/reference_cases.py`, each against an independent recomputation: `quantile_linear(v, q/100).hex() == float(np.percentile(v, q, method='linear')).hex()` for q = 0 to 100 on n ∈ {1, 2, 3, 10, 1000}, duplicates and negatives on a 0.001 grid included; the null rules — valid 0 gives `statistics` null, valid 1 gives `sd` null with median, `p16`, and `p84` equal to `min` and `max` — on a GS-6-shaped and a single-valid fixture; the integer-sum mean equal to `float(Fraction(sum(s), n * 10**d))` over the integer steps `s`; per class, `histogram()` counts equal to `numpy.histogram(s, bins=edges)` over the `synthetic.histograms` cases, and for their log cases `histogram_log()` counts equal to `numpy.histogram` over the steps of at least 100 with the octave edges `first_edge · 2^j` for j = 0 to `bins`, and `below_counts` equal to the count of steps below 100, with `histogram_log()` returning None on the threshold case `maxpos_s = 100 · minpos_s` and a record on `maxpos_s = 100 · minpos_s + 1` ([PDD §4.1 — Measurement views (FR-O1)](pdd.md#41-measurement-views-fr-o1): "more than two decades"); `display_round` on the vectors below; `_stored_bounds` at 0.3, 1.0049, 4.6633, and 5.0135, each exact, ±1e-14 (bound unchanged), and ±1e-12, where only the inward shift — +1e-12 on a lower bound, −1e-12 on an upper bound — moves the bound, by one stored unit, and the outward shift leaves it; `stored_bounds_from_decimal` with lower `"0.00005"` → 1 and upper `"5.01349"` → 50134 and `"5.0135"` → 50135; all four `synthetic.ensembles` (N = 2, 100, 101, 102), including for each N each population under inactive, slip, and offset-mode per-dip windows, first- and last-trial masks, inclusive endpoints, and empty matches, against independent pandas recomputation grouped by trial identity rather than flat-stride arithmetic; the range flags of the `synthetic.conversion` rows; the identities-versus-signature rule at the 10,000-record threshold, with class code 255 for unclassified records; a GS-4-style diagnosed-condition set; the generator's GS-1 `inputs` serializing to the [§5.6](#56-scenario-state-and-url-encoding) golden bytes; a non-finite value failing `finite-reference-values`. | Regenerates the references for GS-0–GS-7 (GS-3 once [D-6](pdd.md#1-decision-register) (Kern County field-data group and principal-width rule) is decided) and asserts what [PDD §10.2 — Golden scenarios](pdd.md#102-golden-scenarios) states: GS-0's 346,834 matching records with 3,434 `unclassified`; GS-1's `range_flag` `partly_out` at 30° — the "flagged beyond the modeled range" of PDD §10.2 read as `partly_out` ([§5.5](#55-offset-to-slip-conversion-assist)) — and `in_range` at 40°; GS-2's 18 and GS-5's 9 scarp-height `valid` — this document reads the PDD's "valid measurements" of GS-2 and GS-5 as the scarp-height panel, the one shown on load, a reading that changes no pin: a drafting measurement on `data/processed/dem/data.parquet` (SHA-256 `6a6e9149066f503588e09ecb6772a8392685716672e298d75aa925e7826eb303`) gives 18 and 9 valid in all three panels, reproduced in the regenerated `counts.per_measurement` (T-14); GS-4's `diagnosed_conditions` `["sediment", "depth"]`; GS-6's 3,434 matching records with `valid` 0 and `excluded_null` 3,434 in every panel; and GS-7's 3,434 matching records. It regenerates `boundary_cases` and asserts that for each dip at least one `out±` or `step±` case changes the selection relative to its `exact` case, so the battery stays discriminating; asserts that DuckDB `quantile_cont` and `quantile_linear` agree within one ulp at p16, p50, and p84 on every shipped column (the [§3.6](#36-reference-results) claim); and runs the two evidence tests below. `test_full_gs1_geometry_reference` also checks the geometric windows, flags and entire test snapshot against a fresh Python calculation. |
 | `test_manifests.py` | The [§3.2](#32-artifact-manifest)/[§3.3](#33-pointer-manifest) consistency rules on synthetic vintages: required fields present; counts meet §3.2 and agree with packed geometry, with zero/one/fractional stage counts, zero trials, out-of-range counts, product overflow, and incorrect products rejected using small buffers or metadata-only `check_counts` inputs; the two manifests' checksum sets cross-checkable; the checksum graph acyclic; `reference_results_version` equal to the references' `reference_version`; the `provenance` object complete, `source_commit` matching `^[0-9a-f]{40}$`, `inputs` sorted and unique, and the pointer's `provenance` deep-equal to the manifest's; every vintage file name matching its role's single pattern ([§4.1](#41-export-task-and-validation)) and none ending in `.md`. One fixture per rule — a missing `provenance` key, a manifest/pointer `provenance` mismatch, unsorted or duplicate `inputs`, and so on — each rejected. | Cross-checks the staged vintage's artifact manifest and pointer manifest inside `publishVintage`, before tagging — the same rules the [§4.1](#41-export-task-and-validation) run enforces, exercised independently as a test. |
 
 The fixture lane of `test_scenario_export.py` also exercises the
@@ -11157,6 +11098,12 @@ injects them. The display-rounding vectors of
 below, and the cumulative curve's step and decimation construction of
 [§5.12](#512-charts) are formatting and drawing conventions this
 document fixes, not calculation answers, and are asserted directly.
+One exception: closed-form identities of the conversion and of the
+coverage limit it implies (offset ÷ sin(dip), for example 3 m at 30°
+is 6 m; and the largest modeled slip × sin(dip), for example
+5.0135 m at 30° gives 2.50675 m, a limit of 2.50 m once rounded
+down) are stated directly in the unit tests; every data-derived
+expectation still comes from a generated reference.
 
 **Fixtures are built in code.** `test/fixtures.ts` assembles a tiny
 [§3.1](#31-scenario-artifact-binary-layout)-conformant artifact — a
@@ -11187,6 +11134,7 @@ confuse.
 
 | File | Contract under test |
 |---|---|
+| `convert.test.ts` | [§5.5](#55-offset-to-slip-conversion-assist) geometric estimates for all seven modeled dips, zero offset, 1 m at 70°, exact boundaries at 30° and 90°, range flags, invalid inputs and overflow. |
 | `decode.test.ts` | `decodeVintage` ([§5.2](#52-artifact-loading-and-decoding)) on in-memory fixture files, accepting N = 2, 100, 101, 102 with multiple trials; structural validation precedes every read: header–manifest agreement (magic, `schema_version`, counts), exact block tiling after the header, every block's dtype, the `dip_dictionary` length a whole number of int32 entries lying within the file, and each column's `null_sentinel` equal to its dtype's maximum. Restored values equal `(stored + offset_steps) / 1000` (`/ 10000` for slip) and dip `dictionary[i] / 1000` bit for bit ([§3.1](#31-scenario-artifact-binary-layout)). Both branches of the gzip guard of [§5.2](#52-artifact-loading-and-decoding) step 2: bytes that open with the gzip magic (`1f 8b`) inflate, and bytes without it are used as-is. Manifest-only cases for N = 0, 1, or fractional, zero trials, fractional/out-of-range counts, a product exceeding uint32, R not equal to T × N, and a `trials` array whose length differs from `counts.trials` reject with `kind` `'read'` before the `readFile` stub is called; no huge buffer is allocated. With valid counts and a matching header, a stage block whose `length` differs from `counts.records` times its dtype width rejects with `'read'` before any view exists. A truncated buffer and a count mismatch (`kind` `'read'`), a missing required key or a wrong JSON type in any format (a `SchemaError` from `mapRecord`, which counts as `'read'`), an unsupported `schema_version` (`'schema-version'`), and a data-version mismatch against the page's pinned version (`'data-version'`, carrying `expected` and `loaded`) each make `decodeVintage` reject with the [§5.10](#510-failure-states) `LoadError` of the kind shown — never a partial decode. Unknown additional manifest fields are ignored (the unlisted-members rule of [§3](#3-data-formats)). `loadFieldExport` and `loadRegression`, through a `fetch` stub that answers the fixture's URL, and `parseReferences` are covered the same way; for each lazy loader, a matching `expectedExportVersion` returns its documented result, and a different value rejects with `kind` `'data-version'`, `expected` equal to the argument, and `loaded` equal to the fixture envelope's version, before returning any rows or regression. A stub answering a non-2xx status makes the loaders reject with `kind` `'retrieval'`. |
 | `fields.test.ts` | The [DD-10](#1-ddd-decision-register) tables of `src/decode/fields.ts` — `MANIFEST_FIELDS`, `POINTER_FIELDS`, `FIELD_EXPORT_FIELDS`, `REGRESSION_FIELDS`, `REFERENCE_FIELDS`, `SCENARIO_INPUT_FIELDS` — are total and injective over the closed field lists of [§3.2](#32-artifact-manifest)–[§3.6](#36-reference-results); every camelCase name equals `snakeToCamel` of its snake_case name; decoding each format's fixture leaves no snake_case key at any depth outside the data-keyed maps of the [§3](#3-data-formats) records-and-maps rule and the verbatim `provenance` and `inputs` objects ([§5.2](#52-artifact-loading-and-decoding)); `TRIAL_TABLE_COLUMNS`, `RECORDS_CSV_COLUMNS`, and `STATISTICS_CSV_COLUMNS` equal the orders [§3.1](#31-scenario-artifact-binary-layout) and [§5.9](#59-downloads) fix. The cross-language check is the [§7.2](#72-calculation-parity-tests) run: real pipeline files pass through `mapRecord` there, so a required key the pipeline does not write fails parity with `SchemaError`. |
 | `engine.test.ts` | [§5.3](#53-query-engine) implementation properties only, on fixtures of N = 2, 100, 101, and 102 stages, each of at least two trials, with N taken from the fixture spec, never from the engine: every returned index i lies in trial `floor(i / N)` among the masked-in trials, under masks that include one selecting only the first trial and one selecting only the last; purity — identical output for identical input, the vintage's buffers unmodified — and binary-searched window segments equal to a linear scan over `[t·N, (t+1)·N)` for every window whose endpoints are fixture slip values or midpoints between them. These check indexing mechanics; expected selections remain the Python-generated parity cases. Selection semantics — inclusive endpoints, the one-state rule, the no-window final state, the two-count model, the scarp-type filter, `(set, sediment_strength)` pairs, empty groups and stored-empty windows, the single-condition diagnostic — are `synthetic` reference cases replayed by [§7.2](#72-calculation-parity-tests) step 5; the dip-range filter of inverse mode joins the reference coverage of [§5.14](#514-inverse-mode-p2) with P2. |
@@ -11201,7 +11149,7 @@ confuse.
 | `chart-text.test.ts` | `chartLabel(state)`, `binTableSpec(binsByGroup, groups, edges)`, `fieldTableSpec(rows, order)`, and `segmentTitle` ([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)) with injected counts: the header order is canonical; the six-to-three family fold keeps row totals; the group cells of each row sum to its Total; field rows follow the PDD §4.4 source order, ascending value, ties broken by `eq_name`; one distinct `chartLabel` per combination of chart kind and field ticks, and, for the histogram only, family view and log scale; on the logarithmic axis the bin table's first row is `below 0.1 m` exactly when the below counts are not all zero. |
 | `notices.test.ts` | `selectNotices(input, cfg)` ([§5.8](#58-view-layer)): at N = 0, 9, 10, 29, and 30 and at zero matching records, exactly one result notice per panel; the caveats coexist; the empty-state explainer carries its second part exactly when the diagnosed set is non-empty; on injected `RenderInput`s ([§5.8](#58-view-layer)), the plan's `caveats` in their order — the scarp-dip notice first; the low-slip caveat for a direct window whose stored lower bound `lo_s` is `t_s − 1`, not for one at `t_s`, for a converted window of `windows` below `t_s`, and never for the inactive-window default ([PDD §4.6 — Low-slip caveat (D-4, Interim)](pdd.md#46-low-slip-caveat-d-4-interim)); and a per-dip line, its `{Y}` from `windows`, for exactly the `partly_out` entries of `flags`; the thresholds, `t_s` included, come from `config.ts`, never from literals. That the short disclaimer renders in every state that commits the skeleton is asserted in the browser lane ([§7.5](#75-browser-test-lane)). |
 | `field-overlay.test.ts` | The pure overlay model `src/overlay/model.ts` ([§5.8](#58-view-layer), [§3.4](#34-field-data-export)) on injected rows: `overlayRows` default sets (scarp height: `labeled_set`; width: `labeled_set` and `criterion_sub50` `met`) and the show-all expansion; `overlayGroups` per source, never pooled, carrying the `limited_comparison` flag; `overlayNote('scarp_dip')` yields the PDD §4.4 note "Field sources provide no comparable scarp-dip measurement.", and `overlayNote` of the other two measurements yields null. |
-| `downloads.test.ts` | `buildPackage(input, stamps, generatedAt)` ([§5.9](#59-downloads)) with a fixed `generatedAt`: the members are exactly `records.csv`, `statistics.csv`, `provenance.txt`, `scenario.json`, in that order; the CSV column orders equal `RECORDS_CSV_COLUMNS` and `STATISTICS_CSV_COLUMNS`; `records.csv` writes each value from its recorded integer by the §5.9 integer rule — `s = −182` at 3 decimals as `-0.182`, slip at 4 decimals, a null as an empty field, and an unclassified record's `scarp_class` empty; the `statistics.csv` display columns equal `displayRound` of the injected values; both version stamps appear; `provenance.txt` holds the nine §5.9 label lines in the PDD §6.1 order, block 5 equal to `settingsText` of the snapshot, block 8 the `generatedAt` instant, and — on an offset-mode input with a `partly_out` dip and a converted window starting below `t_s` — block 9 equal, line for line, to the `caveats` that `selectNotices(input, cfg)` returns for the same input; `scenario.json`'s `scenario` equals the object `JSON.parse(serializeScenario(snapshot, manifest))`, and its `converted_windows` is null in slip mode and in offset mode equals the selected dips' injected `windows` entries and `flags` ([§5.8](#58-view-layer)), in ascending dip order, with floats written by `Number.prototype.toString`; no field row appears in any member when `field` is set; with N = 100 and 102, an injected two-trial RenderInput selecting indices N−1, N, and 2N−1 writes the respective first/second/second trial names and site conditions, checking serialization without new scientific expectations; an empty match gives a records file holding the header row only; a package built from one `RenderInput` contains nothing of another. |
+| `downloads.test.ts` | `buildPackage(input, stamps, generatedAt)` ([§5.9](#59-downloads)) with a fixed `generatedAt`: the members are exactly `records.csv`, `statistics.csv`, `provenance.txt`, `scenario.json`, in that order; the CSV column orders equal `RECORDS_CSV_COLUMNS` and `STATISTICS_CSV_COLUMNS`; `records.csv` writes each value from its recorded integer by the §5.9 integer rule — `s = −182` at 3 decimals as `-0.182`, slip at 4 decimals, a null as an empty field, and an unclassified record's `scarp_class` empty; the `statistics.csv` display columns equal `displayRound` of the injected values; both version stamps appear; `provenance.txt` holds the ten §5.9 label lines in the PDD §6.1 order, block 5 containing `settingsText` and, in offset mode, the conversion method, block 8 the `generatedAt` instant, and — on an offset-mode input with a `partly_out` dip and a converted window starting below `t_s` — block 9 equal, line for line, to the `caveats` that `selectNotices(input, cfg)` returns for the same input; `scenario.json`'s `scenario` equals the object `JSON.parse(serializeScenario(snapshot, manifest))`, and its `converted_windows` is null in slip mode and in offset mode equals the selected dips' injected `windows` entries and `flags` ([§5.8](#58-view-layer)), in ascending dip order, with floats written by `Number.prototype.toString`; no field row appears in any member when `field` is set; with N = 100 and 102, an injected two-trial RenderInput selecting indices N−1, N, and 2N−1 writes the respective first/second/second trial names and site conditions, checking serialization without new scientific expectations; an empty match gives a records file holding the header row only; a package built from one `RenderInput` contains nothing of another. |
 | `file-name.test.ts` | The [DD-6](#1-ddd-decision-register) slug and file-name template of `src/download/file-name.ts` ([§5.9](#59-downloads); the file was `slug.test.ts`): key order `dip`, `sediment`, `depth`, `density`, `window`, `offset`, `classes`; A → `sediment-uniform-strong-layered-weak` and B → `sediment-uniform-weak-layered-strong`; `.` encoded as `p` — `window-1p5-to-3` against `window-1-to-5p3`, and a lone maximum `window-0-to-3`; an empty group's raw value `none`; the all-default slug `all`; injectivity checked per token, never by enumerating complete scenarios: for each group, the full slugs (before truncation) of the scenarios that differ from the default scenario in that group alone, over all its subsets — sediment (512), dips (128), classes (64), depth (8), and density (8) — are pairwise distinct, the default subset giving `all`; and each of those slugs other than `all` is a single token — its key, `-`, then only characters of `[a-z0-9-]` — so no token holds the `_` delimiter and a full slug splits at `_` into its groups' tokens unambiguously; a slug over 80 characters truncated to at most 80, ending in `-` and the first 8 hex digits of the FNV-1a-64 hash of the full slug (vectors: `''` → `cbf29ce484222325`, `'a'` → `af63dc4c8601ec8c`); the population token and the `YYYY-MM-DD` UTC date from `generatedAt`. |
 | `zip.test.ts` (with `test/zipcheck.py`) | `zip(members, modified)` ([§5.9](#59-downloads)): `crc32('123456789')` is `0xCBF43926`; the CRC-32 equals `node:zlib` `crc32` on 1,000 buffers from a fixed-seed generator, lengths 0, 1, and 65,536 included; signatures, offsets, and the end-of-central-directory counts (4 entries) are correct; an independent reader accepts the archive — the test writes `build/test/zip/fixture.zip` and runs `python3 -I test/zipcheck.py <file> <ISO instant> <member SHA-256s>`, which exits 0 only if `ZipFile(file).testzip()` is `None`, the names are the four members in order, every `compress_type` is `ZIP_STORED`, `flag_bits` is 0, every `date_time` equals the instant floored to 2 s, and, when member SHA-256s are given, they match (a missing `python3` fails the test, never skips it); the same members and instant give identical bytes. |
 | `views-text.test.ts` | `chartSummary`, `statsRows`, and `unclassifiedLine` ([§5.8](#58-view-layer); [DD-9](#1-ddd-decision-register)) with independently injected statistics and `MeasurementCounts`: rows in the PDD §4.2 order; `statsRows(null, { valid: 0, excludedNull: 1 }, m, cfg)` shows `0` in the valid-count row, `1` in the excluded-null row, and seven null marks, and the same call with `excludedNull: 2` shows `2` there; captions with identical non-null statistics print N as `formatCount(counts.valid)`, unchanged when only `counts.excludedNull` changes and changed when `counts.valid` changes; values by `displayRound` at the D-23 decimals and counts by `formatCount`; `unclassifiedLine(0)` null and `unclassifiedLine(3434)` the PDD §4.3 line with X `3,434`; `displayRound` on the display-rounding vectors of [§7.3](#73-pipeline-and-export-tests), identical to the Python list — formatting only, per the pipeline-first rule above. |
@@ -11355,9 +11303,10 @@ upgrade of the pinned package (§2).
   entry whose name begins `references-` — re-verifies its SHA-256
   against the pointer manifest, gunzips it with `node:zlib`, and uses
   its counts, display strings, `histogram`, and `histogram_log`
-  entries as expected values ([§3.6](#36-reference-results)). The
-  lane never rounds a result: a displayed result string is compared
-  with the string the pipeline wrote.
+  entries as expected values ([§3.6](#36-reference-results)). For
+  GS-1, use the geometric snapshot of [§7.2](#72-calculation-parity-tests)
+  after verifying its version and scenario checksum against the served
+  data. Compare displayed strings directly with Python's strings.
 - **Projects.** Three, in `playwright.config.ts`:
   - `desktop` — `testDir: 'playwright/specs'`,
     `testMatch: '*.spec.ts'` (the eleven specs below), Chromium's
@@ -11452,12 +11401,12 @@ eleven specs live in `subprojects/webapp/playwright/specs/`.
 | `mount.spec.ts` | "direct visits and site navigation initialize the application correctly, and the application replaces the fallback presentation only once its interactive content is ready" | Direct entry `page.goto('scenario/')`, the artifact response held by `page.route` until the loading state is asserted: exactly one `#gre-root` and one `#gre-app`; while loading, `#gre-root:not([data-gre-mounted])` still shows the fallback text; once released, `#gre-root[data-gre-mounted]` shows no fallback text and its `data-gre-build` equals the resolved `src` of `#gre-app`, and — the URL carrying no fragment — focus is on `#gre-scarp_height` and that section is in the viewport ([DD-4](#1-ddd-decision-register); [§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle) focus management). First instant entry through the injected `#gre-test-entry` link, the probe surviving: the same assertions. In a context with JavaScript disabled, the fallback body remains the page's content ([HLDD §6.1 — Failure honesty (ADR-0010)](hldd.md#61-failure-honesty-adr-0010)). Disclaimer: after a direct entry and one committed scenario change, `#gre-root #gre-disclaimer` counts 0 and `#gre-disclaimer` is present; with a handle held on `#gre-root` and `history.length` recorded, clicking the short disclaimer's link in `#gre-caveats` leaves the handle connected, `#gre-summary` showing the changed scenario, `history.length` unchanged, and the status region unchanged, and brings `#gre-disclaimer` into the viewport (`toBeInViewport`) with focus on it — the fragment-link `guard` of §5.11; each after a fresh direct entry, Material's skip link (`.md-skip`, focused, then Enter) and the `h1`'s permalink (`.headerlink`) leave `#gre-root` connected and focus their target. Fragment entry: a direct load of `scenario/#gre-disclaimer`, its artifact response held by `page.route` until after the page's `load` event so that the first commit lands late, ends with `#gre-disclaimer` in the viewport and focus not on the first panel. |
 | `navigation-lifecycle.spec.ts` | "leaving and returning to the scenario page does not duplicate controls, event handlers, or result updates" | Three leave-and-return cycles — the Glossary nav link, then `page.goBack()` — with the probe asserted on each step: the counts of controls in `#gre-controls`, of panels, and of live regions equal the first visit's; one scenario change makes exactly one status-region update (a duplicated handler would double it); the bundle URL and the artifact URL are each requested once. Changed bundle URL: on re-entry, `page.route` serves the scenario HTML with `?swap=1` appended to the `#gre-app` `src`; exactly one control set results, its `data-gre-build` ending in `?swap=1`, and an unrouted re-entry restores the original. Stamp change: on re-entry, the routed scenario HTML carries `data-data-version="<v>-x"`; the version-mismatch state names both versions and no cached result shows, and an unrouted re-entry renders results again. In-flight disposal: hold the artifact response, leave, release it, return; one control set, no unavailable notice, no `pageerror`. From P2, the morphology page entered directly and by instant navigation, then through three leave-and-return cycles, carries exactly one `#gre-family-toggle[data-gre-bound]` and one injected control ([§6.4](#64-product-pages-beyond-the-scenario-page-p2p3)). |
 | `interactions.spec.ts` | "the scripted interactions of the DDD's test inventory each produce the response the PDD defines for them — scenario changes, offset-mode entry and its flags, notices, and downloads" | Drives every [§5.7](#57-scenario-controls) control, the dip range-entry assist (echo before Apply) and Reset included, and asserts the PDD-defined response by citation, with the notice tiers each pinned to a golden scenario of [PDD §10.2 — Golden scenarios](pdd.md#102-golden-scenarios): GS-2 fires the small-result warning with the chart still rendered; GS-5 suppresses the chart and keeps the table; GS-4 hides `#gre-panels`, fills `#gre-state` with the empty-state explainer naming both conditions, and keeps the short disclaimer in `#gre-caveats`; GS-6 shows the no-valid-measurement notice, never the no-match diagnostic; GS-1's offset entry shows the per-dip lines of [PDD §3.6 — Multi-dip conversion rule](pdd.md#36-multi-dip-conversion-rule-d-3-proposed) (30° partly out of range, 40° in range); exactly one result notice per panel at a time, caveats coexisting ([§5.8](#58-view-layer) precedence). Mode switch: slip 0–3, then offset mode with a blank field (no error, summary unchanged), then `3` and Enter (the offset token and the per-dip flags), then slip mode again (fields `0` and `3`, summary "slip 0–3 m"); then `6` and Enter in the slip maximum (rejected), offset mode, and slip mode again, which rejects at the switch (both slip fields marked, the summary still the offset token). Overlay: switched on, marks appear on the height and width panels, and the scarp-dip panel draws no tick while its `.gre-legend` slot shows "Field sources provide no comparable scarp-dip measurement." as HTML text ([§5.8](#58-view-layer)); Reset leaves the overlay switch as it was and turns family view off. Log scale ([§5.12](#512-charts)): the spec first asserts that the reference [GS-0](pdd.md#102-golden-scenarios) (Empty scenario (no active slip window), default population) has a non-null `histogram_log.dzw` and [GS-7](pdd.md#102-golden-scenarios) (One state per simulation trial, no active slip window) a null one, so both paths below run (GS-7's positive widths span 1.177–38.324 m, at most two decades — `maxpos_s ≤ 100 · minpos_s`, so the axis is not offered: drafting measurement on `data/processed/dem/data.parquet`, SHA-256 `6a6e9149066f503588e09ecb6772a8392685716672e298d75aa925e7826eb303`, reproduced by this assertion, T-60). In GS-0, `#gre-dzw` shows the "Logarithmic scale" checkbox ([§5.8](#58-view-layer)), and the info note's logarithmic-scale sentence with it, in the histogram view and not in the cumulative view; checking it makes the open bin table start with a `below 0.1 m` row whose group cells equal `histogram_log.dzw.below_counts` (when they are not all zero), followed by rows equal to its `counts`, and the chart's accessible name contain `logarithmic value axis`; Reset leaves it checked; selecting the one-state population (GS-7) hides the checkbox and the logarithmic-scale sentence and restores the linear bin table, equal to GS-7's `histogram.dzw` counts; Reset, back to GS-0, shows the checkbox unchecked. Download: "Download this result" delivers a file named by the [§5.9](#59-downloads) template. |
-| `golden-scenario.spec.ts` | "at least one golden scenario is evaluated end to end, and every displayed value equals the display-rounded reference result exactly" | Replays GS-1 through the real page. Every displayed count — matching records, each panel's valid and excluded-null counts, the unclassified line's count when shown — equals the reference `counts`; every displayed statistic and read-off pre-mark equals the reference `display` string, and every converted-window value — the assist panel's `{lo}` and `{hi}` and the `{Y}` of the 30° per-dip line — the reference `window_lo_display` or `window_hi_display`, exactly ([SC-3 (correctness)](pdd.md#101-success-criteria)); with each chart-data disclosure open, the bin table has `bins` rows whose group cells equal the reference `histogram` `counts` row by row; every applicable caveat is present in the default view of the result ([SC-5 (candor)](pdd.md#101-success-criteria), the acceptance list of HLDD §9). |
+| `golden-scenario.spec.ts` | "at least one golden scenario is evaluated end to end, and every displayed value equals the display-rounded reference result exactly" | Replays geometric GS-1 through the real page and checks the formula for each dip. Every displayed count — matching records, each panel's valid and excluded-null counts, the unclassified line's count when shown — equals the reference `counts`; every displayed statistic and read-off pre-mark equals the reference `display` string, and every converted-window value — the assist panel's `{lo}` and `{hi}` and the `{Y}` of the 30° per-dip line — the reference `window_lo_display` or `window_hi_display`, exactly ([SC-3 (correctness)](pdd.md#101-success-criteria)); with each chart-data disclosure open, the bin table has `bins` rows whose group cells equal the reference `histogram` `counts` row by row; every applicable caveat is present in the default view of the result ([SC-5 (candor)](pdd.md#101-success-criteria), the acceptance list of HLDD §9). |
 | `determinism.spec.ts` | "the same starting state and action sequence produce identical scenario settings and displayed results on every run" | Runs the GS-1 action sequence twice in fresh contexts; asserts that the scenario summary, every displayed result, and the downloaded `scenario.json` bytes are identical between runs. |
-| `consistency.spec.ts` | "scenario summaries, charts, tables, and downloads describe the same active scenario" | Builds GS-1 through the controls; captures the summary, chart labels, table values, and a download (Playwright's download event); asserts one scenario describes them all: the downloaded `scenario.json`'s `scenario` deep-equals the reference GS-1 `inputs`; `python3 -I test/zipcheck.py <download> <instant of provenance block 8>` exits 0, so the archive holds the four members, stored and well formed; and the package's settings, versions, counts, and statistics match the displayed ones, the footer stamps included ([SC-2 (download reproducibility)](pdd.md#101-success-criteria)'s reviewer path). |
-| `failure-states.spec.ts` | "each §6.1 state appears when its condition holds — invalid or out-of-range input, no data for the selected scenario, unavailable browser capabilities, and internal failure — without being confused with one another" (the §6.1 is [HLDD §6.1 — Failure honesty (ADR-0010)](hldd.md#61-failure-honesty-adr-0010)) | Drives each category. Invalid input: offset entries `abc`, `-1`, `1000.0001` (above the 1000 m bound of [§5.7](#57-scenario-controls) R2), and a blank commit, and slip-window entries `-1`, `abc`, minimum `3` with maximum `2`, and a maximum above `slip_window_bounds.max`, each get `aria-invalid="true"`, an accessible description that ends with its `copy.json` line verbatim (for a slip field, after the `#gre-slip-range` and `#gre-slip-help` texts), the element the appended id names holding exactly that line, the field text unchanged, and the summary and a captured download's provenance unchanged; entering offset mode with a blank field shows no error and changes nothing ([§5.7](#57-scenario-controls)). Out-of-range input: an offset entry whose 30° window runs past the recorded maximum is accepted and flagged `partly_out`, never rejected ([§5.10](#510-failure-states)), and the offset `1000`, the largest R2 accepts, is accepted with the results rendered, never the unavailable state. No data: GS-4 shows the empty state. Unavailable capabilities: deleting `DecompressionStream` with an init script yields the complete §5.10 capability notice verbatim, naming it and stating the 12-month policy, latest-stable-browser update and reload, and iOS/iPadOS update instructions; the fallback and `#gre-disclaimer` stand and no skeleton is built. With JavaScript enabled and the application bundle request aborted, the ordinary fallback's browser-policy and recovery paragraph remains visible and the `<noscript>` text is absent; with JavaScript disabled, both that paragraph and the `<noscript>` text are visible. Internal failure: an aborted artifact request, a truncated artifact, a manifest whose `export_version` differs from `data-data-version`, and the scenario HTML with `data-software-version=""`, each served by `page.route`, yield the unavailable state — the third its version-mismatch variant naming both versions, the fourth the reason "the page is missing information it needs to load the data" with `#gre-versions` empty — "never empty or stale results" ([ADR-0015](../adr/0015-golden-scenario-parity.md), second amendment), with focus on `#gre-state` ([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)); with every regression-export request aborted, entering offset mode — a prefetch — shows nothing, and the offset `3`, committed by moving focus to the short disclaimer's link (the field's `change`), an accepted offset-mode Scenario, then yields the unavailable state naming the conversion coefficients and moves focus from that link to `#gre-state` ([§5.3](#53-query-engine), [§5.10](#510-failure-states)); an aborted field-export request on switching the overlay on shows the overlay legend's unavailable line and leaves the simulation results rendered, and switching the overlay off and on again with the request unrouted then draws the marks on the height and width panels and removes that line; an error thrown by an unrelated script added with `page.addScriptTag` leaves the results rendered. Asserts the presentations pairwise distinct, `#gre-disclaimer` present in every state, and the short disclaimer in `#gre-caveats` present in every state except the capability notice, which builds no skeleton ([§5.10](#510-failure-states)). Also the **Terminal state during startup** cases below. |
+| `consistency.spec.ts` | "scenario summaries, charts, tables, and downloads describe the same active scenario" | Builds GS-1 through the controls; captures the summary, chart labels, table values, and a download (Playwright's download event); asserts one scenario describes them all: the downloaded `scenario.json`'s `scenario` deep-equals the reference GS-1 `inputs`, with the full-precision `converted_windows` checked against Python; `python3 -I test/zipcheck.py <download> <instant of provenance block 8>` exits 0, so the archive holds the four members, stored and well formed; and the package's settings, versions, counts, and statistics match the displayed ones, the footer stamps included ([SC-2 (download reproducibility)](pdd.md#101-success-criteria)'s reviewer path). |
+| `failure-states.spec.ts` | "each §6.1 state appears when its condition holds — invalid or out-of-range input, no data for the selected scenario, unavailable browser capabilities, and internal failure — without being confused with one another" (the §6.1 is [HLDD §6.1 — Failure honesty (ADR-0010)](hldd.md#61-failure-honesty-adr-0010)) | Drives each category. Invalid input: offset entries `abc`, `-1`, `1000.0001` (above the 1000 m bound of [§5.7](#57-scenario-controls) R2), and a blank commit, and slip-window entries `-1`, `abc`, minimum `3` with maximum `2`, and a maximum above `slip_window_bounds.max`, each get `aria-invalid="true"`, an accessible description that ends with its `copy.json` line verbatim (for a slip field, after the `#gre-slip-range` and `#gre-slip-help` texts), the element the appended id names holding exactly that line, the field text unchanged, and the summary and a captured download's provenance unchanged; entering offset mode with a blank field shows no error and changes nothing ([§5.7](#57-scenario-controls)). Out-of-range input: an offset entry whose 30° window runs past the recorded maximum is accepted and flagged `partly_out`, never rejected ([§5.10](#510-failure-states)), and the offset `1000`, the largest R2 accepts, is accepted with the results rendered, never the unavailable state. No data: GS-4 shows the empty state. Unavailable capabilities: deleting `DecompressionStream` with an init script yields the complete §5.10 capability notice verbatim, naming it and stating the 12-month policy, latest-stable-browser update and reload, and iOS/iPadOS update instructions; the fallback and `#gre-disclaimer` stand and no skeleton is built. With JavaScript enabled and the application bundle request aborted, the ordinary fallback's browser-policy and recovery paragraph remains visible and the `<noscript>` text is absent; with JavaScript disabled, both that paragraph and the `<noscript>` text are visible. Internal failure: an aborted artifact request, a truncated artifact, a manifest whose `export_version` differs from `data-data-version`, and the scenario HTML with `data-software-version=""`, each served by `page.route`, yield the unavailable state — the third its version-mismatch variant naming both versions, the fourth the reason "the page is missing information it needs to load the data" with `#gre-versions` empty — "never empty or stale results" ([ADR-0015](../adr/0015-golden-scenario-parity.md), second amendment), with focus on `#gre-state` ([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)). With the regression file unavailable, accepting an offset of `3` and restoring saved offset inputs both produce results without requesting that file ([§5.3](#53-query-engine), [§5.10](#510-failure-states)). An aborted field-export request on switching the overlay on shows the overlay legend's unavailable line and leaves the simulation results rendered, and switching the overlay off and on again with the request unrouted then draws the marks on the height and width panels and removes that line; an error thrown by an unrelated script added with `page.addScriptTag` leaves the results rendered. Asserts the presentations pairwise distinct, `#gre-disclaimer` present in every state, and the short disclaimer in `#gre-caveats` present in every state except the capability notice, which builds no skeleton ([§5.10](#510-failure-states)). Also the **Terminal state during startup** cases below. |
 | `a11y.spec.ts` | "the automatable accessibility checks pass" | Runs axe with the tags above, the WCAG 2.2 AA set of [PDD §9.3 — Accessibility target (D-17, Proposed)](pdd.md#93-accessibility-target-d-17-proposed), on the scenario page in the loaded state (again with the width panel's "Logarithmic scale" checked), the warning (GS-2), suppression (GS-5), and empty (GS-4) states, and the failure states — each with the chart-data disclosures closed and again open — and on each shipped product page; asserts zero violations. On GS-1 and GS-2, asserts the [DD-9](#1-ddd-decision-register) artifacts of [§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle): each chart `toHaveRole('img')`, an accessible name matching the §5.11 chart-label template with N equal to the panel head's valid count, and an accessible description equal to its `<figcaption>`, including the PDD §4.1 accuracy paragraph in cumulative view and excluding it in histogram view; `aria-details` resolving to the panel's `<details id="{pid}-data">`; with the disclosure open, the bin-table headers are the label with unit, the legend labels, and `Total`, each row's group cells sum to its Total, the Totals sum to the panel N, and the nonzero segments of bar i equal the nonzero cells of row i; the family toggle gives three group columns with unchanged Totals; with the overlay on, the field table has one row per tick drawn. In GS-5, a panel whose chart is suppressed shows no figure and no disclosure and keeps its statistics table. Read-off: `fill('95')` then Tab makes the input's accessible description match `/^Percentile 95: /`, and the status region announces exactly once. Rapid changes ([§5.3](#53-query-engine) item 2): from the loaded GS-0 state, after `performance.clearMarks()` and with a `MutationObserver` recording each non-empty text of the status region, one `page.evaluate` clicks the one-state population radio (GS-7) and then registers a `requestAnimationFrame` callback that clicks the all-stages radio — registered after the click's frame request, so it runs right after the scheduler's frame callback — so the second change is accepted after the first's frame commits and before that frame's announcement and mark tasks run; once the status region holds text, the observer has recorded exactly one text, the §5.11 "Results updated: {matching} matching records." with {matching} GS-0's reference `matching_records` by `formatCount`, and exactly one `egr:results-updated` mark exists, its `detail.seq` equal to that of the later of the two `egr:change-accepted` marks. Also the **Transient announcement guards** cases below. |
-| `keyboard-responsive.spec.ts` | "keyboard interaction and responsive layouts behave as PDD §9.2, PDD §9.3, and §7.2 specify" (the §7.2 is [HLDD §7.2 — Accessibility and supported environments](hldd.md#72-accessibility-and-supported-environments)) | Traverses the page by keyboard: every control reachable with visible focus, and operating a control by keyboard produces the same result update as the pointer path. Focus retention: a dip checkbox (Space), a population radio (ArrowDown), a panel view-switch radio (ArrowRight), the read-off input (`84`, Enter), the overlay switch (Space), and the slip maximum (`3`, Enter), each operated with `h` stored first: `document.activeElement`, or, for the two radios, the radio of the same group that the arrow key focuses and checks (the next in DOM order), since a native radio group moves focus with its selection. After the update settles — for the dip checkbox, the population radio, the read-off, and the slip maximum, a status-region change; for the view-switch radio and the overlay switch, which are display-only and announce nothing ([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)), the next replacement of the `.gre-chart` slot of the operated panel (for the overlay switch, of `#gre-scarp_height`), with the status region asserted unchanged — `h === document.activeElement && h.isConnected`. Mid-edit: with the field-export request held by `page.route`, switch the overlay on, focus the slip maximum, type `2.5` without Enter, release the request; marks then appear on the height and width panels with neither the Scenario nor the display state changed ([§5.3](#53-query-engine) item 3), while the value stays `2.5`, `selectionStart` is 3, focus, summary, and `aria-invalid` are unchanged; Enter then makes the summary read "slip 0–2.5 m". Empty-state focus: type `0` in the offset field and commit by clicking panel 1's Cumulative radio; `document.activeElement.id` is `gre-state`. In the `mobile` project the spec operates the view switch and the read-off with `tap()`; asserts no page-level horizontal scroll — `document.documentElement.scrollWidth` at most `window.innerWidth` — with every chart-data disclosure closed and again with every one open, each open table scrolling inside its `.gre-table-scroll` wrapper instead ([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)); asserts `#gre-summary` in the viewport and its box clear of the focused control's, first with focus on the first fault-dip checkbox and then on Reset, each reached by Tab — the small-screen persistent summary of [§5.7](#57-scenario-controls) and WCAG 2.2 SC 2.4.11; and asserts no hover-dependent essentials. |
+| `keyboard-responsive.spec.ts` | "keyboard interaction and responsive layouts behave as PDD §9.2, PDD §9.3, and §7.2 specify" (the §7.2 is [HLDD §7.2 — Accessibility and supported environments](hldd.md#72-accessibility-and-supported-environments)) | Traverses the page by keyboard: every control reachable with visible focus, and operating a control by keyboard produces the same result update as the pointer path. Focus retention: a dip checkbox (Space), a population radio (ArrowDown), a panel view-switch radio (ArrowRight), the read-off input (`84`, Enter), the overlay switch (Space), and the slip maximum (`3`, Enter), each operated with `h` stored first: `document.activeElement`, or, for the two radios, the radio of the same group that the arrow key focuses and checks (the next in DOM order), since a native radio group moves focus with its selection. After the update settles — for the dip checkbox, the population radio, the read-off, and the slip maximum, a status-region change; for the view-switch radio and the overlay switch, which are display-only and announce nothing ([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)), the next replacement of the `.gre-chart` slot of the operated panel (for the overlay switch, of `#gre-scarp_height`), with the status region asserted unchanged — `h === document.activeElement && h.isConnected`. Mid-edit: with the field-export request held by `page.route`, switch the overlay on, focus the slip maximum, type `2.5` without Enter, release the request; marks then appear on the height and width panels with neither the Scenario nor the display state changed ([§5.3](#53-query-engine) item 3), while the value stays `2.5`, `selectionStart` is 3, focus, summary, and `aria-invalid` are unchanged; Enter then makes the summary read "slip 0–2.5 m". With every class included, entering zero offset selects one unclassified starting stage per trial and displays `0.00–0.00 m`. To test empty-state focus, first uncheck **Simple**. This activates the class filter and excludes unclassified records. Enter `0` in the offset field and commit by clicking panel 1's Cumulative radio. The panels hide and focus moves to `#gre-state`. In the `mobile` project the spec operates the view switch and the read-off with `tap()`; asserts no page-level horizontal scroll — `document.documentElement.scrollWidth` at most `window.innerWidth` — with every chart-data disclosure closed and again with every one open, each open table scrolling inside its `.gre-table-scroll` wrapper instead ([§5.11](#511-accessibility-supported-environments-and-navigation-lifecycle)); asserts `#gre-summary` in the viewport and its box clear of the focused control's, first with focus on the first fault-dip checkbox and then on Reset, each reached by Tab — the small-screen persistent summary of [§5.7](#57-scenario-controls) and WCAG 2.2 SC 2.4.11; and asserts no hover-dependent essentials. |
 | `site-regression.spec.ts` | the per-release regression checks of [§7.7](#77-site-validation-and-release-checklist) on existing surfaces | Visits the existing dashboard, navigation, and citation pages: embeds and links present and loading; the scenario bundle requested only on the scenario page; the site-wide Tableau embedding module never requested there (the [§6.1](#61-build-outputs-asset-paths-and-page-scaffold) exclusion, observed from each page's requests); each dashboard page entered both directly and by instant navigation from a non-dashboard page, the probe surviving, its `<tableau-viz>` upgrading on both paths (the §6.1 loader). Host fidelity of the served tree: `request.get('data', { maxRedirects: 0 })` gets 301 to `BASE_URL` + `data/`; `request.get('no-such-page/')` gets 404 `text/html`; a `.gz` data file comes back without `Content-Encoding`. |
 
 *Closes:* DD-3. *Verification (planned):* the exit status of
@@ -11516,9 +11465,9 @@ test hook. Assert:
   while loading is pending. Exactly one loading write occurs; the
   first result clears it, with no later loading write. Repeat with a
   valid restored offset Scenario whose display has the overlay on:
-  let the artifact response through, hold the regression and
-  field-export responses, and release the callback when the
-  regression request arrives. Exactly one loading write occurs and
+  hold the scenario artifact and field-export responses. Release
+  the timer callback when the artifact request arrives, then
+  release the artifact. Exactly one loading write occurs and
   stays until the first result commits; afterwards the status region
   records only the §5.10 restoration message, while the field-export
   response is held and after its release.
@@ -11563,9 +11512,8 @@ it once, and no `egr:first-result` mark exists.
 - First startup: hold the artifact response; dispatch the error;
   release.
 - Restored-offset loading: supply a valid restored offset Scenario,
-  as Startup announcement ordering does; let the artifact response
-  through and hold the regression response; dispatch the error once
-  the regression request arrives; release.
+  as Startup announcement ordering does. Dispatch the error while
+  holding the scenario artifact, then release the response.
 - Resumed startup: supply an invalid recovery record (malformed
   JSON) with the artifact response held; after its decision state
   commits, choose **Start a new scenario**; dispatch the error while
@@ -11582,10 +11530,10 @@ it once, and no `egr:first-result` mark exists.
 specs, not the browser-spec inventory. `failure-states.spec.ts` uses
 coherent old/new fixture vintages served by `page.route`: each HTML
 stamp matches its manifest, and each lazy envelope matches that
-manifest. Replace the old served vintage while keeping an old page
-open, and make its first old field/regression URL return 404. The
-new page's route serves the replacement vintage. No GitHub publication
-or real deployment is involved. Assert:
+manifest. For a field-overlay failure, replace the served vintage
+while the page is open and return 404 for its old field URL. For
+offset restoration, fail the initial scenario artifact request.
+Serve the replacement vintage on reload in both cases.
 
 - Field failure leaves simulation results visible and offers exactly
   one preserving-reload button in `#gre-recovery`. Change a scenario
@@ -11593,13 +11541,12 @@ or real deployment is involved. Assert:
   the click-time one, with every accepted display setting restored
   and overlay on. The field request is for the new manifest's URL,
   starts after the first result, and a successful load restores marks.
-- For regression, accept an offset Scenario while coefficients are
-  withheld and the screen still shows the previous slip result; fail
-  that load, then recover. The stored and restored inputs are the
-  offset Scenario, not the last rendered slip Scenario. The restored
-  page requests current-vintage coefficients before any result, with
-  no default or old-result flash. Compare its result/download with a
-  fresh page independently set to those same inputs on the new vintage.
+- Restore an offset Scenario with the overlay and both show-all
+  toggles enabled. After the initial artifact failure, keep the
+  inputs through a preserving reload. The new page computes the
+  restored result as its first result without requesting regression
+  data. Compare the panels and downloaded files with a fresh page
+  set independently to the same inputs on the new vintage.
 - Same-vintage transient-failure recovery validates and recomputes too;
   only a different verified export version shows the old/new notice.
   In both cases success is visible and announced once. A restored
@@ -11627,7 +11574,7 @@ or real deployment is involved. Assert:
   and explicit default-start after clearing uses no saved settings.
   Failed discard never reloads. No branch silently applies only part
   of a packet, and no branch automatically retries or reloads.
-- Fail the new vintage or required regression load again. Keep the
+- Fail the new vintage load again. Keep the
   consumed record available to another explicit preserving action;
   never loop or silently show default results. A failed overlay load
   after successful restoration remains the ordinary nonblocking field
@@ -11637,8 +11584,18 @@ or real deployment is involved. Assert:
 verifies consumption/removal once, then leaves and returns through
 instant navigation: no packet re-read or restoration replay, including
 a changed bundle instance in the same document. Abort a restoring mount
-while its vintage/regression is pending; it must commit or announce
-nothing after abort. Resuming from a blocked decision preserves the
+while its manifest or scenario artifact is pending. It must commit or announce
+nothing after abort. For the queued §5.10 restoration message, the
+wrapper of Startup announcement ordering has a third arming: it holds
+the first zero-delay callback scheduled once `#gre-root` has
+`data-gre-mounted` and `#gre-recovery` holds text. With a valid
+recovery record of GS-1's inputs, `#gre-recovery` shows the restoration
+message while the callback is held and the status region has not yet
+received it. Released while the reader stays on the page, the callback
+writes the message once to the status region; released after the
+reader has left by the Glossary nav link, it writes nothing, even on
+the detached status element.
+Resuming from a blocked decision preserves the
 same `#gre-root`, skeleton containers, and two live-region nodes.
 `a11y.spec.ts` exercises these states in the `desktop` project:
 buttons are keyboard-operable, storage errors keep action focus,
@@ -12272,24 +12229,14 @@ in the pinned Chromium, and never change what a reader sees.
 
 **Payload scope.** The scope is
 [HLDD §7.1 — Performance estimates and verification](hldd.md#71-performance-estimates-and-verification)
-(What the payload measurement includes), transcribed: the data
-budget covers "all data required to produce the initial scenario
-result: the scenario artifact, artifact manifest, regression
-export, and any other data loaded initially"; the end-to-end
-loading measurement "also includes the page, application
-JavaScript, stylesheets, and other resources needed to display that
-result". The suite measures compressed bytes exactly as served —
-the sum of the CDP per-request `encodedDataLength` over every request
-of the load — and itemizes every file in the report. The data figure
-adds the regression export's stored size although the page loads it
-only on first entry into offset mode
-([§5.2](#52-artifact-loading-and-decoding)), because the HLDD scope
-names it. Two standing assertions ride along: the page never
-requests the reference-results file ("Reference results are inputs
-to tests, not normal browser operation, and must not be downloaded
-by the page"), and no optional field-data or media request precedes
-`egr:first-result` ("Optional field data and media should not delay
-the initial simulation result").
+(What the payload measurement includes). Count the scenario artifact,
+its manifest and any other data loaded initially. The end-to-end
+measurement also includes the page, application JavaScript,
+stylesheets and other resources needed to display the result.
+Measure compressed bytes as served by summing CDP per-request
+`encodedDataLength` values and itemize each file. Neither the
+reference results nor the regression export should be requested.
+No optional field or media request may precede `egr:first-result`.
 
 **Bundle and host headers.** The load samples' itemized payload
 gives the bundle's and the stylesheet's compressed sizes as served,
@@ -13171,7 +13118,7 @@ deliberately keeps.
 | HLDD §5.6 L1422 | windowed-selection tests | §7.2, §3.6 | test | subprojects/webapp/test/parity.ts::boundary_cases (T-35); subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); subprojects/python/tests/test_reference_results.py (T-16) | planned |
 | HLDD §5.6 L1434-1436 | selection identity, not count | §3.6, §7.2 | text+test | §3.6; subprojects/webapp/test/parity.ts::exact (T-35) | planned |
 | HLDD §5.7 L1465-1474 | regression-export fields | §3.5 | text+test | §3.5; §4.1 step 5 rule format-spec (T-12); §4.1 step 3 rule view-reread (T-12) | planned |
-| HLDD §5.7 L1476-1479 | offset-to-slip equation | §5.5, §3.5 | text+test | §5.5; §3.5; subprojects/webapp/test/parity.ts::tolerance (T-35); subprojects/webapp/test/parity.ts::boundary_cases (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion (T-35) | planned |
+| HLDD §5.7 L1476-1479 | offset-to-slip equation | §5.5, §3.5 | text+test | §5.5; §3.5; subprojects/webapp/test/convert.test.ts (T-33); subprojects/webapp/test/parity.ts::GS-1 geometric snapshot (T-35); subprojects/webapp/test/parity.ts::tolerance (T-35); subprojects/webapp/test/parity.ts::boundary_cases historical data-v1 windows (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion historical data-v1 windows with the current rangeFlag (T-35) | planned |
 | HLDD §5.7 L1500-1501 | no hand-copied pipeline values | Introduction, §5.13 | text+test | Introduction; §5.13; .github/scripts/check_pdd_agreement.py (T-47); subprojects/webapp/test/scenario-controls.test.ts (T-40) | planned |
 | HLDD §5.7 L1503-1506 | product settings in app configuration | §5.13 | text+test | §5.13; .github/scripts/check_pdd_agreement.py (T-47); .github/scripts/test_check_pdd_agreement.py (T-47); subprojects/webapp/test/parity.ts::D-23 transcription (T-35); subprojects/webapp/test/parity.ts::PDD §4.1 transcription (T-35) | planned |
 | HLDD §6 L1528-1530 | module interfaces and structure | §5.1, §2 | text | §5.1; §2 | designed |
@@ -13290,7 +13237,7 @@ deliberately keeps.
 | PDD §3.4 | default displacement-window state (D-22) | §5.6, §5.7 | test | subprojects/webapp/test/state.test.ts (T-36); subprojects/webapp/test/scenario-controls.test.ts (T-40); subprojects/webapp/test/summary.test.ts (T-40); subprojects/webapp/test/parity.ts::GS-0 (T-35) | planned |
 | PDD §3.4 | literal window; data-version-dependent selectable maximum; no-window final-state rule | §5.3, §5.7 | test | subprojects/webapp/test/parity.ts::GS-7, boundary_cases slip path (T-35); subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); subprojects/webapp/test/parse.test.ts (T-36); subprojects/webapp/playwright/specs/failure-states.spec.ts (T-60); subprojects/python/tests/test_scenario_export.py::test_full_* (T-14) | planned |
 | PDD §3.5 | offset mode: no silent conversion; assist-panel contents and per-dip flags | §5.5, §5.7 | test | subprojects/webapp/playwright/specs/interactions.spec.ts (T-60); subprojects/webapp/playwright/specs/golden-scenario.spec.ts (T-60); subprojects/webapp/test/parity.ts::GS-1 (T-35); .github/scripts/check_pdd_agreement.py::step 6 (T-47) | planned |
-| PDD §3.5 | offset-to-slip conversion semantics (0 to max, per-dip endpoints) | §5.5 | test | subprojects/webapp/test/parity.ts::GS-1 (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion (T-35); subprojects/webapp/test/parity.ts::boundary_cases offset path (T-35); subprojects/python/tests/test_reference_results.py (T-16); §4.1 step 3 rule coefficient-reach (T-12) | planned |
+| PDD §3.5 | offset-to-slip conversion semantics (0 to max, per-dip endpoints) | §5.5 | test | subprojects/webapp/test/convert.test.ts (T-33); subprojects/webapp/test/parity.ts::GS-1 geometric snapshot (T-35); subprojects/webapp/test/parity.ts::synthetic.conversion historical data-v1 windows with the current rangeFlag (T-35); subprojects/webapp/test/parity.ts::boundary_cases offset path, historical data-v1 windows (T-35); subprojects/python/tests/test_reference_results.py (T-16); §4.1 step 3 rule coefficient-reach (T-12) | planned |
 | PDD §3.5 | invalid-entry rejection rules (§5.6 message) | §5.7, §5.10 | test | subprojects/webapp/playwright/specs/failure-states.spec.ts (T-60); subprojects/webapp/test/parse.test.ts (T-36); .github/scripts/check_pdd_agreement.py::step 6 (T-47) | planned |
 | PDD §3.6 | multi-dip conversion rule (D-3): per-dip windows, union of matches | §5.3, §5.5 | test | subprojects/webapp/test/parity.ts::GS-1 (T-35); subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); §4.1 step 3 rule coefficient-reach (T-12) | planned |
 | PDD §3.7 Population | population switch semantics and selection order | §5.3, §5.7 | test+release | subprojects/webapp/test/parity.ts::synthetic.ensembles (T-35); subprojects/python/tests/test_reference_results.py (T-16); subprojects/webapp/test/parity.ts::GS-2, GS-5, GS-7 (T-35); subprojects/webapp/test/summary.test.ts (T-40); §7.7 item 6 (SC-5 row) | planned |
@@ -13500,7 +13447,7 @@ deliberately keeps.
 | ADR-0013 amendment 2026-10-29 (1) (L58-62) | export-task validation checks within-trial slip ordering | §4.1 | test | §4.1 step 3 rule slip-order (T-12); subprojects/python/tests/test_scenario_export.py (T-16) | planned |
 | ADR-0013 amendment 2026-10-29 (L62-67) | population-selection rule: FR-S6 "last stage" ≡ DR-3 highest-slip-in-window | §3.1, §5.3 | text+test | §3.1 (Stage arrays); §5.3 (one-state selects index b − 1); §4.1 step 3 rule slip-order (T-12); subprojects/webapp/test/parity.ts::exact (T-35) | planned |
 | ADR-0013 amendment 2026-10-29 (2) (L68-71) | artifact manifest schema additions: stage-spacing info and content-hashed filenames of the vintage's other browser-loaded exports | §3.2 | text+test | §3.2 (stage_spacing, files); §4.1 step 5 rules manifest-figures, checksums, format-spec (T-12) | planned |
-| ADR-0013 amendment 2026-10-29 (3) (L71-74) | precomputed side-values include regression intercepts, not slopes alone | §3.5 | text+test | §3.5 (coefficients: slope and intercept at full float64); §5.5 (the back-projection uses both); §4.1 step 3 rule view-reread (T-12); §4.1 step 5 rule format-spec (T-12) | planned |
+| ADR-0013 amendment 2026-10-29 (3) (L71-74) | precomputed side-values include regression intercepts, not slopes alone | §3.5 | text+test | §3.5 (coefficients: slope and intercept at full float64); the data-v1 back-projection of §3.5 uses both; §4.1 step 3 rule view-reread (T-12); §4.1 step 5 rule format-spec (T-12) | planned |
 | ADR-0013 amendment 2026-10-29 (4) (L74-75) | corrected dip-grid count: 102,295 values = 102,294 steps of 0.001° | §3.1 | text+test | §3.1 (scarp_dip row: −12.529…89.765° at 0.001°, a dictionary of 35,854 values); §4.1 step 3 rule bitwise-restore (T-12) | planned |
 | ADR-0013 Decision (L81-86) | no precomputed aggregates: only scalar side-values precomputed; client computes everything else | §3.1, §5.4 | text+test | §3.1 (row-level: every record shipped, only manifest ranges and §3.5 coefficients precomputed); §5.4; subprojects/webapp/test/parity.ts (T-35) | planned |
 | ADR-0018 Decision (L54-56), amending ADR-0013 Decision (L88-94) | artifact organization: row-level, trial-major contiguous runs of manifest-defined N, columnar typed arrays with no parse step | §3.1 | text+test | §3.1; §5.2 (typed-array views, nothing copied); §4.1 step 3 rule counts (T-12); §4.1 step 5 rule block-tiling (T-12); subprojects/webapp/test/decode.test.ts (T-36) | planned |
@@ -13554,7 +13501,7 @@ deliberately keeps.
 | ADR-0015 Decision (L98-106) | separate verification: export-task re-read-and-compare before writing the artifact manifest; CI checksum verification; golden scenarios verify calculations | §4.1, §6.3, §7.2 | test | §4.1 step 3 rules bitwise-restore, view-reread (T-12); .github/workflows/mkdocs.yml::build / Stage scenario assets (T-21); subprojects/webapp/test/parity.ts (T-35) | planned |
 | ADR-0015 Decision (L107-116) | three parity consumers: pytest contracts, webapp parity job (Node, headless, in tests.yml), acceptance walkthroughs | §7.3, §7.2, §7.7 | test+release | subprojects/python/tests/test_reference_results.py (T-16); subprojects/python/tests/test_reference_results.py::test_full_* (T-14); .github/workflows/tests.yml::webapp-test / Parity (T-23); .github/workflows/mkdocs.yml::webapp-bundle / Parity (T-23); §7.7 item 13 | planned |
 | ADR-0015 Decision (L117-124) | DR-3 one-state selection rule: highest slip in window, implemented and tested pipeline-first; client rule must have a pipeline twin | §5.3, §7.3 | text+test | §5.3; §3.6 (generator step 8: the §5.3 steps in order); subprojects/python/tests/test_reference_results.py (T-16); subprojects/python/tests/test_scenario_export.py::test_full_* (T-14); subprojects/webapp/test/parity.ts::boundary_cases (T-35) | planned |
-| ADR-0015 Decision (L125-140) | constant sourcing: regression values from regression export, palette/order only via artifact manifest, ranges and steps from manifest | §5.13, §5.5, §5.7 | text+test | §5.5 (exported coefficients, the provenance line a fixed-here entry with relationship slots); §5.7 (controlModel: option lists and defaults from the manifest); §5.13 (Exclusions); subprojects/webapp/test/scenario-controls.test.ts (T-40); subprojects/webapp/playwright/specs/render.spec.ts (T-60); .github/scripts/check_pdd_agreement.py::step 5 (T-47) | planned |
+| ADR-0015 Decision (L125-140) | constant sourcing: regression values from regression export, palette/order only via artifact manifest, ranges and steps from manifest | §5.13, §5.5, §5.7 | text+test | §5.5 (geometry per ADR-0023 with no exported coefficient at run time, the provenance line a fixed-here entry); §5.7 (controlModel: option lists and defaults from the manifest); §5.13 (Exclusions); subprojects/webapp/test/scenario-controls.test.ts (T-40); subprojects/webapp/playwright/specs/render.spec.ts (T-60); .github/scripts/check_pdd_agreement.py::step 5 (T-47) | planned |
 | ADR-0015 Alternatives (L144-146) | tolerance authority: PDD §10.1 tolerance note is the contract — the DDD does not substitute bit-exact equality or redefine it | §7.1 | text | §7.1 (grounded on the PDD §10.1 closing note, widening a change to the section) | designed |
 | ADR-0015 Alternatives (L147-149) | no hand-maintained expected values in webapp tests — expectations come from generated fixtures | §7.4 | text+test | §7.4 (Pipeline-first rule); subprojects/webapp/test/parity.ts (T-35) | planned |
 | ADR-0015 Alternatives (L150-152) | query engine must be pure and synchronous so Node can drive it headlessly | §5.1, §5.3 | text+test | §5.1 (engine/ pure and synchronous); §2 (TypeScript configuration: tsconfig.node.json); subprojects/webapp/test/engine.test.ts (T-31); subprojects/webapp/test/parity.ts (T-35) | planned |

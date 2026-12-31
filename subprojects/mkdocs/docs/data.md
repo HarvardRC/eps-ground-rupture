@@ -28,6 +28,13 @@ surface characteristics: scarp height, uplift, deformation zone width and
 scarp dip.[^abstract] The simulations are two-dimensional; a set of 3D cases
 exists in the wider project but is not part of these dashboards.[^roadmap]
 
+The [random and alternating strength profiles](dashboards/response-curves.md)
+are **case studies** of conditions engineers might encounter in the field.
+Both use dense sediment 10 m deep. The 210 random-strength experiments
+cover all seven fault dips. The nine alternating strong–weak experiments
+cover 20°, 40° and 60°. These runs cannot tell us how either profile
+behaves at other depths or densities.
+
 *Provenance:* the model dataset is published open-access on DesignSafe —
 DOIs [10.17603/ds2-gfsj-pp60](https://doi.org/10.17603/ds2-gfsj-pp60) and
 [10.17603/ds2-xpq0-gw80](https://doi.org/10.17603/ds2-xpq0-gw80).[^abstract]
@@ -65,9 +72,19 @@ surface-rupture observations across many historical earthquakes. Roughly 1,400 m
 location, strike-slip / fault-normal / vertical displacement components and
 their uncertainties, scarp height, and event metadata.[^datasets]
 
-It supplies the fault-normal-component and scarp-height panels in the
-per-event boxplots, and its measurements stand as reference lines on the
-[distributions](dashboards/distributions.md) histograms.
+The [per-event boxplots](dashboards/per-event-boxplots.md#vertical-separation-and-sure)
+show SURE's scarp heights and
+[fault-normal horizontal component](glossary.md#fnc) separately. The
+latter measures horizontal movement perpendicular to the fault trace.
+
+!!! note "What a SURE value means on a width axis"
+    [Model vs reality](dashboards/model-vs-reality.md) and
+    [Distributions](dashboards/distributions.md) place this displacement
+    alongside widths of disturbed ground. Both are in metres. Only a width
+    tells you how broad the disturbed zone is. In the `unified_observations`
+    and `historic_events` exports, read `dzw` together with `source`.
+    A source of `SURE` identifies the fault-normal horizontal component (FNC).
+
 Note that the release carries no event magnitude; the
 magnitudes shown on those panels come from a lookup curated inside this
 project, with every value sourced from the SURE 2.0 data descriptor
@@ -118,7 +135,7 @@ populations likewise pinned by tests.
 | `dem_regression.csv` | One row per fault dip: the fitted slope, intercept and r² of vertical displacement against slip. |
 | `dem_regression_lines.csv` | Two endpoints per dip, so the fitted line can be drawn as a line rather than re-fitted. |
 | `kern_inferred_slip.csv` | Each Kern County vertical displacement [back-projected](glossary.md#back-projection) through every dip's fit. |
-| `historic_events.csv` | One row per field measurement — the FDHI flatfile, SURE and Kern County unioned, each row keeping whichever of deformation-zone width or scarp height it carries — drawn as the reference lines on the [distributions](dashboards/distributions.md) histograms. |
+| `historic_events.csv` | The [distributions](dashboards/distributions.md) reference lines, one record per field measurement. The `dzw` column holds FDHI or Kern County widths and SURE horizontal displacements. The height column holds FDHI vertical separation or SURE and Kern County scarp height. |
 
 !!! info "Raw data is not redistributed here"
     The raw inputs are not committed to the repository — they come from the

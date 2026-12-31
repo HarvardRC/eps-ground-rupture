@@ -64,6 +64,14 @@ describe('README.txt (G-30)', () => {
     assert.ok(text.includes('The middle of the sorted measurements, also called the 50th percentile.'));
     assert.ok(text.includes('They bound the middle 68% of the distribution.'));
   });
+
+  test('each archive explains the study’s dip groups, case studies, and recorded negative heights', () => {
+    for (const text of [readmeText(true), readmeText(false)]) {
+      assert.ok(text.includes('faults are shallow at 20° and 30°, moderately dipping at 40° and 45°, and steep at 50° or more.'));
+      assert.ok(text.includes('The other layered profiles are Alternating Strong-Weak, Cohesive Top Unit, and Random Heterogeneous. Random Heterogeneous and Alternating Strong-Weak are case studies of conditions engineers may encounter in the field.'));
+      assert.ok(text.includes('Small negative heights can reflect particle-scale resolution, smoothing, or compaction at low slip. The recorded values are retained.'));
+    }
+  });
 });
 
 describe('zipcheck.py and README.txt', () => {

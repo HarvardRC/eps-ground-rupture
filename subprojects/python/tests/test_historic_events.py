@@ -16,6 +16,8 @@ raw-flatfile lane, exactly like that table.
 
 from __future__ import annotations
 
+from xml.etree import ElementTree
+
 import duckdb
 import pytest
 
@@ -133,6 +135,67 @@ def test_sure_arm_magnitudes_are_fully_sourced(con):
         "SELECT COUNT(*) FROM historic_events " "WHERE source = 'SURE' AND magnitude IS NULL"
     ).fetchone()[0]
     assert nulls == 0
+
+
+def test_width_overlays_preserve_source_and_sure_displacement(con):
+    """Pin the counts in the dashboard keys and the quantity behind the SURE flag."""
+    counts = con.execute(
+        """
+        SELECT source, count(dzw), count(*) FILTER (WHERE dzw < 50)
+        FROM historic_events GROUP BY source ORDER BY source
+        """
+    ).fetchall()
+    assert counts == [("FDHI", 472, 13), ("Kern", 11, 11), ("SURE", 185, 185)]
+    scatter = con.execute(
+        """
+        SELECT source, count(dzw) FROM unified_observations
+        WHERE source != 'DEM' GROUP BY source ORDER BY source
+        """
+    ).fetchall()
+    assert scatter == [("FDHI", 17), ("Kern", 6), ("SURE", 56)]
+
+    # The scatter requires both coordinates. A DZW needle only needs FNC.
+    for view, condition in [("unified_observations", "AND SH > 0"), ("historic_events", "")]:
+        observed = con.execute(
+            f"SELECT dzw FROM {view} WHERE source = 'SURE' AND dzw IS NOT NULL ORDER BY dzw"
+        ).fetchall()
+        expected = con.execute(
+            f"SELECT FNC FROM sure WHERE FNC > 0 {condition} ORDER BY FNC"
+        ).fetchall()
+        assert observed == expected
+
+
+@pytest.mark.parametrize(
+    "workbook,sheet,pane,caption",
+    [
+        ("model-vs-reality", "DZW vs Scarp Height", "2", "Field quantity"),
+        ("distributions", "Distributions", "3", "Field quantity"),
+    ],
+)
+def test_width_overlay_identifies_sure_on_field_marks(workbook, sheet, pane, caption):
+    """The flag must reach the field marks, even in a checkout without the raw data."""
+    path = config.REPO_ROOT / "dashboards" / "tableau" / f"dem-{workbook}-public.twb"
+    root = ElementTree.parse(path).getroot()
+    worksheet = root.find(f"./worksheets/worksheet[@name='{sheet}']")
+    flag = f"column[@caption='{caption}']"
+    definition = root.find(f"./datasources/datasource/{flag}")
+    dependency = worksheet.find(f"./table/view/datasource-dependencies/{flag}")
+    formula = definition.find("calculation").attrib["formula"]
+    assert formula == dependency.find("calculation").attrib["formula"]
+    assert "CASE [source]" in formula
+    assert 'WHEN "SURE" THEN "SURE · fault-normal horizontal component' in formula
+    assert 'WHEN "FDHI" THEN "FDHI · fault zone width"' in formula
+    assert 'WHEN "Kern" THEN "Kern County · deformation zone width"' in formula
+    if workbook == "distributions":
+        assert 'WHEN "DZW" THEN' in formula
+        assert 'WHEN "SURE" THEN "SURE · scarp height"' in formula
+        key = "".join(worksheet.find("./layout-options/title").itertext())
+    else:
+        key = worksheet.find(".//column[@name='[dzw]']").attrib["caption"]
+    assert "SURE fault-normal horizontal component" in key
+    instance = worksheet.find(f".//column-instance[@column='{definition.attrib['name']}']")
+    marks = worksheet.findall(f"./table/panes/pane[@id='{pane}']/encodings/lod")
+    assert any(mark.attrib["column"].endswith("." + instance.attrib["name"]) for mark in marks)
 
 
 # --------------------------------------------------------------------------

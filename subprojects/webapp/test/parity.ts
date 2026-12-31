@@ -3,7 +3,8 @@
 // `node build.mjs --tests && node build/test/parity.js` (§2). It replays
 // the pipeline's reference results (§3.6) through the application's real
 // modules and never computes an expected value: every expected number,
-// string, bound, and selection is read from the reference-results file.
+// string, bound, and selection is read from the pinned reference results
+// or the Python-generated offset case paired to the same scenario bytes.
 //
 // 1. Fetch and verify: every file the committed pointer names, by a plain
 //    HTTPS GET of its release asset, into build/parity/<data_tag>/, a
@@ -32,6 +33,7 @@ import { convertWindows, rangeFlag, type RangeFlag } from '../src/convert/conver
 import { decodeVintage, loadRegression, parseReferences, type Vintage } from '../src/decode/decode';
 import {
   POINTER_FIELDS,
+  REFERENCE_FIELDS,
   mapRecord,
   type Pointer,
   type ReferenceConvertedWindow,
@@ -54,6 +56,7 @@ import { quantileLinear } from '../src/stats/quantile';
 import { restoredAscending, summarize, validValues, type Stats, type ValidValues } from '../src/stats/stats';
 import { displayRound } from '../src/views/format';
 import { buildFixture, expectationOf, fileReader, jsonBytes } from './fixtures';
+import geometryReference from './snapshots/geometry-reference.json';
 import { SELF_CHECK_PASSED_LINE, selfCheck, type FoundDifference } from './parity-self-check';
 
 // --------------------------------------------------------------------
@@ -478,8 +481,20 @@ interface ScenarioResult {
 interface Run {
   readonly vintage: Vintage;
   readonly references: References;
+  readonly geometry: ReferenceScenario;
   readonly coefficients: readonly { faultDip: number; slope: number; intercept: number }[];
   readonly report: Report;
+}
+
+/** Only for replaying the archived data-v1 cases. The page never fits or loads a regression. */
+function archivedWindows(offsetMax: number, coefficients: Run['coefficients']): PerDipWindows {
+  return [...coefficients]
+    .sort((a, b) => a.faultDip - b.faultDip)
+    .map(({ faultDip, slope, intercept }) => ({
+      faultDip,
+      lo: (0 - intercept) / slope,
+      hi: (offsetMax - intercept) / slope,
+    }));
 }
 
 /**
@@ -490,13 +505,17 @@ interface Run {
  * q = 0 … 100, and `histogram` at the configured D-23 decimals; for `dzw`
  * also `histogramLog` with `logScaleOfferRatio()`.
  */
-function runScenario(run: Run, scenario: ReturnType<typeof parseScenario>): ScenarioResult {
+function runScenario(
+  run: Run,
+  scenario: ReturnType<typeof parseScenario>,
+  archived?: PerDipWindows,
+): ScenarioResult {
   const { vintage } = run;
   const { manifest } = vintage;
   let converted: PerDipWindows | undefined;
   let windows: ScenarioResult['windows'] = null;
   if (scenario.window.mode === 'offset') {
-    converted = convertWindows(Number(scenario.window.offsetMax), manifest.trialColumns.fault_dip, run.coefficients);
+    converted = archived ?? convertWindows(Number(scenario.window.offsetMax), manifest.trialColumns.fault_dip);
     const selected = [...scenario.faultDip].sort((a, b) => a - b);
     windows = selected.map((dip) => {
       const w = converted!.find((entry) => entry.faultDip === dip);
@@ -675,7 +694,19 @@ function goldenScenarios(run: Run, summaries: string[]): void {
         ]);
       }
     }
-    compareScenario(cmp, run, app, entry);
+    if (entry.id === 'GS-1') {
+      // The same inputs exercise both the current geometry calculation and
+      // the historical data-v1 result. Each has its own Python expectations.
+      if (scenario.window.mode !== 'offset') throw new Error('parity: GS-1 must use offset mode');
+      const archive = new Comparator('GS-1-data-v1-regression');
+      const windows = archivedWindows(Number(scenario.window.offsetMax), run.coefficients);
+      compareScenario(archive, run, runScenario(run, scenario, windows), entry);
+      report.all(archive.differences);
+      summaries.push(`summary: GS-1-data-v1-regression: replayed, ${archive.differences.length} differences`);
+      compareScenario(cmp, run, app, run.geometry);
+    } else {
+      compareScenario(cmp, run, app, entry);
+    }
     report.all(cmp.differences);
     report.line(`diagnostic: ${entry.id} largest |app - reference| = ${show(cmp.largest)}`);
     summaries.push(`summary: ${entry.id}: replayed, ${cmp.differences.length} differences`);
@@ -825,15 +856,12 @@ function syntheticGroups(run: Run, summaries: string[]): void {
   }
   summaries.push(groupSummary('synthetic.display_rounding', synthetic.displayRounding.length, differences));
 
-  // `conversion`: convertWindows and rangeFlag with the case's bounds.
+  // The published synthetic inputs explicitly supply a slope and intercept.
+  // Retain those archived windows and exercise the current range classifier.
   differences = 0;
   for (const c of synthetic.conversion) {
     const cmp = new Comparator(c.id);
-    const windows = convertWindows(
-      Number(c.offsetMax),
-      c.coefficients.map((row) => row.faultDip),
-      c.coefficients,
-    );
+    const windows = archivedWindows(Number(c.offsetMax), c.coefficients);
     const expected = c.expected.convertedWindows;
     if (cmp.present('expected.converted_windows', windows, expected)) {
       cmp.exact('expected.converted_windows.length', windows.length, expected!.length);
@@ -907,7 +935,20 @@ async function main(): Promise<number> {
   }
   envelope('log_scale_min_decades', logScaleMinDecades(), references.logScaleMinDecades, 'PDD §4.1 transcription');
 
-  const run: Run = { vintage, references, coefficients: regression.coefficients, report };
+  const geometric = mapRecord(
+    geometryReference,
+    REFERENCE_FIELDS.filter((field) => field.key === 'scenarios'),
+    'geometry reference',
+  ) as unknown as Pick<References, 'scenarios'>;
+  envelope('geometry.export_version', pointer.exportVersion, geometryReference.export_version, 'pairing');
+  const scenarioBytes = gunzipSync(verified.get(vintage.manifest.files.scenarioArtifact)!);
+  envelope('geometry.scenario_sha256', sha256Hex(scenarioBytes), geometryReference.scenario_sha256, 'pairing');
+  envelope('geometry.ids', geometric.scenarios.map((entry) => entry.id), ['GS-1'], 'pairing');
+  const gs1 = references.scenarios.find((entry) => entry.id === 'GS-1');
+  envelope('geometry.inputs', gs1?.inputs, geometric.scenarios[0]?.inputs, 'pairing');
+  if (report.differenceCount > 0) return 1;
+
+  const run: Run = { vintage, references, geometry: geometric.scenarios[0], coefficients: regression.coefficients, report };
   const summaries: string[] = [];
 
   // Steps 3 to 5.

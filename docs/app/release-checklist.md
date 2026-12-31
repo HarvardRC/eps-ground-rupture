@@ -112,7 +112,10 @@ for the simulator, the emulator, or a phone, desktop Safari's
 2. builds [GS-1](pdd.md#102-golden-scenarios) by hand (dips 30° and
    40°, Strong in both arms, offset mode 3 m) — the matching count,
    each panel's N, and the scarp-height median equal the values the
-   same release's lane run displayed;
+   same release's lane run displayed. Use the [geometric reference](../adr/0023-geometric-offset.md)
+   for GS-1. The two upper limits are 6.00 m and 4.67 m, with partial
+   coverage at 30° only. The original data-v1 fitted example remains
+   a historical check.
 3. switches the height panel to Cumulative and enters the read-off
    84 — the value appears beside the input and as a marker;
 4. switches the overlay on — marks and legend appear on the height

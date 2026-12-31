@@ -221,15 +221,28 @@ export const storedRecord = (page: Page): Promise<Record<string, any> | null> =>
     return text === null ? null : JSON.parse(text);
   }, SESSION_KEY);
 
-/** The regression export's served path, matched by glob. */
-export const REGRESSION = '**/regression-*.json.gz';
-
-/** Hold every regression response until the returned release is called. */
-export async function holdRegression(page: Page): Promise<() => void> {
-  let release!: () => void;
-  const held = new Promise<void>((resolve) => { release = resolve; });
-  await page.route(REGRESSION, async (route) => { await held; await route.continue(); });
-  return release;
+/**
+ * Hold the frames requested in restoreResults' initial render and calculation.
+ * Only this task's batch is held. Later UI and test actions use the native
+ * frame clock. Install once before reload, then release once per restored page.
+ */
+export async function holdRestoreFrame(page: Page): Promise<() => Promise<void>> {
+  await page.addInitScript(() => {
+    const next = window.requestAnimationFrame.bind(window);
+    const held: FrameRequestCallback[] = [];
+    window.requestAnimationFrame = callback => {
+      if (!document.querySelector('#gre-explore .gx-restoring')) return next(callback);
+      if (!held.length) queueMicrotask(() => { window.requestAnimationFrame = next; });
+      held.push(callback);
+      return -held.length;
+    };
+    window.addEventListener('release-restore-frame', () => {
+      for (const callback of held) next(callback);
+    }, { once: true });
+  });
+  return async () => {
+    await page.evaluate(() => { window.dispatchEvent(new Event('release-restore-frame')); });
+  };
 }
 
 /** Two animation frames and a task, so pending continuations run. */

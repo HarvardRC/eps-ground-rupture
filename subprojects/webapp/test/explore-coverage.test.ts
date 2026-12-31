@@ -120,7 +120,7 @@ function confirm(vintage: Vintage, s: SiteSelection, extra: Partial<Scenario> = 
     faultDip: s.faultDip, depth: s.depth, density: s.density, sediment: s.sediment,
     window: { mode: 'slip', min: '0', max: '3' }, population: 'all_stages', scarpClass: [...vintage.manifest.scarpClasses], ...extra,
   };
-  return computeResult(vintage, scenario, 1, null);
+  return computeResult(vintage, scenario, 1);
 }
 
 const all = (vintage: Vintage): SiteSelection => site(

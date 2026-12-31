@@ -16,7 +16,8 @@ slip.[^abstract] On the other side are field observations of real
 earthquakes, drawn from published compilations of surface-rupture
 measurements. Setting the two side by side is what the paper is for: it
 finds that the simulations "comprehensively describe the range of historic
-surface rupture observations" in the field compilation.[^abstract]
+surface rupture observations in the Fault Displacement Hazards Initiative
+(FDHI) dataset".[^abstract]
 
 Each dashboard answers a different form of that comparison.
 **[Model vs reality](dashboards/model-vs-reality.md)** overlays field

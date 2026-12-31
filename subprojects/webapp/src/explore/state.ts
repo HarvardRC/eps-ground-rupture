@@ -1,7 +1,7 @@
 // Pure guided state. The legacy Scenario and decimal grammar remain
 // authoritative; the wizard adds explicit completion and draft rules.
-import type { Manifest, Regression } from '../decode/fields';
-import { convertWindows } from '../convert/convert';
+import type { Manifest } from '../decode/fields';
+import { convertWindows, verticalFraction } from '../convert/convert';
 import { compareDecimals, judgeOffset, judgeSlipWindow, readDecimal, recordedSlipMax } from '../state/parse';
 import { compareSedimentPairs, type Population, type Scenario, type SedimentPair } from '../state/state';
 
@@ -261,22 +261,27 @@ export function stepDecimal(raw: string, direction: -1 | 1): string {
   return result.kind === 'decimal' ? result.value : raw;
 }
 
+/**
+ * The largest vertical offset the simulations cover at `dip`, in metres,
+ * rounded down to cents. The coverage warning and the shortcut both use it.
+ */
+export function coverageLimit(dip: number, slipMax: number): number {
+  return Math.floor(verticalFraction(dip) * slipMax * 100) / 100;
+}
+
 /** Smallest coverage cap over the chosen angles, rounded down to cents. */
-export function offsetShortcut(dips: readonly number[], regression: Regression, slipMax: number): string | null {
+export function offsetShortcut(dips: readonly number[], slipMax: number): string | null {
   if (!dips.length || !Number.isFinite(slipMax) || slipMax < 0) return null;
   let cap = Infinity;
   for (const dip of dips) {
-    const row = regression.coefficients.find(r => r.faultDip === dip);
-    if (!row || !Number.isFinite(row.slope) || row.slope <= 0 || !Number.isFinite(row.intercept)) return null;
-    const limit = row.slope * slipMax + row.intercept;
-    if (!Number.isFinite(limit) || limit < 0) return null;
-    cap = Math.min(cap, limit);
+    if (!(dip > 0 && dip <= 90)) return null;
+    cap = Math.min(cap, coverageLimit(dip, slipMax));
   }
-  const text = (Math.floor(cap * 100) / 100).toFixed(2);
+  const text = cap.toFixed(2);
   const value = readDecimal(text);
   if (value.kind !== 'decimal' || judgeOffset(value.value).kind !== 'accepted') return null;
   try {
-    const windows = convertWindows(Number(value.value), dips, regression.coefficients);
+    const windows = convertWindows(Number(value.value), dips);
     return windows.some(window => window.hi > slipMax) ? null : value.value;
   } catch {
     return null;

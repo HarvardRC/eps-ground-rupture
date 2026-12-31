@@ -123,7 +123,7 @@ describe('overlayGroups', () => {
       [
         ['FDHI', 'fzw_central_meters', 'FDHI fault-zone width', '../data/#fdhi-flatfile', 4],
         ['Kern', 'DZW', 'Kern County deformation-zone width', '../data/#kern-county-1952', 2],
-        ['SURE', 'FNC', 'SURE fault-normal component', '../data/#sure-database', 2],
+        ['SURE', 'FNC', 'SURE fault-normal horizontal component', '../data/#sure-database', 2],
       ],
     );
     // Every row lands in the group of its own pair, none pooled with another.

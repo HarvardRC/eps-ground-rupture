@@ -88,6 +88,13 @@ Three controls define the view:
     | `S` | **Alternating strong–weak** — layers alternating between 2.0 and 0.1 MPa, the extremes used anywhere in the study. A dense 10 m profile only, at fault dips 20°, 40° and 60°: nine experiments, the smallest suite here. |
     | `R1`–`R10` | **Random** — ten realisations of a dense 10 m profile, each of the ten 1 m layers drawn from 0.1–2.0 MPa. `R1` is the one the paper draws, in [Figure 4](../figures.md#fig-4): 0.4, 0.7, 1.8, 1.7, 1.1, 0.3, 1.3, 1.5, 1.2, 1.9 MPa, surface → base. |
 
+    **How to interpret the random and alternating profiles.** These are
+    case studies of conditions engineers might encounter. The 210 random
+    experiments cover all seven dips. The nine alternating experiments
+    cover only three. An absent curve for an untested combination means
+    there is no simulation for it. It says nothing about how often that
+    combination occurs in nature.
+
     !!! warning "Still being confirmed with the authors"
         Four details are not settled from the paper alone, and we would rather
         say so than guess: the per-layer values for `R2`–`R10` (the paper defers

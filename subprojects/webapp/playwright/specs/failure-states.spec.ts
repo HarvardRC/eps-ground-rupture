@@ -53,7 +53,6 @@ const REASON = {
   retrieval: copyText('ddd5.10.reasonRetrieval'),
   read: copyText('ddd5.10.reasonRead'),
   attributes: copyText('ddd5.10.reasonMissingAttribute'),
-  coefficients: copyText('ddd5.10.reasonCoefficients'),
   internal: copyText('ddd5.10.reasonInternal'),
 };
 const fieldLine = copyText('ddd5.8.fieldExportLine');
@@ -297,20 +296,19 @@ test('the scenario HTML with data-software-version="": the missing-information r
   await expect(page.locator('#gre-state')).toBeFocused();
 });
 
-test('aborted regression exports: the prefetch shows nothing; the accepted offset then names the coefficients', async ({ page }) => {
+test('entering offset mode and accepting an offset need no regression export', async ({ page }) => {
   const net = await new Net(page).install();
   net.abort(manifest().files.regression_export);
   await gotoScenario(page);
   await page.locator('input[name="gre-entry-mode"][value="offset"]').check();
   await settle(page);
-  await settle(page);
+  expect(net.requested('regression-')).toBe(0);
+  await page.locator('#gre-offset-max').fill('3');
+  await page.locator('#gre-offset-max').press('Enter');
+  await expect(page.locator('#gre-summary')).toContainText(' · offset 0–3 m (converted to slip per dip) · ');
   await expect(page.locator('#gre-state')).toHaveText('');
   await expect(page.locator('#gre-panels')).toBeVisible();
-  await page.locator('#gre-offset-max').fill('3');
-  const link = page.locator('#gre-caveats a[href="#gre-disclaimer"]');
-  await link.focus();
-  await expectUnavailable(page, unavailablePreserving(REASON.coefficients));
-  await expect(page.locator('#gre-state')).toBeFocused();
+  expect(net.requested('regression-')).toBe(0);
 });
 
 test('an aborted field export: the legend line, results kept; off and on again unrouted draws the marks', async ({ page }) => {
@@ -416,11 +414,11 @@ test('terminal state, first startup: a routed error while the artifact is held; 
   await expectTerminal(page);
 });
 
-test('terminal state, restored-offset loading: a routed error once the regression request arrives', async ({ page }) => {
+test('terminal state, restored-offset loading: a routed error while waiting for the scenario records', async ({ page }) => {
   await installRecorder(page);
   await seedRecovery(page, recoveryRecord(gs('GS-1').inputs));
   const net = await new Net(page).install();
-  const held = net.hold(manifest().files.regression_export);
+  const held = net.hold(manifest().files.scenario_artifact);
   await page.goto('scenario/');
   await held.arrived;
   await dispatchRoutedError(page);
@@ -492,8 +490,8 @@ test('field failure across a replaced vintage: one preserving action, the click-
   // Every display setting this mount offers before the failure, set off its default (§5.6 DisplayState):
   // view and read-off (height and scarp dip cumulative, read-offs 84 and 16), chartDataOpen (width),
   // logScale (width histogram), familyView, and, below, overlay. The selected measurement has no MVP
-  // control, and the show-all toggles exist only once the field export has loaded — the regression
-  // case below restores them.
+  // control, and the show-all toggles exist only once the field export has loaded. The offset
+  // recovery case below restores them.
   for (const [m, q] of [['scarp_height', '84'], ['scarp_dip', '16']] as const) {
     await page.locator(`input[name="gre-${m}-view"][value="cumulative"]`).check();
     await page.locator(`#gre-${m}-pct`).fill(q);
@@ -552,59 +550,39 @@ test('field failure across a replaced vintage: one preserving action, the click-
   expect((await recorded(page, 'status')).filter((t) => t === message)).toHaveLength(1);
 });
 
-test('regression failure across a replaced vintage: the accepted offset Scenario is stored and restored, coefficients first, no flash', async ({ page, browser }, testInfo) => {
+test('artifact failure across a replaced vintage: offset and overlay settings restore without an intermediate result', async ({ page, browser }, testInfo) => {
   await installRecorder(page);
   const { net, r2, replace } = await withFixture(page);
+  const inputs = { ...gs('GS-7').inputs, entry_mode: 'offset', offset_max: '3', slip_window: null };
+  await seedRecovery(page, recoveryRecord(inputs, { overlay: true, showAll: { scarp_height: true, dzw: true } }));
   await page.addInitScript((key: string) => {
     (window as unknown as { __greStored: string | null }).__greStored = sessionStorage.getItem(key);
   }, RECOVERY_KEY);
-  const oldRegression = manifest().files.regression_export;
-  await gotoScenario(page);
-  // The show-all display state (offered once the field export has loaded): on for both overlay panels.
-  await page.locator('#gre-overlay').check();
-  await showAllOn(page);
-  await page.locator('input[name="gre-population"][value="one_state_per_trial"]').check();
-  await expectCount(page, gs('GS-7').counts.matching_records);
-  const slipSummary = await page.locator('#gre-summary').innerText();
-  // The old page's first regression URL — the prefetch — returns 404, which shows nothing.
-  net.fail404(oldRegression, 1);
-  await page.locator('input[name="gre-entry-mode"][value="offset"]').check();
-  await settle(page);
-  await settle(page);
-  await expect(page.locator('#gre-state')).toHaveText('');
-  // Accept an offset Scenario while its coefficients are withheld: the screen still shows the slip result.
-  const withheld = net.hold(oldRegression);
-  await page.locator('#gre-offset-max').fill('3');
-  await page.locator('#gre-offset-max').press('Enter');
-  await withheld.arrived;
-  await settle(page);
-  await expect(page.locator('#gre-summary')).toHaveText(slipSummary);
-  // That load fails: the coefficients reason with the preserving actions.
-  net.abort(oldRegression);
-  withheld.release();
-  await expectUnavailable(page, unavailablePreserving(REASON.coefficients));
+  const artifact = manifest().files.scenario_artifact;
+  net.abort(artifact);
+  await page.goto('scenario/');
+  await mounted(page);
+  await expectUnavailable(page, unavailablePreserving(REASON.retrieval));
   await expect(action(page, 'reload-restore')).toHaveCount(1);
-  // The served vintage is replaced; recover.
+  // Retry on a new vintage. While the records load the saved settings remain available.
   replace();
-  net.unabort(oldRegression);
-  const newRegression = net.hold(r2.regressionName);
+  net.unabort(artifact);
+  const records = net.hold(artifact);
   await Promise.all([page.waitForEvent('load'), action(page, 'reload-restore').click()]);
-  await newRegression.arrived;
-  // Current-vintage coefficients are requested before any result: nothing mounted, no panel drawn.
+  await records.arrived;
   await expect(page.locator('#gre-root[data-gre-mounted]')).toHaveCount(0);
   await expect(page.locator('#gre-panels')).toHaveCount(0);
   const stored = JSON.parse((await page.evaluate(() => (window as unknown as { __greStored: string | null }).__greStored))!) as { scenario: Inputs; sourceExportVersion: string };
-  expect(stored.scenario.entry_mode).toBe('offset');
-  expect(stored.scenario.offset_max).toBe('3');
-  expect(stored.scenario.population).toBe('one_state_per_trial');
+  expect(stored.scenario).toEqual(inputs);
   expect(stored.sourceExportVersion).toBe(V());
-  newRegression.release();
+  records.release();
   await mounted(page);
   await settle(page);
   await settle(page);
   // No default or old result before the restored one: one first-result mark, no settled update.
   expect(await page.evaluate(() => performance.getEntriesByName('egr:first-result').length)).toBe(1);
   expect(await page.evaluate(() => performance.getEntriesByName('egr:results-updated').length)).toBe(0);
+  expect(net.requested('regression-')).toBe(0);
   expect((await recorded(page, 'status')).filter((t) => t.startsWith('Results updated'))).toEqual([]);
   await expect(page.locator('#gre-summary')).toContainText(' · offset 0–3 m (converted to slip per dip) · ');
   await expect(page.locator('#gre-summary')).toContainText('one state per simulation trial');
@@ -974,18 +952,17 @@ test('the new vintage failing again: the consumed record kept for an explicit pr
   await expect(messages(page)).toHaveText([restoredSame(V())]);
 });
 
-test('the required regression failing again: the coefficients reason with the preserving action, no loop', async ({ page }) => {
+test('a saved offset restores from the simulation records alone, without a regression request', async ({ page }) => {
   const net = await new Net(page).install();
-  await seedRecovery(page, recoveryRecord(gs('GS-1').inputs));
+  const gs1 = gs('GS-1');
+  await seedRecovery(page, recoveryRecord(gs1.inputs));
   net.abort(manifest().files.regression_export);
-  let loads = 0;
-  page.on('load', () => loads++);
   await page.goto('scenario/');
   await mounted(page);
-  await expectUnavailable(page, unavailablePreserving(REASON.coefficients));
-  await expect(action(page, 'reload-restore')).toHaveCount(1);
-  await page.waitForTimeout(1500);
-  expect(loads).toBe(1);
+  await expectCount(page, gs1.counts.matching_records);
+  await expect(messages(page)).toHaveText([restoredSame(V())]);
+  await expect(action(page, 'reload-restore')).toHaveCount(0);
+  expect(net.requested('regression-')).toBe(0);
 });
 
 test('a failed overlay load after a successful restoration: the ordinary nonblocking field failure with its action', async ({ page }) => {

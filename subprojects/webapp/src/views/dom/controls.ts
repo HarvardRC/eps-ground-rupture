@@ -521,7 +521,7 @@ export function buildControls(manifest: Manifest, wiring: Wiring): Controls {
 
   /**
    * R3: shows the chosen mode, clears the marks of the mode switched away
-   * from, prefetches the regression export for offset mode, then judges
+   * from, then judges
    * the chosen mode's retained texts directly — never through the
    * last-committed records — and sets those records to the texts judged.
    * A never-committed BLANK offset field is not judged and keeps its
@@ -531,7 +531,6 @@ export function buildControls(manifest: Manifest, wiring: Wiring): Controls {
     showMode(mode);
     if (mode === 'offset') {
       clearSlipMarks();
-      scheduler.prefetchRegression();
       const text = offsetMax.input.value;
       if (records.get(OFFSET_MAX_ID) === null && readDecimal(text).kind === 'blank') return null;
       records.set(OFFSET_MAX_ID, text);

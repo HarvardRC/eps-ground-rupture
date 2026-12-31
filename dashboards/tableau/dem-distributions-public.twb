@@ -57,14 +57,14 @@
           <member value='&quot;Final state per trial&quot;' />
         </members>
       </column>
-      <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='Show widths &gt; 50 m' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
+      <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='DZW field range' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
         <calculation class='tableau' formula='false' />
         <aliases>
           <alias key='false' value='Paper&apos;s criterion (&lt; 50 m)' />
-          <alias key='true' value='All field widths' />
+          <alias key='true' value='All field values' />
         </aliases>
         <members>
-          <member alias='All field widths' value='true' />
+          <member alias='All field values' value='true' />
           <member alias='Paper&apos;s criterion (&lt; 50 m)' value='false' />
         </members>
       </column>
@@ -554,6 +554,9 @@
       <column caption='Count DEM' datatype='integer' name='[Calculation_2326601194729483]' role='measure' type='quantitative'>
         <calculation class='tableau' formula='SUM(IF [Calculation_2326601193439236] THEN 1 ELSE 0 END)' />
       </column>
+      <column caption='Field quantity' datatype='string' name='[Calculation_1231220200000001]' role='dimension' type='nominal'>
+        <calculation class='tableau' formula='CASE [Parameters].[Parameter 2326601191555072]&#10;WHEN &quot;DZW&quot; THEN&#10;CASE [source]&#10;WHEN &quot;SURE&quot; THEN &quot;SURE · fault-normal horizontal component (displacement)&quot;&#10;WHEN &quot;FDHI&quot; THEN &quot;FDHI · fault zone width&quot;&#10;WHEN &quot;Kern&quot; THEN &quot;Kern County · deformation zone width&quot;&#10;END&#10;WHEN &quot;Scarp Height&quot; THEN&#10;CASE [source]&#10;WHEN &quot;SURE&quot; THEN &quot;SURE · scarp height&quot;&#10;WHEN &quot;FDHI&quot; THEN &quot;FDHI · vertical separation&quot;&#10;WHEN &quot;Kern&quot; THEN &quot;Kern County · scarp height&quot;&#10;END&#10;END' />
+      </column>
       <column caption='Event Label' datatype='string' name='[Calculation_2326601194950669]' role='dimension' type='nominal'>
         <calculation class='tableau' formula='[eq_name] + &quot; (M &quot; + STR([magnitude]) + &quot;)&quot;' />
       </column>
@@ -1025,11 +1028,11 @@
         <column caption='Population' datatype='string' name='[Parameter 2326601192820739]' param-domain-type='list' role='measure' type='nominal' value='&quot;All steps&quot;'>
           <calculation class='tableau' formula='&quot;All steps&quot;' />
         </column>
-        <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='Show widths &gt; 50 m' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
+        <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='DZW field range' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
           <calculation class='tableau' formula='false' />
           <aliases>
             <alias key='false' value='Paper&apos;s criterion (&lt; 50 m)' />
-            <alias key='true' value='All field widths' />
+            <alias key='true' value='All field values' />
           </aliases>
         </column>
       </datasource-dependencies>
@@ -1578,6 +1581,14 @@
   </actions>
   <worksheets>
     <worksheet name='Distributions'>
+      <layout-options>
+        <title>
+          <formatted-text>
+            <run fontcolor='#000000' fontname='Benton Sans Book'>Distributions&#10;</run>
+            <run fontcolor='#000000' fontname='Benton Sans Book' fontsize='9'>DZW lines · FDHI and Kern County widths | SURE fault-normal horizontal component</run>
+          </formatted-text>
+        </title>
+      </layout-options>
       <repository-location derived-from='https://public.tableau.com/workbooks/dem-distributions-public/Distributions?rev=' id='Distributions' path='/workbooks/dem-distributions-public' revision='' />
       <table>
         <view>
@@ -1595,11 +1606,11 @@
             <column caption='Population' datatype='string' name='[Parameter 2326601192820739]' param-domain-type='list' role='measure' type='nominal' value='&quot;All steps&quot;'>
               <calculation class='tableau' formula='&quot;All steps&quot;' />
             </column>
-            <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='Show widths &gt; 50 m' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
+            <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='DZW field range' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
               <calculation class='tableau' formula='false' />
               <aliases>
                 <alias key='false' value='Paper&apos;s criterion (&lt; 50 m)' />
-                <alias key='true' value='All field widths' />
+                <alias key='true' value='All field values' />
               </aliases>
             </column>
           </datasource-dependencies>
@@ -1627,6 +1638,9 @@
             </column>
             <column caption='Count DEM' datatype='integer' name='[Calculation_2326601194729483]' role='measure' type='quantitative'>
               <calculation class='tableau' formula='SUM(IF [Calculation_2326601193439236] THEN 1 ELSE 0 END)' />
+            </column>
+            <column caption='Field quantity' datatype='string' name='[Calculation_1231220200000001]' role='dimension' type='nominal'>
+              <calculation class='tableau' formula='CASE [Parameters].[Parameter 2326601191555072]&#10;WHEN &quot;DZW&quot; THEN&#10;CASE [source]&#10;WHEN &quot;SURE&quot; THEN &quot;SURE · fault-normal horizontal component (displacement)&quot;&#10;WHEN &quot;FDHI&quot; THEN &quot;FDHI · fault zone width&quot;&#10;WHEN &quot;Kern&quot; THEN &quot;Kern County · deformation zone width&quot;&#10;END&#10;WHEN &quot;Scarp Height&quot; THEN&#10;CASE [source]&#10;WHEN &quot;SURE&quot; THEN &quot;SURE · scarp height&quot;&#10;WHEN &quot;FDHI&quot; THEN &quot;FDHI · vertical separation&quot;&#10;WHEN &quot;Kern&quot; THEN &quot;Kern County · scarp height&quot;&#10;END&#10;END' />
             </column>
             <column caption='Event Label' datatype='string' name='[Calculation_2326601194950669]' role='dimension' type='nominal'>
               <calculation class='tableau' formula='[eq_name] + &quot; (M &quot; + STR([magnitude]) + &quot;)&quot;' />
@@ -1656,6 +1670,8 @@
             <column datatype='real' name='[Us - Ud]' role='measure' type='quantitative' />
             <column datatype='string' name='[eq_name]' role='dimension' type='nominal' />
             <column datatype='real' name='[magnitude]' role='measure' type='quantitative' />
+            <column datatype='string' name='[source]' role='dimension' type='nominal' />
+            <column-instance column='[Calculation_1231220200000001]' derivation='None' name='[none:Calculation_1231220200000001:nk]' pivot='key' type='nominal' />
             <column-instance column='[Calculation_2326601193844742]' derivation='None' name='[none:Calculation_2326601193844742:nk]' pivot='key' type='nominal' />
             <column-instance column='[Calculation_2326601194352648]' derivation='None' name='[none:Calculation_2326601194352648:nk]' pivot='key' type='nominal' />
             <column-instance column='[Calculation_2326601194631178]' derivation='None' name='[none:Calculation_2326601194631178:qk]' pivot='key' type='quantitative' />
@@ -1715,6 +1731,7 @@
             <mark-sizing mark-sizing-setting='marks-scaling-off' />
             <encodings>
               <lod column='[federated.19g3fhn0x04dbd1b038b41ozzcqj].[none:Calculation_2326601194950669:nk]' />
+              <lod column='[federated.19g3fhn0x04dbd1b038b41ozzcqj].[none:Calculation_1231220200000001:nk]' />
             </encodings>
             <style>
               <style-rule element='mark'>
@@ -2017,14 +2034,14 @@
             <member value='&quot;Final state per trial&quot;' />
           </members>
         </column>
-        <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='Show widths &gt; 50 m' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
+        <column alias='Paper&apos;s criterion (&lt; 50 m)' caption='DZW field range' datatype='boolean' name='[Parameter 4804989737168896]' param-domain-type='list' role='measure' type='nominal' value='false'>
           <calculation class='tableau' formula='false' />
           <aliases>
             <alias key='false' value='Paper&apos;s criterion (&lt; 50 m)' />
-            <alias key='true' value='All field widths' />
+            <alias key='true' value='All field values' />
           </aliases>
           <members>
-            <member alias='All field widths' value='true' />
+            <member alias='All field values' value='true' />
             <member alias='Paper&apos;s criterion (&lt; 50 m)' value='false' />
           </members>
         </column>

@@ -35,8 +35,8 @@ import { announce } from './a11y/announce';
 import { captureFocus, focusInside, mountFocus, restoreFocus, unavailableFocus } from './a11y/focus';
 import * as config from './config';
 import { convertWindows, rangeFlag } from './convert/convert';
-import { loadFieldExport, loadRegression, loadVintage, type Vintage } from './decode/decode';
-import type { FieldRow, Regression } from './decode/fields';
+import { loadFieldExport, loadVintage, type Vintage } from './decode/decode';
+import type { FieldRow } from './decode/fields';
 import { buildDownloadButton } from './download/deliver';
 import type { VersionStamps } from './download/package';
 import { query } from './engine/query';
@@ -191,17 +191,14 @@ function measurementResult(
  * mode `convertWindows` over every modeled dip and each selected dip's
  * `rangeFlag` against the manifest's `slip_window_bounds`, then `query`,
  * then per measurement `validValues`, `summarize`, and `histogram`, and
- * for `dzw` `histogramLog` with `logScaleOfferRatio()`. An offset-mode
- * Scenario requires the loaded `regression`.
+ * for `dzw` `histogramLog` with `logScaleOfferRatio()`.
  */
-function compute(vintage: Vintage, scenario: Scenario, sequence: number, regression: Regression | null): Computed {
+function compute(vintage: Vintage, scenario: Scenario, sequence: number): Computed {
   const manifest = vintage.manifest;
   let windows: RenderInput['windows'] = null;
   let flags: RenderInput['flags'] = null;
-  let used: Regression | null = null;
   if (scenario.window.mode === 'offset') {
-    if (regression === null) throw new Error('compute: an offset-mode Scenario without the regression export');
-    const converted = convertWindows(Number(scenario.window.offsetMax), manifest.trialColumns.fault_dip, regression.coefficients);
+    const converted = convertWindows(Number(scenario.window.offsetMax), manifest.trialColumns.fault_dip);
     windows = converted;
     flags = [...scenario.faultDip]
       .sort((x, y) => x - y)
@@ -210,7 +207,6 @@ function compute(vintage: Vintage, scenario: Scenario, sequence: number, regress
         if (w === undefined) throw new Error(`compute: no converted window for the selected dip ${faultDip}`);
         return { faultDip, rangeFlag: rangeFlag(w, manifest.slipWindowBounds) };
       });
-    used = regression;
   }
   const selection = query(vintage, scenario, windows ?? undefined);
   const measurements = {
@@ -228,7 +224,6 @@ function compute(vintage: Vintage, scenario: Scenario, sequence: number, regress
     vintage,
     windows,
     flags,
-    regression: used,
   };
 }
 
@@ -318,20 +313,19 @@ interface SchedulerHost {
   readonly status: HTMLElement;
   readonly root: HTMLElement;
   readonly vintage: Vintage;
-  /** The lazy exports' load promises, started or joined on the vintage's cache entry (§5.11). */
-  regression(): Promise<Regression>;
+  /** The field export's load promise, started or joined on the vintage's cache entry (§5.11). */
   field(): Promise<FieldRow[]>;
   /** Commits one frame's render (`render` of `views/dom/render.ts`). */
   renderPass(input: RenderInput, current: AppState, scope: RenderScope): NoticePlan | null;
-  /** Enters the §5.10 unavailable state: a guarded-step throw, or the failed regression request of an accepted offset-mode Scenario. */
+  /** Enters the §5.10 unavailable state on a guarded-step throw. */
   fail(failure: UnavailableFailure): void;
   /** The field-export state or the overlay switch changed: `#gre-recovery` follows (§5.10). */
   recoveryChanged(): void;
 }
 
-/** The scheduler with the operations only `main.ts` uses beside the five of `Scheduler`. */
+/** The scheduler with the operations only `main.ts` uses beside the four of `Scheduler`. */
 interface MountScheduler {
-  /** The `Scheduler` handed to the appliers in their `Wiring`: exactly its five operations. */
+  /** The `Scheduler` handed to the appliers in their `Wiring`: exactly its four operations. */
   readonly api: Scheduler;
   /** Records the first render — sequence number 0, committed by startup — as the last committed frame. */
   commitFirst(input: RenderInput, plan: NoticePlan): void;
@@ -357,7 +351,6 @@ function createScheduler(host: SchedulerHost, initial: AppState): MountScheduler
   let last: RenderInput | null = null;
   let frame: number | null = null;
   let stopped = false;
-  let regression: Regression | null = null;
   let field: FieldState = { kind: 'absent' };
   let fieldToken = 0;
   let fieldDirty = false;
@@ -401,32 +394,6 @@ function createScheduler(host: SchedulerHost, initial: AppState): MountScheduler
       if (a.showAll[m] !== b.showAll[m]) dirtyPanels.add(m);
     }
     if (a.logScale !== b.logScale) dirtyPanels.add('dzw');
-  }
-
-  /**
-   * The regression export (item 3): `seq` null for the prefetch, whose
-   * failure shows nothing; otherwise the request of the accepted
-   * offset-mode Scenario stamped `seq`, whose continuation returns when a
-   * newer Scenario has been accepted since, requests a frame on
-   * fulfilment, and on rejection enters the unavailable state with the
-   * coefficients reason.
-   */
-  function requestRegression(seq: number | null): void {
-    host.regression().then(
-      (loaded) => {
-        if (stopped || host.signal.aborted) return;
-        if (seq !== null && seq !== latest) return;
-        regression = loaded;
-        if (seq !== null) requestFrame();
-      },
-      (error: unknown) => {
-        if (stopped || host.signal.aborted || seq === null || seq !== latest) {
-          console.debug(error);
-          return;
-        }
-        host.fail({ error, step: 'regression' });
-      },
-    );
   }
 
   /**
@@ -476,12 +443,10 @@ function createScheduler(host: SchedulerHost, initial: AppState): MountScheduler
       let fresh: Computed | null = null;
       if (computed === null || latest > computed.sequence) {
         const scenario = held.scenario;
-        if (scenario.window.mode !== 'offset' || regression !== null) {
-          fresh = compute(host.vintage, scenario, latest, scenario.window.mode === 'offset' ? regression : null);
-          computed = fresh;
-          if (fresh.histogramLog === null && held.display.logScale) {
-            held = { scenario: held.scenario, display: { ...held.display, logScale: false } };
-          }
+        fresh = compute(host.vintage, scenario, latest);
+        computed = fresh;
+        if (fresh.histogramLog === null && held.display.logScale) {
+          held = { scenario: held.scenario, display: { ...held.display, logScale: false } };
         }
       }
       if (fresh !== null) {
@@ -532,7 +497,6 @@ function createScheduler(host: SchedulerHost, initial: AppState): MountScheduler
       let stamped: number | null = null;
       if (next.scenario !== previous.scenario) {
         stamped = ++latest;
-        if (next.scenario.window.mode === 'offset' && regression === null) requestRegression(stamped);
       }
       markDisplay(previous.display, next.display);
       if (next.display.overlay && !previous.display.overlay && (field.kind === 'absent' || field.kind === 'failed')) {
@@ -541,10 +505,6 @@ function createScheduler(host: SchedulerHost, initial: AppState): MountScheduler
       if (next.display.overlay !== previous.display.overlay) host.recoveryChanged();
       requestFrame();
       return stamped;
-    },
-    prefetchRegression(): void {
-      if (stopped || regression !== null) return;
-      requestRegression(null);
     },
     rerenderChart(measurement: MeasurementName): void {
       if (stopped) return;
@@ -559,7 +519,6 @@ function createScheduler(host: SchedulerHost, initial: AppState): MountScheduler
     commitFirst(input: RenderInput, plan: NoticePlan): void {
       computed = input;
       last = input;
-      if (input.regression !== null) regression = input.regression;
       shown = shownOf(plan);
     },
     isLatest,
@@ -604,17 +563,6 @@ function liveRegion(role: 'status' | 'alert'): HTMLDivElement {
   return region;
 }
 
-/** The regression export's load promise on the cache entry, started or joined; deleted when it rejects (§5.11). */
-function entryRegression(entry: Entry, url: string, exportVersion: string): Promise<Regression> {
-  if (entry.regression !== undefined) return entry.regression;
-  const started = loadRegression(url, exportVersion);
-  entry.regression = started;
-  started.catch(() => {
-    if (entry.regression === started) delete entry.regression;
-  });
-  return started;
-}
-
 /** The field export's load promise on the cache entry, started or joined; deleted when it rejects (§5.11). */
 function entryField(entry: Entry, url: string, exportVersion: string): Promise<FieldRow[]> {
   if (entry.field !== undefined) return entry.field;
@@ -627,14 +575,9 @@ function entryField(entry: Entry, url: string, exportVersion: string): Promise<F
 }
 
 /**
- * Which preserving reload a failure offers (§5.10, Reload recovery
- * presentation): `'accepted'` — the accepted offset Scenario's failed
- * regression load, with the "Some required data could not be loaded."
- * message and both reload actions; `'retained'` — a consumed valid
- * record's failed startup load, the same actions with the retained
- * record; null — none, the ordinary manual-reload instruction.
+ * A retained recovery record can be retried after a startup failure.
  */
-type Preserving = 'accepted' | 'retained' | null;
+type Preserving = 'retained' | null;
 
 /**
  * The mount (§5.10, Startup sequence; §5.11, Navigation lifecycle): the
@@ -771,7 +714,7 @@ async function start(a: Active, tag: HTMLScriptElement): Promise<void> {
     if (!preserving) actionError = null;
     const messages: RecoveryMessage[] = [];
     if (persistent !== null) messages.push(persistent);
-    if (loadFailure === 'accepted' || overlayFailed) messages.push({ kind: 'load-failed' });
+    if (overlayFailed) messages.push({ kind: 'load-failed' });
     if (actionError !== null) messages.push(actionError);
     const focus = captureFocus(root);
     applyRecovery(byId('gre-recovery'), {
@@ -938,7 +881,7 @@ async function start(a: Active, tag: HTMLScriptElement): Promise<void> {
     state0: AppState,
     result: Computed,
     stamps: VersionStamps,
-    lazyExports: Pick<SchedulerHost, 'regression' | 'field'>,
+    lazyExports: Pick<SchedulerHost, 'field'>,
     previous: string | null,
     logScaleOff: boolean,
   ): void {
@@ -951,13 +894,12 @@ async function start(a: Active, tag: HTMLScriptElement): Promise<void> {
         status,
         root,
         vintage,
-        regression: lazyExports.regression,
         field: lazyExports.field,
         renderPass: (input, current, scope) => {
           if (targets === null) throw new Error('main: a frame before the first commit');
           return render(targets, input, current, scope);
         },
-        fail: (failure) => fail(failure, failure.step === 'regression' ? 'accepted' : null),
+        fail: (failure) => fail(failure),
         recoveryChanged: () => renderRecovery(),
       },
       state0,
@@ -1029,8 +971,7 @@ async function start(a: Active, tag: HTMLScriptElement): Promise<void> {
    * with the `'attributes'` reason row (§5.10; §6.2), the vintage from
    * `vintageFor(tag)` — and
    * the first result: the default Scenario and display, or `record`'s
-   * after validation against this vintage, a restored offset Scenario
-   * awaiting its regression export first. Any throw enters the
+   * after validation against this vintage. Any throw enters the
    * unavailable state; after every await the recipe returns when the
    * mount is aborted or terminal, logging a late rejection with
    * `console.debug`.
@@ -1056,10 +997,8 @@ async function start(a: Active, tag: HTMLScriptElement): Promise<void> {
       if (signal.aborted || terminal) return;
       loading = false;
       const manifest = vintage.manifest;
-      const regressionUrl = new URL(manifest.files.regressionExport, manifestUrl).href;
       const fieldUrl = new URL(manifest.files.fieldExport, manifestUrl).href;
       const lazyExports = {
-        regression: () => entryRegression(entry, regressionUrl, manifest.exportVersion),
         field: () => entryField(entry, fieldUrl, manifest.exportVersion),
       };
 
@@ -1076,23 +1015,8 @@ async function start(a: Active, tag: HTMLScriptElement): Promise<void> {
         previous = restoration.sourceExportVersion;
       }
 
-      let regression: Regression | null = null;
-      if (initial.scenario.window.mode === 'offset') {
-        try {
-          regression = await lazyExports.regression();
-        } catch (error) {
-          if (signal.aborted || terminal) {
-            console.debug(error);
-            return;
-          }
-          fail({ error, step: 'regression' }, retained !== null ? 'retained' : null);
-          return;
-        }
-        if (signal.aborted || terminal) return;
-      }
-
       // Step 3: the result of sequence number 0, then the commit.
-      const result = compute(vintage, initial.scenario, 0, regression);
+      const result = compute(vintage, initial.scenario, 0);
       let display = initial.display;
       let logScaleOff = false;
       if (result.histogramLog === null && display.logScale) {
@@ -1194,7 +1118,7 @@ async function start(a: Active, tag: HTMLScriptElement): Promise<void> {
 const SELF = import.meta.url;
 const SLOT = Symbol.for('gre.activeMount');   // document-global: at most one live mount
 type Active = { build: string; root: HTMLElement; ac: AbortController };
-type Entry = { key: string; vintage: Promise<Vintage>; field?: Promise<FieldRow[]>; regression?: Promise<Regression> };
+type Entry = { key: string; vintage: Promise<Vintage>; field?: Promise<FieldRow[]> };
 const g = window as unknown as { [SLOT]?: Active };
 const same = (a: string, b: string) => { const x = new URL(a), y = new URL(b); return x.pathname + x.search === y.pathname + y.search; };
 let cache: Entry | null = null;   // one vintage per bundle instance

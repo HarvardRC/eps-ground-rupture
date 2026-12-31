@@ -279,6 +279,9 @@
       <column caption='Point Color' datatype='string' name='[Calculation_1191193594687491]' role='dimension' type='nominal'>
         <calculation class='tableau' formula='CASE [Parameters].[Parameter 1]&#10;    WHEN &apos;Fault_Dip&apos;   THEN STR([fault_dip])&#10;    WHEN &apos;Scarp_Class&apos; THEN [scarp_class]&#10;    ELSE [Calculation_1191193594212352]&#10;  END' />
       </column>
+      <column caption='Field quantity' datatype='string' name='[Calculation_1231220200000001]' role='dimension' type='nominal'>
+        <calculation class='tableau' formula='CASE [source]&#10;WHEN &quot;SURE&quot; THEN &quot;SURE · fault-normal horizontal component (displacement)&quot;&#10;WHEN &quot;FDHI&quot; THEN &quot;FDHI · fault zone width&quot;&#10;WHEN &quot;Kern&quot; THEN &quot;Kern County · deformation zone width&quot;&#10;END' />
+      </column>
       <column caption='Event' datatype='string' name='[Calculation_1302657277816832]' role='dimension' type='nominal'>
         <calculation class='tableau' formula='IFNULL([eq_name], &apos;DEM (Simulation)&apos;)' />
       </column>
@@ -288,7 +291,7 @@
       <column caption='unified_observations.csv' datatype='table' name='[__tableau_internal_object_id__].[unified_observations.csv_11DB97573E8C465E8C5F6A82EFC89060]' role='measure' type='quantitative' />
       <column caption='Cohesion' datatype='string' name='[cohesion]' role='dimension' type='nominal' />
       <column caption='Dem Set' datatype='string' name='[dem_set]' role='dimension' type='nominal' />
-      <column caption='Deformation Zone Width (m)' datatype='real' name='[dzw]' role='measure' type='quantitative' />
+      <column caption='Width (DEM, FDHI, Kern) or SURE fault-normal horizontal component (m)' datatype='real' name='[dzw]' role='measure' type='quantitative' />
       <column caption='Eq Name' datatype='string' name='[eq_name]' role='dimension' type='nominal' />
       <column caption='Fault Dip' datatype='integer' name='[fault_dip]' role='dimension' type='ordinal' />
       <column aggregation='Avg' caption='Latitude' datatype='real' name='[latitude]' role='measure' semantic-role='[Geographical].[Latitude]' type='quantitative' />
@@ -754,7 +757,7 @@
             </column>
             <column caption='Cohesion' datatype='string' name='[cohesion]' role='dimension' type='nominal' />
             <column caption='Dem Set' datatype='string' name='[dem_set]' role='dimension' type='nominal' />
-            <column caption='Deformation Zone Width (m)' datatype='real' name='[dzw]' role='measure' type='quantitative' />
+            <column caption='Width (DEM, FDHI, Kern) or SURE fault-normal horizontal component (m)' datatype='real' name='[dzw]' role='measure' type='quantitative' />
             <column caption='Eq Name' datatype='string' name='[eq_name]' role='dimension' type='nominal' />
             <column caption='Fault Dip' datatype='integer' name='[fault_dip]' role='dimension' type='ordinal' />
             <column-instance column='[Calculation_0975140305399809]' derivation='None' name='[none:Calculation_0975140305399809:nk]' pivot='key' type='nominal' />
@@ -836,22 +839,15 @@
       <layout-options>
         <caption>
           <formatted-text>
-            <run fontcolor='#080808' fontname='JetBrains Mono,monospace' fontsize='7'>When an earthquake breaks the ground surface, the fault doesn&apos;t tear along a
-single clean line — it churns up a band of broken, warped soil and leaves a step
-behind. This chart plots the two measurements that describe that damage: the
-width of the disturbed zone (DZW) on the horizontal axis, and the height of the
-resulting step (scarp height) on the vertical.
+            <run fontcolor='#080808' fontname='JetBrains Mono,monospace' fontsize='7'>The cloud shows simulated scarp height against the width of disturbed ground.
+The black marks show field observations. Their horizontal position depends on the source.
 
-Two very different sources share these axes. The dense cloud of faint points is a
-computer simulation that models the ground as millions of interacting grains and
-runs thousands of earthquakes under varying conditions. The bold markers are
-real, well-documented earthquakes — Chi-Chi, Wenchuan, Kashmir, and the 1952 Kern
-County event — of which only a handful exist, because surface ruptures measured
-this thoroughly are rare. The chart answers one question: does the simulation
-behave like the real world? When the real earthquakes fall within the simulated
-cloud, that is evidence the model can be trusted to estimate how severely the
-ground might rupture near a fault — precisely where real measurements are almost
-always too sparse to rely on alone.</run>
+FDHI and Kern County report widths. SURE reports the fault-normal horizontal
+component, the distance the two sides moved relative to each other across the fault.
+A SURE value of 2 m tells you how far the ground moved. The disturbed band could
+be much wider. Hover over a mark to check its source and horizontal quantity.
+
+Use the overlap to compare ranges. It cannot establish agreement on width for SURE.</run>
           </formatted-text>
         </caption>
       </layout-options>
@@ -879,12 +875,16 @@ always too sparse to rely on alone.</run>
             <column caption='Point Color' datatype='string' name='[Calculation_1191193594687491]' role='dimension' type='nominal'>
               <calculation class='tableau' formula='CASE [Parameters].[Parameter 1]&#10;    WHEN &apos;Fault_Dip&apos;   THEN STR([fault_dip])&#10;    WHEN &apos;Scarp_Class&apos; THEN [scarp_class]&#10;    ELSE [Calculation_1191193594212352]&#10;  END' />
             </column>
+            <column caption='Field quantity' datatype='string' name='[Calculation_1231220200000001]' role='dimension' type='nominal'>
+              <calculation class='tableau' formula='CASE [source]&#10;WHEN &quot;SURE&quot; THEN &quot;SURE · fault-normal horizontal component (displacement)&quot;&#10;WHEN &quot;FDHI&quot; THEN &quot;FDHI · fault zone width&quot;&#10;WHEN &quot;Kern&quot; THEN &quot;Kern County · deformation zone width&quot;&#10;END' />
+            </column>
             <column caption='Event' datatype='string' name='[Calculation_1302657277816832]' role='dimension' type='nominal'>
               <calculation class='tableau' formula='IFNULL([eq_name], &apos;DEM (Simulation)&apos;)' />
             </column>
-            <column caption='Deformation Zone Width (m)' datatype='real' name='[dzw]' role='measure' type='quantitative' />
+            <column caption='Width (DEM, FDHI, Kern) or SURE fault-normal horizontal component (m)' datatype='real' name='[dzw]' role='measure' type='quantitative' />
             <column caption='Eq Name' datatype='string' name='[eq_name]' role='dimension' type='nominal' />
             <column caption='Fault Dip' datatype='integer' name='[fault_dip]' role='dimension' type='ordinal' />
+            <column-instance column='[Calculation_1231220200000001]' derivation='None' name='[none:Calculation_1231220200000001:nk]' pivot='key' type='nominal' />
             <column-instance column='[Calculation_1191193594687491]' derivation='None' name='[none:Calculation_1191193594687491:nk]' pivot='key' type='nominal' />
             <column-instance column='[Calculation_1302657277816832]' derivation='None' name='[none:Calculation_1302657277816832:nk]' pivot='key' type='nominal' />
             <column-instance column='[eq_name]' derivation='None' name='[none:eq_name:nk]' pivot='key' type='nominal' />
@@ -960,6 +960,7 @@ always too sparse to rely on alone.</run>
             <mark-sizing mark-sizing-setting='marks-scaling-off' />
             <encodings>
               <shape column='[federated.00a4m750ny8p0d19b09rj1xvnmb0].[none:Calculation_1302657277816832:nk]' />
+              <lod column='[federated.00a4m750ny8p0d19b09rj1xvnmb0].[none:Calculation_1231220200000001:nk]' />
             </encodings>
             <style>
               <style-rule element='mark'>

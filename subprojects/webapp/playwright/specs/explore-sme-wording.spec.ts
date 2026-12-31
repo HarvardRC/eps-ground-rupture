@@ -49,6 +49,7 @@ test('site-condition hints, the fault-slip step, and the review blocks (§§15.1
   await expect(page.locator('#gx-group-faultDip > p').first()).toContainText('How steeply the fault is dipping, measured from the horizontal. Also called fault dip.');
   await expect(page.locator('#gx-group-depth > p').first()).toContainText('Thickness of the sediment above bedrock.');
   await expect(page.locator('#gx-group-density > p').first()).toContainText('How tightly the sediment is packed. If unknown, select all.');
+  await expect(page.locator('#gx-group-sediment > p').first()).toContainText('Random Heterogeneous and Alternating Strong-Weak are case studies of conditions engineers may encounter in the field.');
   await expect(page.locator('#gx-group-sediment > p').first()).toContainText('You can include more than one possibility. If unknown, select all.');
   // The range groups keep §15.3's hints and close with §14's line, as amended by §14.6.
   await expect(page.locator('#gx-group-faultDip > p').first()).toContainText('Also called fault dip. If unknown, select the full range.');
@@ -56,8 +57,11 @@ test('site-condition hints, the fault-slip step, and the review blocks (§§15.1
 
   await action(page, 'Continue to fault slip').click();
   await expect(heading(page)).toHaveText('Specify fault slip or surface offset');
-  await expect(page.locator('details.gx-help', { hasText: 'How is surface offset related to fault slip?' }).locator('p')).toContainText('pressure ridges can make that estimate too large.');
+  const offsetHelp = page.locator('details.gx-help', { hasText: 'How is surface offset related to fault slip?' }).locator('p');
+  await expect(offsetHelp).toContainText('At 30°, half the movement along the fault is vertical, so 1 m of offset suggests 2 m of slip.');
+  await expect(offsetHelp).toContainText('Pressure ridges can make this estimate too large.');
   await page.locator('#gx-offset-feedback table').waitFor();
+  await expect(page.locator('#gx-offset-feedback .gx-hint')).toContainText('Estimated slip = vertical offset ÷ sin(fault angle).');
   await expect(page.locator('#gx-offset-feedback .gx-hint')).toContainText('Pressure ridges can cause it to overestimate fault slip.');
   await page.locator('#gx-mode-slip').check();
   const help = page.locator('details.gx-help', { hasText: 'What is fault slip?' });
@@ -73,6 +77,15 @@ test('site-condition hints, the fault-slip step, and the review blocks (§§15.1
   await expect(sections.nth(1).getByRole('button', { name: 'Edit fault slip' })).toHaveCount(1);
   await expect(sections.nth(2)).toContainText('A stage is a saved point as fault slip increases.');
   await expect(page.locator('#gre-explore .gx-main')).not.toContainText(/raised ridge|fault movement/i);
+});
+
+test('at 30° the coverage warning names the limit rounded down, as the shortcut button does', async ({ page }) => {
+  await gotoExplore(page);
+  await pickSample(page, 'illustrative');
+  await action(page, 'Continue to fault slip').click();
+  await typeEntry(page, 'offsetMax', '2.51');
+  await expect(page.locator('#gx-offset-feedback .gx-warning p').first()).toHaveText('At 30°, the simulations cover offsets up to approximately 2.50 m. Your 2.51 m maximum exceeds that coverage.');
+  await expect(page.locator('[data-action="offset-shortcut"]')).toHaveText('Set maximum to 2.5 m');
 });
 
 test('results: the Fault slip summaries, the renamed actions, the width spelling, and the negative-height note (§§15.1, 15.7–15.8, 15.11)', async ({ page }) => {
@@ -146,8 +159,15 @@ test('the glossary carries the review’s definitions under unchanged anchors, a
     ['slip', 'The displacement observed between the two sides of a fault as they move relative to one another.'],
     ['surface-offset', 'It describes surface displacement, not movement along the fault plane.'],
     ['fault-dip', 'Fault dip is distinct from scarp dip.'],
+    ['fault-dip', 'faults are shallow at 20° and 30°, moderately dipping at 40° and 45°, and steep at 50° or more.'],
+    ['set', 'Random Heterogeneous and Alternating Strong-Weak are case studies'],
+    ['fnc', 'Deformation zone width measures the span of disturbed ground, a different quantity.'],
+    ['back-projection', 'slip = vertical offset / sin(fault dip)'],
+    ['back-projection', 'slip = (vertical displacement − intercept) / slope'],
     ['scarp', 'A step, slope, or ridge formed at the ground surface by fault slip and related deformation.'],
     ['scarp-height', 'Scarp height is therefore not always the same as the vertical displacement across the fault.'],
+    ['scarp-height', 'In this dataset, every negative scarp height occurs at less than 0.5 m of fault slip.'],
+    ['scarp-height', NEGATIVE_HEIGHT_NOTE],
     ['us-ud', 'Here, Us is total scarp height and Ud is vertical displacement on the fault at depth.'],
     ['dzw', 'It may not include every secondary fault or distant splay in a natural rupture.'],
     ['scarp-dip', 'It is measured from the maximum scarp height to the base of the scarp.'],
@@ -162,14 +182,19 @@ test('the glossary carries the review’s definitions under unchanged anchors, a
   await expect(page.locator('article')).not.toContainText('raised ridge');
 });
 
-test('the depth and scarp-height explanations carry the adopted definitions (§§15.6, 15.11)', async ({ page }) => {
+test('the floating explanations carry the adopted definitions (§§15.6, 15.11)', async ({ page }) => {
   const explanation = page.locator('#gx-definition');
   await gotoExplore(page);
   await pickSample(page, 'kern');
+  await page.locator('#gx-group-faultDip .gx-term').focus();
+  await expect(explanation).toContainText('How steeply the fault is tilted, measured in degrees from horizontal.');
+  await expect(explanation).toContainText('faults are shallow at 20° and 30°, moderately dipping at 40° and 45°, and steep at 50° or more.');
   await page.locator('#gx-group-depth .gx-term[data-explain="depth"]').focus();
   await expect(explanation).toBeVisible();
   await expect(explanation).toContainText('The thickness of the sediment above bedrock.');
   await action(page, 'Continue to fault slip').click();
+  await page.locator('.gx-term[data-explain="offset"]').focus();
+  await expect(explanation).toContainText('dividing this offset by the sine of each selected fault angle.');
   await page.locator('#gx-offset-feedback table').waitFor();
   await action(page, 'Review scenario').click();
   await action(page, 'Show results').click();

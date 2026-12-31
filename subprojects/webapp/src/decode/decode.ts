@@ -467,9 +467,9 @@ async function loadExport(
 }
 
 /**
- * Loads the regression export (§3.5) at `url`. Browser callers pass
- * `vintage.manifest.exportVersion`; the parity harness the pointer's
- * `export_version`.
+ * Loads the regression export (§3.5) at `url`. The application no longer
+ * calls it (ADR-0023); only the unit tests and the parity harness do, the
+ * latter passing the pointer's `export_version`.
  */
 export async function loadRegression(
   url: string | URL,

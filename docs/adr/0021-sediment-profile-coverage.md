@@ -854,6 +854,13 @@ The next-release discussion may conclude that 2B remains sufficient.
 It does not block completing 1F + 2B and the existing 0.4.0 release
 work.
 
+**Status, 2026-12-23.** The [December reply and archive comparison](../../notes/research-group-questions.md#what-needs-an-answer-and-when)
+close the inventory follow-up. The 210 randomized and 9 alternating
+runs are deliberately limited case studies. Kristen confirmed that no
+further simulations of these profiles were run. The rationale for each
+individual angle remains unspecified. Keep the actual combinations and
+existing choice of controls.
+
 ## References
 
 - [PDD decisions: D-14, D-26, D-39, D-47, D-50, D-51, D-55, D-56](../app/pdd.md#1-decision-register)

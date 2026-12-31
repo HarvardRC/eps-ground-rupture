@@ -13,13 +13,18 @@ measure after real earthquakes?
 The dense cloud is the simulation set — 3,434 two-dimensional
 [distinct element method (DEM)](../glossary.md#dem) experiments, in which a
 modelled fault is pushed until the ground above it deforms.
-[Scarp height](../glossary.md#scarp-height) is on the vertical axis,
-[deformation zone width](../glossary.md#dzw) on the horizontal. Overlaid on
-it are measurements from real surface ruptures.
+For each simulated point, read [scarp height](../glossary.md#scarp-height)
+up the vertical axis and [deformation zone width](../glossary.md#dzw)
+along the horizontal axis. Black marks show field observations, with a
+different shape for each earthquake. The shape does not show the source:
+one earthquake can have measurements from more than one. **Check the
+source before reading a field mark as a width.** The `Source` filter can
+show one field source at a time; keep `DEM` ticked to keep the
+simulations. The SURE database records horizontal movement on this axis.
 
 The paper's finding is that the simulations "comprehensively describe the
-range of historic surface rupture observations" in the field
-compilation.[^abstract]
+range of historic surface rupture observations in the Fault Displacement
+Hazards Initiative (FDHI) dataset".[^abstract]
 
 !!! tip "Unfamiliar terms?"
     Hover any acronym for its expansion. For fuller definitions:
@@ -29,8 +34,8 @@ compilation.[^abstract]
     [scarp classes](../glossary.md#scarp-classes), and the field
     compilations [FDHI and SURE](../glossary.md#the-datasets).
 
-Two quantities carry the comparison, both produced by the paper's
-computer-vision measurement model:[^paper-methods]
+The paper's computer-vision model measures two distances on the simulated
+ground surface.[^paper-methods]
 
 - **[Scarp height](../glossary.md#scarp-height)** — the total height of the
   [scarp](../glossary.md#scarp), measured from the top of the undeformed
@@ -46,7 +51,7 @@ computer-vision measurement model:[^paper-methods]
 
 !!! note "The model and field quantities are analogous, not identical"
     This is the paper's own caveat, and it matters for reading the overlay.
-    The field compilation records
+    The FDHI compilation records
     [fault zone width](../glossary.md#fzw) and
     [vertical separation](../glossary.md#vertical-separation), measured in
     the field by different means than the model's DZW and scarp height. The paper states that because the compilation has
@@ -56,16 +61,20 @@ computer-vision measurement model:[^paper-methods]
     citing the compilation's own report in support.[^assumption] The overlay
     rests on that assumption rather than on identical measurement.
 
+The height comparison also depends on the source. SURE and Kern County
+report scarp heights. For FDHI the authors use
+[vertical separation](../glossary.md#vertical-separation), the height
+difference between the two sides of the rupture, as an approximation to
+scarp height.[^assumption] A ridge that rises above both sides illustrates
+why these heights can differ.
+
 The dashboard pairs the scatter with an **event map**, so you can see which
 earthquake each overlaid point came from and where it happened.
 
-The model and field points are drawn as two separate layers. The DEM cloud
-carries the colour encoding, and a `Color By` control switches it between
-source/event, [fault dip](../glossary.md#fault-dip) and
-[scarp class](../glossary.md#scarp-classes); the field overlay is drawn as
-distinct shapes keyed to the event, and keeps that encoding whatever
-`Color By` is set to. Scarp class is a model classification in any case —
-the field measurements do not carry one.[^spec]
+The `Color By` control colours the DEM cloud by source/event,
+[fault dip](../glossary.md#fault-dip) or
+[scarp class](../glossary.md#scarp-classes). The field marks stay black
+and keep their shapes. Only the simulations have scarp class labels.[^spec]
 
 Colouring by scarp class splits the cloud into the six shapes the
 simulations produce: [`Monoclinal`](../glossary.md#monoclinal) and
@@ -76,8 +85,19 @@ fault offsets the surface directly, and a
 oversteepened face gave way. The
 [description of Figure 2](../figures.md#fig-2) explains how the paper
 compares these shapes with field examples; the figure itself is not
-reproduced here. The two axes here are defined in
+reproduced here. The two model measurements are defined in
 [Figure 5](../figures.md#fig-5){ .figure-pop data-img="../../images/fig-05-ml-model-measurements.jpg" data-title="Figure 5 — the quantities every dashboard plots" }.
+
+!!! warning "Reading the horizontal position of a field mark"
+    Of **79 field observations**, 17 give FDHI
+    [fault zone widths](../glossary.md#fzw) and 6 give Kern County widths.
+    The other **56** give the **SURE database’s
+    [fault-normal horizontal component](../glossary.md#fnc)**.
+
+    A SURE mark at 2 m means the two sides moved 2 m relative to one
+    another horizontally, perpendicular to the fault trace. The disturbed
+    ground could be much wider. A SURE mark inside the cloud therefore
+    cannot establish that the model reproduced the width.
 
 <div class="tableau-fit" data-width="800" data-height="1200" markdown="0">
   <tableau-viz src="https://public.tableau.com/views/dem-model-vs-reality-public/DEMCloudHistoricOverlaysweb" width="800" height="1200"
@@ -122,8 +142,8 @@ Figure 13.[^families]
 
 !!! info "What feeds this dashboard"
     Both views read the `unified_observations` export — the cross-source
-    table that normalises DEM, FDHI, SURE and Kern measurements onto shared
-    columns. Its field slice is deliberately small: this is the
+    table that places DEM, FDHI, SURE and Kern measurements in shared
+    columns. The horizontal value retains its source's meaning. This is the
     scatter-overlay subset, not the full measurement population used by the
     [per-event boxplots](per-event-boxplots.md).[^spec] The datasets
     themselves are described on the [Data](../data.md) page.

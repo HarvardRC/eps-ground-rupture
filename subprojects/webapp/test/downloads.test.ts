@@ -168,7 +168,6 @@ function inputOf(spec: InputSpec): RenderInput {
     vintage: spec.vintage,
     windows: spec.windows ?? null,
     flags: spec.flags ?? null,
-    regression: null,
     field: spec.field ?? null,
   };
 }
@@ -445,6 +444,7 @@ describe('provenance.txt', () => {
       'the fixture fires the scarp-dip notice, the low-slip caveat, and one per-dip line',
     );
     const blocks = provenanceBlocks(member(input, 'provenance.txt'));
+    assert.equal(blocks[4][2], 'Estimated slip = vertical offset ÷ sin(fault dip), calculated separately for each angle.');
     assert.deepEqual(blocks[8], ['Caveats', ...caveats.map((c) => noticeText(c).split('**').join(''))]);
     assert.ok(blocks[8][3].startsWith('60°: converted slip ≈ 5.62 m'));
   });

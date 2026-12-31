@@ -46,6 +46,13 @@ The union **merges the case-variant column pairs** — historic `dzw` /
 lets one `Measure Value` calc serve both layers. `Table Name`
 discriminates them.
 
+The shared `dzw` column has different meanings. FDHI and Kern County
+supply widths. SURE supplies its fault-normal horizontal component,
+the displacement perpendicular to the fault trace. Use `source` and
+`Measure` together for the `Field quantity` flag on the field marks.
+The visible key in the worksheet title explains the two quantities
+even when measurements coincide in a bin. The summaries use only DEM.
+
 `historic_events` (in `views.py`): three arms — `fdhi_measurements`
 (the raw-flatfile lane; the labelled events only exist there), `sure`,
 `kern_combined` — with per-column sentinel filtering (`CASE WHEN x > 0`)
@@ -58,6 +65,10 @@ Pinned by `test_historic_events.py`:
 
 - `::test_historic_events_total_and_per_source_rows` — 2,616 =
   FDHI 2,392 + SURE 203 + Kern 21.
+- `::test_width_overlays_preserve_source_and_sure_displacement` checks
+  185 SURE displacements, 13 FDHI and 11 Kern widths below 50 m.
+  Showing all values adds 459 FDHI widths. The workbook labels and
+  Detail encodings have a separate check in the same test file.
 - `::test_fdhi_arm_carries_the_nb2_labelled_events` — Wenchuan 250 @
   M 7.9, Kashmir 140 @ 7.6, Killari 3 @ 6.2. (nb2 also labels
   **Bohol**, whose flatfile rows carry neither central measure —
@@ -117,12 +128,12 @@ points per class, to carry the same shape.
 `Measure` (Scarp Height | `Us - Ud` | DZW | Scarp Dip), `Hue By` (Scarp
 Class | Density | Depth | Fault Dip | Sediment Strength | FS Depth |
 Unruptured Sed), `Population` (All steps | Final state per trial),
-`Show widths > 50 m` (boolean; False = `Paper's criterion (< 50 m)`,
-True = `All field widths`; **default False**). No bin parameter — widths
+`DZW field range` (boolean, False = `Paper's criterion (< 50 m)`,
+True = `All field values`, **default False**). No bin parameter — widths
 are baked per measure.
 
-`Show widths > 50 m` is D3's parameter, copied caption-for-caption so the
-same control reads the same way on both dashboards (2026-10-12).
+The range control keeps D3's threshold. Its label here covers both
+field widths and displacements.
 
 `Measure` is **workbook-global**, so the calcs on `Fig8_Slip_Bins` read it
 even though it was created on the `dem` source. `Population` reaches the
@@ -144,7 +155,7 @@ Bin             FLOOR([Measure Value] / [Bin Width]) * [Bin Width]
 Count DEM       SUM(IF [Is DEM] THEN 1 ELSE 0 END)
 Is Final State  { FIXED [Trial] : MAX([Slip]) } = [Slip]
 Keep Row        NOT [Is DEM] OR [Population] = "All steps" OR [Is Final State]
-Keep DZW Row    [Show widths > 50 m] OR [Measure] != "DZW"
+Keep DZW Row    [DZW field range] OR [Measure] != "DZW"
                 OR ISNULL([Measure Value]) OR [Measure Value] < 50
 Needle Peak     { FIXED : MAX({ FIXED [Bin] :
                   SUM(IF [Is DEM] AND NOT ISNULL([Measure Value]) THEN 1 END) }) }
@@ -162,7 +173,11 @@ Columns `Bin` (**continuous DIMENSION** — a bare numeric calc defaults
 to measure; `SUM(Bin)` is one useless mark). Rows `AGG(Count DEM)` +
 `AGG(Needle)` as a **Rows dual axis**, synchronized, secondary header
 hidden. Histogram card: Bar, `Hue Value` on Color, opacity ≈ 55 %.
-Needle card: Bar, black, thinnest Size, `Event Label` on Detail.
+Needle card: Bar, black, thinnest Size, `Event Label` and `Field quantity`
+on Detail. Before republishing, hover over a SURE mark on DZW and again
+on Scarp Height. The tooltip should identify horizontal displacement
+on DZW and scarp height on the other view. Check that the range toggle
+keeps all SURE displacements and that neither model summary changes.
 **Analysis → Stack Marks → Off** — load-bearing twice over: same-bin
 needles would stack into N-events × peak towers, and the layered
 histogram is the Figs.-9–12-faithful rendering. `Keep Row = True` filter
@@ -178,7 +193,7 @@ row is ever ≥ 50 m, so the gate cannot change a single DEM bin count, so
 states. Context would buy nothing and cost a second context temp table
 over 346 K rows on every parameter change. The `ISNULL([Measure Value])`
 clause keeps the gate from also dropping the ~13.7 K null-measure DEM
-rows and the 1,948 field rows with a height but no width, which would
+rows and the 1,948 field rows with a height but no horizontal value, which would
 make the hidden nulls indicator move with the toggle for no reason; D3's
 `Keep FZW Row` needs no such clause because its sheet filters
 `FZW Positive = True` upstream.

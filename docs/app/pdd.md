@@ -110,7 +110,7 @@ named in the last column carry the detail.
 |---|---|---|---|---|---|
 | D-1 | P1 is the MVP and release target (v0.4). | §2.2, §9.5-1 | Product owner | Decided (2026-10-15) | Yes. Release target renumbered from v0.3 by the owner's decision of 2026-11-01. |
 | D-2 | Site entry point (the name is decided: Ground Rupture Explorer, 2026-10-15). | §9.5-2, R-11 | Owner + research group | Decided (2026-10-28) | §2.2; decided by the product owner alone, taking responsibility. |
-| D-3 | Multi-dip behavior of the offset-to-slip assist. | FR-S5, §9.5-3 | Owner, research-group review | Decided (2026-11-06) | Per-dip converted windows; §3.6. The research group approved the proposed rule on 2026-11-06 (briefing question 13), naming the dip-slip geometry — vertical component = slip × sin(dip) — that §5.6's conversion already applies; shipped behavior unchanged. |
+| D-3 | Multi-dip behavior of the offset-to-slip assist. | FR-S5, §9.5-3 | Owner, research-group review | Decided (2026-11-06) | Per-dip converted windows; §3.6. The research group approved the proposed rule on 2026-11-06 (briefing question 13), naming the dip-slip geometry — vertical component = slip × sin(dip) — that §5.6's conversion already applies; shipped behavior unchanged. Correction (D-57, 2026-12-23): the shipped conversion inverted the fitted line and did not apply this geometry; D-57 proposes the geometric relation. |
 | D-4 | Low-slip measurement-reliability policy. | DR-4, R-3, §9.5-4 | Research group | Decided (2026-11-06) | Document, do not filter; caveat in §4.6 and §5.9. The group confirmed the approach and the 0.5 m trigger and supplied the decided §5.9 text (briefing question 4, 2026-11-06): one trigger, no per-type variant — the paper's per-class plotting starts marked manual quality checking below about 0.5 m, not validity boundaries. The guided page adopts the text through the overlay (task G-25); the registry baseline follows §3.7's supersession pattern. Whether the no-window full-ensemble view needs its own notice stays open under R-3. |
 | D-5 | Scarp-dip correction status at release. | FR-O4, R-1, §9.5-5 | Research group | Interim | Provisional-data notice everywhere scarp dip appears; text in §5.4. Group answer 2026-11-06 (briefing question 5): the Simple-scarp dips were measured backwards, the correction lives in a `Convert Scarp Dip` column, and the published set is corrected and checked. The served vintage ingests `Scarp_Dip` — `Convert_Scarp_Dip` never reached this project — yet its Simple classes hold no negative dips (18,058 values, +5.3° to +89.8°, mean 63.6°; Simple Collapse mean 74.8°), consistent with the corrected series. The notice stands until the group confirms `DEM_dataset.csv`'s `Scarp_Dip` is the corrected series and that the 30 negative non-Simple rows (minimum −12.5°) are expected; the confirmation ask is drafted in the briefing. |
 | D-6 | Kern County field-data group and principal-width rule. | FR-O6, R-4, §9.5-6 | Research group | Open | Walkthrough specified with the data slot pending; §4.7. FR-O6 is out of the v0.4 release (D-49, 2026-11-06): the question stays open for the example's post-MVP return and no longer gates the release. |
@@ -164,6 +164,7 @@ named in the last column carry the detail.
 | D-54 | The pre-release deploy stop is dropped; v0.4.0 ships the guided explorer public; `/scenario/` is not activated at v0.4.0. | D-2, D-39, D-52; ADR-0017; PRD CR-10, NFR-2 | Product owner | Decided (2026-11-12) | The owner's decision of 2026-11-12: the owner's manual deploys of `dev-v.0.4.x` continue at his discretion until the release merge — OA-21 is retired unexecuted (ADR-0017, amendment of 2026-11-12) — so the explorer listed by D-52 becomes public with the next deploy, before the release. T-55 (the scenario page's activation) leaves the release-branch order and T-65's preconditions; `/scenario/` stays an unlisted prototype, its rework decision queued (D-39). The remaining human release checks run on the deployed site after a deploy, per the owner's decisions of 2026-11-09: the try-outs of `docs/testing/acceptance-try-outs.md` as the acceptance walkthroughs (§10.3; D-21 stays Proposed), the assistive-technology pass with VoiceOver and Safari, and at least one real phone in the engine pass. The research group reads in two steps (the owner's decision of 2026-11-09): an informal read of the deployed explorer, then the formal sign-off of one listing of every reader-facing text (OA-4). The same day the owner decided to introduce the explorer on the home page with one sentence and a link (guided task G-32; assembled wording routed for the group's sight). IP §3, Record of 2026-11-12. |
 | D-55 | Corrections from the outside site review of 2026-11-12 land as guided task G-33. | D-5, D-39, D-51; CR-3, CR-10 | Product owner | Decided (2026-11-12) | The owner's direction of 2026-11-12, after the planning session reviewed the outside review (`notes/site-review-2026-11-12.md`) and repaired its prepared corrections. The owner approves the task's decisions and strings by committing this row, in place of reading its pull request; the commit releases task G-33. New reader-facing strings, assembled under D-51 and sent to the research group for sight with the next briefing round: the scarp-dip notice on `/explore/` and in its downloads (§5.4, Guided wording correction); the fault-slip mode's description, "Movement of one side relative to the other along the fault plane."; the step heading "Specify fault slip or surface offset"; result summaries labelled Fault slip at depth or Vertical surface offset, the mode labels of CR-3; the range hint "Drag a range handle or choose Full range to continue."; and a visible download status beside the button — "Preparing your download…", then "Your confirmed result download is ready." or, when the Word report could not be built, the existing partial-download message. The download's `statistics.csv` labels and `provenance.txt` now carry the same adopted wording as the page and the Word report. Dashboard pages: the Distributions scarp-dip footnote takes the §5.4 wording and keeps the facts the group supplied; the Response curves link reads "how fault slip relates to vertical displacement"; editorial fixes to the paper page's figure count, the Figure 2 pointers, the SDC abbreviation, and the glossary's introduction. Without new wording: dashboards scale to the page width on phones and desktops, and screen readers find one main region on the explorer page. Held for the group's answers, not shipped: the word for how steep thrust faults are, the SURE width comparison, sediment-profile coverage, the offset-conversion formula, and the negative-height wording. `/scenario/` keeps its registry texts byte for byte (D-39). Guided DDD §13.1 and §15.12; task G-33. Amendment, 2026-11-14 (D-56): the owner releases only the sediment-profile coverage hold for v0.4.0, using the group's 2026-11-06 description and coverage verified in data-v1. No renewed scientific-answer gate applies to disclosing these established facts; D-51 and OA-4 still govern the final wording. The other holds remain. |
 | D-56 | Sediment-profile availability and result contribution for v0.4.0. | FR-S2, FR-G3, FR-D1–D2, CR-8, CR-10; D-27, D-55 | Product owner | Decided (2026-11-14) | The owner adopts ADR-0021 options 1F + 2B for the official v0.4.0 release: integrate requested versus represented conditions into review, results and saved results; give each limited profile a stable, data-derived note describing its general availability while choosing site conditions. Review describes model availability without previewing result counts; confirmed results distinguish missing models, stages excluded by filters, and missing measurement values. Keep every profile and explicit selection; `/scenario/` is unchanged. §3.2 and §6.3 define the observable behavior. This releases D-55's sediment-coverage hold only; the new strings are recorded in §3.2 (Coverage strings, 2026-11-14), assembled under D-51, for the group's sight with the next briefing round and the existing OA-4 release approval. After v0.4.0, evaluate optional explicit adjustments (2G), simulation counts (2F) and research-data expansion separately; per-profile live status (2D) is not a default next step. Guided DDD §19; task G-35. |
+| D-57 | Offset conversion and field interpretation following [Kristen’s December reply](../../notes/research-group-questions.md). | D-3, D-31, D-39, D-46, D-53, D-55, D-56 | Research guidance, owner requested implementation | Proposed (2026-12-23) | Use geometry in both views and their downloads. Keep the fitted dashboard, which is the project’s own proposal. Flag SURE horizontal displacement separately, explain dip and limited case studies, and retain the low-slip note. This targeted correction leaves the paused page’s scope and formal review status unchanged. The new and changed strings are recorded in §3.5 (Geometry and field-comparison strings, 2026-12-23) and the sections that block names, assembled under D-51, for the group's sight with the next wording review. |
 
 ---
 
@@ -712,12 +713,19 @@ adopts the wording is a separate owner decision. Guided DDD §11
 holds the design; tasks G-20 and G-21 carry it, sequenced after
 G-19.
 
-**Negative scarp heights (D-46, Proposed 2026-11-05).** The Kern
-sample surfaces a −0.02 m scarp height while the description says
-height above the ground; the data contract retains negative
-measurements deliberately. The research group is asked for the
-interpretation; the application keeps showing the data unchanged,
-and the explanation lands as CR-10 text once the group answers.
+**Negative scarp heights (D-46, updated by D-57).** Retain negative
+values on screen and in the package. Use the following note when the
+selection contains negative heights.
+
+> Small negative heights can reflect particle-scale resolution, smoothing,
+> or compaction at low slip. The recorded values are retained.
+
+The [December reply](../../notes/research-group-questions.md) allows
+keeping the note. It speaks of larger slip and does not say whether the
+note covers the larger negative heights, or what causes them. That
+question stays open with the research group and goes to the next
+wording review with the note. Flag unexpected negative heights at
+larger slip for scientific review.
 
 **Progression guidance and review fixes (D-47, 2026-11-05).**
 Reviewing the deployed build, with a third external review taken
@@ -1178,8 +1186,7 @@ replacement and saved recovery from the initial `/explore/` scope;
 their later behavior remains a separate definition.
 
 In offset mode the assist panel shows, for each selected dip, the
-converted slip window, the regression used (the glossary's
-back-projection relationship), and an in-range / partly-out-of-range /
+converted slip window, the geometric relationship used, and an in-range / partly-out-of-range /
 out-of-range flag per dip. Copy in §5.6.
 These calculated windows do not overwrite the retained direct-slip
 entries. The conversion assist remains active in surface-offset
@@ -1217,31 +1224,119 @@ with the warning, and the warning remains visible on review and
 with the resulting coverage information. It must explain that
 results represent only the modeled part of the requested range.
 With a 30° fault angle, the current example shows coverage up to
-approximately 2.51 m offset. Entering 3 m converts to approximately
-5.99 m slip and warns; entering 2 m converts to approximately
-3.99 m slip and clears that coverage warning. These examples use
-the data release's fitted relationship, not a general limit on
-earthquake displacement.
+approximately 2.50 m offset. Entering 3 m converts to approximately
+6.00 m slip and warns; entering 2 m converts to
+4.00 m slip and clears that coverage warning. These examples use
+dip-slip geometry and the data release's largest modeled slip, not a
+general limit on earthquake displacement.
 
-**Offset maximum shortcut (D-31).** Provide one button beside the
-offset field, labeled **Set maximum to {value} m**, with its value
-based on the selected fault angle and available data. It fills
-only the offset maximum, preserves both direct-slip entries, and
-does not confirm the draft. The accepted 30° example uses the
-label **Set maximum to 2.51 m** and enters exactly **2.51**, within
-coverage. Do not present a hidden, more precise value than the one
-the button names.
+**Offset maximum shortcut (D-31, revised by D-57).** Provide one
+button beside the offset field, labeled **Set maximum to {value} m**,
+with its value based on the selected fault angle and available data.
+It fills only the offset maximum, preserves both direct-slip entries,
+and does not confirm the draft. The 30° example uses the label
+**Set maximum to 2.5 m** and enters exactly **2.5**, within coverage.
+This replaces the **2.51** of the original decision, which came from
+the fitted relationship. Do not present a hidden, more precise value
+than the one the button names.
 
 **First-version shortcut rule (§2.3 implementation supplement).**
 For multiple selected angles,
 use the largest offset covered for every selected angle: choose
-the smallest of their upper coverage limits. Round that value
+the smallest of their upper coverage limits. An angle's upper
+coverage limit is the largest modeled slip multiplied by the sine of
+that angle; at 30° it is 2.50675 m. Round that value
 down to hundredths of a metre so it does not exceed the upper
-coverage limit. A conversion whose lower end is below modeled slip
-can still require a coverage warning. This general multi-angle and
+coverage limit. The coverage warning and the button both round a
+limit down in this way, so at 30° the warning names approximately
+2.50 m and the button offers 2.5 m. This general multi-angle and
 rounding rule is an agent-selected implementation choice for
 `/explore/`; the earlier owner-approved example used only 30°.
 It does not change the per-angle conversion windows of §3.6.
+
+**Geometry and field-comparison strings (D-57, recorded 2026-12-23;
+assembled under D-51).** The sentences below are the copy that D-57
+adds or changes on `/explore/`, `/scenario/` and in their downloads
+and that this document does not quote elsewhere. They are assembled
+under D-51, from the research group's December reply where it gives
+the substance, and go to the group for sight with the next wording
+review. The negative-height note goes with them: it is word for word
+the draft the group was shown, and the reply allows keeping it without
+saying whether it covers the larger negative heights. That note (§2.3,
+Negative scarp heights), the conversion assist text (§5.6), the width
+note (§5.7), the SURE series name (§4.4) and the glossary link label
+(§5.11) are quoted or named in those places.
+
+- The explanation that opens from "Fault angle" on the site step, also
+  used as the fault-angle column's description in the downloaded
+  README:
+
+  > How steeply the fault is tilted, measured in degrees from
+  > horizontal. In this study, faults are shallow at 20° and 30°,
+  > moderately dipping at 40° and 45°, and steep at 50° or more.
+
+- The offset field's floating explanation, which opens from
+  "Surface-offset range":
+
+  > How much higher one side of a rupture ends up than the other at
+  > the ground surface. The Explorer estimates slip along the fault by
+  > dividing this offset by the sine of each selected fault angle.
+
+- The body of the disclosure "How is surface offset related to fault
+  slip?" beside the offset field:
+
+  > Surface offset is a vertical difference at the ground surface. For
+  > each fault angle, divide the offset by the sine of that angle. At
+  > 30°, half the movement along the fault is vertical, so 1 m of
+  > offset suggests 2 m of slip. Pressure ridges can make this
+  > estimate too large.
+
+- The sentence added to the hint under "Sediment strength and
+  structure" on the site step:
+
+  > Random Heterogeneous and Alternating Strong-Weak are case studies
+  > of conditions engineers may encounter in the field.
+
+- The sentence added to the note under the table of estimated fault
+  slip:
+
+  > Estimated slip = vertical offset ÷ sin(fault angle).
+
+- The coverage warning, one for each affected angle, shown here for
+  30° with a 2.51 m maximum:
+
+  > At 30°, the simulations cover offsets up to approximately 2.50 m.
+  > Your 2.51 m maximum exceeds that coverage.
+
+- The line under each selected angle in the `/scenario/` conversion
+  assist, with that angle in place of {Dip}:
+
+  > Estimated slip = vertical offset ÷ sin({Dip}°).
+
+- The line added after the scenario settings, when a vertical offset
+  was entered, in `provenance.txt`, in the saved report and in the
+  provenance file beside a saved chart:
+
+  > Estimated slip = vertical offset ÷ sin(fault dip), calculated
+  > separately for each angle.
+
+- The sediment-strength column's description in the downloaded README:
+
+  > The sediment-strength category or profile name. Strength describes
+  > how well sediment resists being pulled apart. Weak, Moderate, and
+  > Strong occur in both uniform and layered simulations. Read this
+  > column together with set. The other layered profiles are
+  > Alternating Strong-Weak, Cohesive Top Unit, and Random
+  > Heterogeneous. Random Heterogeneous and Alternating Strong-Weak
+  > are case studies of conditions engineers may encounter in the
+  > field.
+
+- The scarp-height column's description in the downloaded README:
+
+  > Scarp height, in metres. The total height of the scarp above the
+  > undeformed ground on the lower side of the fault. Small negative
+  > heights can reflect particle-scale resolution, smoothing, or
+  > compaction at low slip. The recorded values are retained.
 
 ### 3.6 Multi-dip conversion rule (D-3, Proposed)
 
@@ -1633,7 +1728,7 @@ earthquakes)." On:
   vertical separation, SURE's scarp-height measurement, and Kern
   County's vertical scarp-height values; width ↔ FDHI fault-zone
   width, Kern County deformation-zone width, SURE fault-normal
-  component (a displacement quantity, not a width; labeled as a
+  horizontal component (a displacement quantity, not a width; labeled as a
   limited comparison per FR-O5) — each labeled with its own name,
   never pooled into one series;
 - width overlays default to the paper's less-than-50-metre criterion
@@ -1864,7 +1959,8 @@ page keeps it.
 
 > You entered an anticipated vertical surface offset of {X} m. For
 > each selected fault dip, this converts to the fault slip at depth
-> shown here, using the ensemble's tested dip-specific relationship.
+> shown here. We divide the vertical offset by the sine of the
+> fault dip. Zero offset gives zero estimated slip.
 > The conversion assumes scarp height is approximately equal to
 > vertical surface displacement — closest for Simple and Monoclinal
 > scarps; Pressure Ridge scarps stand higher than the fault's vertical
@@ -1887,10 +1983,13 @@ Rejected-entry line:
 
 > Field measurements (black): **analogous, not identical.** Field and
 > simulated values represent related but non-identical quantities;
-> each field source is named with its own measure. Width overlays
-> default to measurements under the paper's 50 m criterion; larger
-> field widths may include distributed, multi-strand deformation the
-> model does not represent. [Show all field widths]
+> each field source is named with its own measure. On the width chart,
+> the SURE fault-normal horizontal component measures how far the two
+> sides of the fault moved across it. Other sources measure the width
+> of the disturbed ground. Width overlays default to measurements under
+> the paper's 50 m criterion; larger field widths may include
+> distributed, multi-strand deformation the model does not represent.
+> [Show all field widths]
 
 Width-scope note (CR-8), shown with the deformation-zone-width panel
 in its default view, overlay on or off:
@@ -1967,7 +2066,7 @@ sediment strength and cohesion `#sediment-strength`, `#cohesion` ·
 scarp types `#scarp-classes` · back-projection `#back-projection` ·
 DEM `#dem` · derived magnitude `#magnitude` · vertical separation
 `#vertical-separation` · fault-zone width `#fzw` · fault-normal
-component `#fnc` · SURE `#sure` · Kern County `#kern-county-1952`.
+horizontal component `#fnc` · SURE `#sure` · Kern County `#kern-county-1952`.
 Glossary additions needed before launch: PFDHA; engineer of record
 (or an in-context gloss); and the FDHI entry's spelling aligned to
 the singular "Fault Displacement Hazard Initiative" (CR-7's rule:
@@ -2015,7 +2114,8 @@ records (CSV at minimum) and the summary-statistics table (the FR-O2
 set per displayed measurement), plus a provenance text carrying, in
 this order: paper citation; DesignSafe DOIs; software version;
 data-export version and date; the full scenario settings in the
-scenario summary's wording; the population; the matching-record count
+scenario summary's wording with the formula for estimating slip when
+vertical offset was entered; the population; the matching-record count
 and each displayed measurement's valid-measurement N; the generation
 date; and every active caveat (scarp-dip provisional notice, low-slip
 caveat, partial-coverage note).
@@ -2179,14 +2279,14 @@ default results do not authorize results for unanswered site
 conditions. The flows below remain the existing page's contract.
 
 An open scenario may still refer to files from an earlier data vintage.
-If field measurements or conversion coefficients cannot be loaded, the
+If field measurements cannot be loaded, the
 page offers **Reload and restore settings**. A load failure alone does
 not establish that the dataset changed. The deployed site continues to
 carry one vintage; recovery uses the version served after the reload.
 
 The action preserves the latest accepted scenario inputs and display
-settings in the current tab before reloading, including an accepted
-offset whose results are still waiting for coefficients. Uncommitted
+settings in the current tab before reloading, including the accepted
+offset in offset mode. Uncommitted
 or rejected entry text and old calculated results are not restored.
 On reload, validate the saved settings against the newly loaded data
 before showing any scenario result; use the full saved selections and
@@ -2355,7 +2455,10 @@ Serves: §2.2 (deferral), US-1–US-5, DR-1, NFR-7.
   result package to identify the scenario settings, data-export version,
   matching-record count, and every FR-O2 statistic used in the result.
 - **SC-3 (correctness):** displayed statistics equal the pipeline's
-  reference results for every golden scenario (§10.2), exactly.
+  reference results for every golden scenario (§10.2), exactly. For
+  the golden offset example (GS-1), the reference applies the same
+  statistical definitions to the offset converted by dip-slip
+  geometry (D-57), in place of the data release's fitted conversion.
 - **SC-4 (performance):** the §9.1 budgets hold under the stated
   reference conditions.
 - **SC-5 (candor):** every applicable CR-8 caveat — scarp-dip notice,

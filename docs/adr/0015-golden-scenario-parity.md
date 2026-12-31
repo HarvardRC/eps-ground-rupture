@@ -163,6 +163,18 @@ own answers, so the two implementations cannot drift apart unnoticed.
 - Golden scenarios double as acceptance-walkthrough material; a parity
   failure blocks merge in `tests.yml`.
 
+> **Amendment 2026-12-23 (proposed).** It takes effect when
+> [ADR-0023 — Estimate slip from fault geometry](0023-geometric-offset.md)
+> is accepted. It replaces the statement under Decision that "The
+> offset-to-slip assist uses the per-dip regression slopes from the
+> pipeline's regression export": the Explorer divides the vertical
+> offset by the sine of each selected fault dip, and GS-1's current
+> offset results are checked against a separate Python calculation.
+> It also lets the unit tests state by hand the closed-form results of
+> that division, an exception to the rejection of hand-maintained
+> expected values under Alternatives considered. The published
+> data-v1 artifacts and their historical checks remain intact.
+
 ## References
 
 - [HLDD §5.6 — Reference results and verification

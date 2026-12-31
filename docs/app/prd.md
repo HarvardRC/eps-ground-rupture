@@ -1010,9 +1010,8 @@ Because engineers may instead have an anticipated **vertical surface
 offset**, the product must provide an optional conversion assist. The
 assist must:
 
-- convert the anticipated surface offset to fault slip using the
-  ensemble's tested, dip-specific regression (the back-projection
-  relationship in the project glossary);
+- estimate fault slip by dividing vertical offset by the sine of
+  the fault dip, so zero offset corresponds to zero estimated slip;
 - show the conversion separately for each selected fault dip;
 - state that the conversion assumes scarp height is approximately equal
   to vertical surface displacement;

@@ -3,12 +3,11 @@
 // calculation claims earlier results only when there are some; the
 // version-mismatch message and its control agree.
 
-import { gunzipSync, gzipSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
 import {
-  action, explorerReady, gotoExplore, pickSample, setChecked, stepButton, typeEntry, REGRESSION,
+  action, explorerReady, gotoExplore, pickSample, setChecked, stepButton, typeEntry,
 } from '../explore-support';
-import { Net, manifest, pointerName, servedData } from '../support';
+import { Net, pointerName, servedData } from '../support';
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -54,24 +53,28 @@ test('every guided disclosure label clears the theme\'s icon and chevron', async
   await expectClear(page, 'results, larger font');
 });
 
-/** Conversion data without the 20° coefficients: the movement and review steps convert only the selected angles, the calculation converts them all and fails. */
-async function conversionWithoutTwenty(page: Page): Promise<void> {
-  const name = manifest().files.regression_export;
-  const raw = JSON.parse(gunzipSync(servedData(name)).toString('utf8')) as { coefficients: { fault_dip: number }[] };
-  raw.coefficients = raw.coefficients.filter((row) => row.fault_dip !== 20);
-  const body = gzipSync(Buffer.from(JSON.stringify(raw), 'utf8'));
-  await page.route(REGRESSION, (route) => route.fulfill({ status: 200, contentType: 'application/gzip', body }));
+/** Fail only the next standard deviation calculation. A retry uses normal arithmetic. */
+async function failNextCalculation(page: Page): Promise<void> {
+  await action(page, 'Show results').evaluate(button => {
+    button.addEventListener('click', () => {
+      const sqrt = Math.sqrt;
+      Math.sqrt = () => {
+        Math.sqrt = sqrt;
+        throw new Error('Injected standard deviation failure');
+      };
+    }, { once: true });
+  });
 }
 
 async function showOffsetResults(page: Page): Promise<void> {
   await action(page, 'Continue to fault slip').click();
   await page.locator('#gx-offset-feedback table').waitFor();
   await action(page, 'Review scenario').click();
+  await failNextCalculation(page);
   await action(page, 'Show results').click();
 }
 
 test('a first failed calculation claims no earlier results', async ({ page }) => {
-  await conversionWithoutTwenty(page);
   await gotoExplore(page);
   await pickSample(page, 'illustrative');
   await showOffsetResults(page);
@@ -81,10 +84,11 @@ test('a first failed calculation claims no earlier results', async ({ page }) =>
   await expect(page.locator('#gre-explore')).toContainText(expected);
   await expect(page.locator('#gre-explore')).not.toContainText('previous');
   await expect(page.locator('.gx-context')).toHaveCount(0);
+  await action(page, 'Show results').click();
+  await expect(page.locator('.gx-context')).toBeVisible();
 });
 
 test('a failed recalculation says the earlier results are unchanged', async ({ page }) => {
-  await conversionWithoutTwenty(page);
   await gotoExplore(page);
   await pickSample(page, 'illustrative');
   // First results in slip mode, which needs no conversion.
@@ -100,6 +104,7 @@ test('a failed recalculation says the earlier results are unchanged', async ({ p
   await typeEntry(page, 'offsetMax', '2');
   await page.locator('#gx-offset-feedback table').waitFor();
   await action(page, 'Return to review').click();
+  await failNextCalculation(page);
   await action(page, 'Show results').click();
   const alert = page.locator('#gre-explore > p.gx-sr-only[role="alert"]');
   await expect(alert).toHaveText('We couldn’t calculate results. Your entries are still here. Your previous results are unchanged. Select Show results to try again.');

@@ -536,6 +536,18 @@ drills, is retired: the drills run against a stub `gh` instead.
   sign-off), naming the approved texts, the `data_tag`, and the
   `app.js` and `app.css` SHA-256s; a later change to any of them needs
   a new record.
+  [Kristen’s December reply](research-group-questions.md) says that
+  the geometric relationship was what was originally intended and is
+  the easiest to use in field investigations. It also answers on dip
+  terminology, the SURE comparison label and the availability of the
+  two case studies. It allows keeping the negative-height note but
+  does not say whether the note covers the larger negative heights, or
+  what causes them. She still needs to check the language. Include
+  these edits and that open question in the next wording review. Open
+  since 2026-12-31, for the same review: which particle size to quote.
+  See
+  [briefing question 6](research-group-questions.md#6-what-should-a-reader-understand-from-a-negative-scarp-height)
+  (What should a reader understand from a negative scarp height?).
   The owner chose to include the unlisted course for review in
   0.4.1 with a notice and disclaimer. Also check the
   [course review inventory](../docs/app/morphology-review.md) and
@@ -586,6 +598,36 @@ drills, is retired: the drills run against a stub `gh` instead.
   deleted draft release, a new record names the next patch version.
   Tags v0.2.0–v0.2.2 exist, and OA-18 adds the plain tag `v0.3.0`; no
   GitHub release yet.
+- **December change — approval** (Phase 2) — open. Review and approve
+  the product decision of the change that applies the research group’s
+  December reply,
+  [PDD D-57](../docs/app/pdd.md#1-decision-register) (Offset
+  conversion and field interpretation following Kristen’s December
+  reply), and
+  [ADR-0023: Estimate slip from fault geometry](../docs/adr/0023-geometric-offset.md).
+  The record lists five open points to answer, among them whether
+  the displayed version changes before the change is deployed.
+- **December change — republish three workbooks** (Phase 2; no later
+  than the site deploy that carries the change) — open. Republish the
+  three edited Tableau Public workbooks: Distributions, Model vs
+  reality and Per-event boxplots. Until then the pages’ new SURE
+  warnings sit above charts with no source on hover; the Model vs
+  reality chart still shows the old axis title; the Distributions
+  dashboard still shows the old control name, not the “DZW field
+  range” its page now names; and the per-event dashboard’s axis still
+  reads “Fault-Normal Component (m)”. Its workbook file now has
+  “Fault-Normal Horizontal Component (m)”. When republishing, check
+  the following. The new SURE explanation must be visible: in the
+  Model vs reality workbook it was written into a worksheet caption
+  that the dashboards do not display. Hovering over a SURE mark and
+  over a width observation must show its source and quantity. On Model
+  vs reality the field marks must have a different shape for each
+  earthquake, and the `Source` filter must be on the dashboard, as its
+  page now says; those statements rest on the workbook file and the
+  previews saved inside it, not on a look at the published dashboard.
+  Its `Event` shape legend, which the workbook file gives little room,
+  must be readable. The longer per-event axis title must not be cut
+  off.
 
 ## Ground Rupture Explorer — P2 display preferences (decided 2026-11-03)
 

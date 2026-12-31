@@ -1,15 +1,17 @@
-// The offset-to-slip conversion assist (docs/app/ddd.md §5.5; the
-// `convert/` row of §5.1): `convertWindows(offsetMax, dips, coefficients)`,
-// which back-projects offset mode's one entry `o_max` at both ends for
-// each given dip with the exported §3.5 coefficients, and
+// The offset-to-slip conversion assist (docs/app/ddd.md §5.5; ADR-0023;
+// the `convert/` row of §5.1): `convertWindows(offsetMax, dips)`, which
+// back-projects offset mode's one entry `o_max` for each given dip by
+// geometry, from 0 up to `o_max / sin(dip)`, and
 // `rangeFlag(window, bounds)`, which classifies a converted window in the
-// stored space the scan uses (§5.3).
+// stored space the scan uses (§5.3). Both pages use the same estimate.
 //
-// Entry validation is `state/parse.ts`'s (§5.7); this module receives
-// only accepted entries, already converted by `Number(offsetMax)` at the
-// engine boundary. Callers convert every modeled dip (§5.3). The parity
-// harness replays both functions against the reference
-// `synthetic.conversion` cases and GS-1's converted windows (§7.2).
+// Entry validation is `state/parse.ts`'s (§5.7). The engine boundary
+// passes an accepted entry as `Number(offsetMax)`; `/explore/`'s
+// conversion table and warning pass any readable decimal, before review.
+// Result computations convert every modeled dip (§5.3).
+// The parity harness replays `convertWindows` in the geometric golden
+// case, and `rangeFlag` also against the reference `synthetic.conversion`
+// cases (§7.2).
 //
 // A browser-and-Node file (§5.1): no DOM global, no DOM type.
 
@@ -26,13 +28,6 @@ import { storedBounds, type PerDipWindows } from '../engine/query';
 export type RangeFlag = 'in_range' | 'partly_out' | 'out_of_range';
 
 /**
- * One coefficient row as `convertWindows` reads it: the §3.5 row's
- * `fault_dip`, `slope`, and `intercept` — a decoded `Regression`'s
- * `coefficients` entry or a reference `synthetic.conversion` case's.
- */
-export type ConversionCoefficient = Readonly<{ faultDip: number; slope: number; intercept: number }>;
-
-/**
  * The bounds `rangeFlag` classifies against: the decoded
  * `slip_window_bounds` record — the manifest's, or a reference
  * `synthetic.conversion` case's (§5.5).
@@ -47,41 +42,36 @@ export type ConvertedWindow = Readonly<{ lo: number; hi: number }>;
 // --------------------------------------------------------------------
 
 /**
+ * The vertical share of slip on a fault dipping `faultDip` degrees: its
+ * sine (§5.5). Throws unless `faultDip` is above 0 and at most 90.
+ */
+export function verticalFraction(faultDip: number): number {
+  if (!(faultDip > 0 && faultDip <= 90)) {
+    throw new Error('Invalid fault dip: ' + faultDip);
+  }
+  // In float64 sin 30° is just under 0.5; the exact half keeps
+  // 3 ÷ sin 30° exactly 6.
+  return faultDip === 30 ? 0.5 : Math.sin(faultDip * Math.PI / 180);
+}
+
+/**
  * Back-projects `offsetMax` (the float64 `o_max`) for each dip of `dips`
- * (§5.5) through `slip = (vd_hw − intercept) / slope`, each end evaluated
- * in float64 exactly as written:
+ * (§5.5), in float64:
  *
- *     window_lo(d) = (0 − intercept_d) / slope_d
- *     window_hi(d) = (o_max − intercept_d) / slope_d
+ *     window_lo(d) = 0
+ *     window_hi(d) = o_max / sin(d)
  *
  * Returns one `{ faultDip, lo, hi }` per given dip, ascending by
- * `faultDip`. Throws — an internal failure (§5.10) — when a given dip has
- * no coefficient row or a slope that is not positive, or when a computed
- * end is not finite.
+ * `faultDip`. Throws — an internal failure (§5.10) — when `offsetMax` is
+ * negative or not finite, when a dip is outside (0, 90], or when a
+ * computed end is not finite.
  */
-export function convertWindows(
-  offsetMax: number,
-  dips: readonly number[],
-  coefficients: readonly ConversionCoefficient[],
-): PerDipWindows {
-  const rows = new Map<number, ConversionCoefficient>();
-  for (const row of coefficients) rows.set(row.faultDip, row);
-  const ascending = [...dips].sort((a, b) => a - b);
-  return ascending.map((faultDip) => {
-    const row = rows.get(faultDip);
-    if (row === undefined) {
-      throw new Error(`convertWindows: no coefficient row for fault_dip ${faultDip}`);
-    }
-    const { slope, intercept } = row;
-    if (!(slope > 0)) {
-      throw new Error(`convertWindows: fault_dip ${faultDip}: slope ${slope} is not positive`);
-    }
-    const lo = (0 - intercept) / slope;
-    const hi = (offsetMax - intercept) / slope;
-    if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
-      throw new Error(`convertWindows: fault_dip ${faultDip}: a converted window end is not finite`);
-    }
-    return { faultDip, lo, hi };
+export function convertWindows(offsetMax: number, dips: readonly number[]): PerDipWindows {
+  if (!Number.isFinite(offsetMax) || offsetMax < 0) throw new Error('Invalid maximum vertical offset');
+  return [...dips].sort((a, b) => a - b).map((faultDip) => {
+    const hi = offsetMax / verticalFraction(faultDip);
+    if (!Number.isFinite(hi)) throw new Error('Converted slip is not finite');
+    return { faultDip, lo: 0, hi };
   });
 }
 

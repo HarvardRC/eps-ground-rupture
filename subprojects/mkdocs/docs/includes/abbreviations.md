@@ -4,7 +4,7 @@
 *[FZW]: Fault Zone Width — the field record's width measurement
 *[VS]: Vertical Separation — the field record's vertical-offset measurement
 *[SH]: Scarp Height — the height of the step left at the surface
-*[FNC]: Fault-Normal Component — horizontal displacement measured perpendicular to the fault trace
+*[FNC]: Fault-normal horizontal component — how far the two sides moved toward or away from one another across the fault
 *[FDHI]: Fault Displacement Hazards Initiative — a published compilation of field measurements
 *[SURE]: The worldwide database of surface ruptures (Baize et al. 2019) — field measurements from many historical earthquakes
 *[IQR]: Interquartile Range — the range the middle half of the measurements occupies
