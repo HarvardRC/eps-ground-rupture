@@ -43,9 +43,10 @@ are, and where on a scarp each is taken, is
 
 The coloured bars count simulated results. The thin black lines show
 where individual **field measurements** fall along the horizontal axis,
-as in the paper's Figure 15.[^families] One earthquake can contribute
-many measurements. Several lines can coincide in the same bin, so
-counting visible lines will understate the number of observations.[^events]
+as the paper's Figure 15 does for the Kern County measurements.[^families]
+One earthquake can contribute many measurements. Several lines can
+coincide in the same bin, so counting visible lines will understate the
+number of observations.[^events]
 
 For **Scarp Height**, the field values are scarp heights from SURE and
 [Kern County](../glossary.md#kern-county-1952) and

@@ -4947,7 +4947,7 @@
         </view>
         <style>
           <style-rule element='axis'>
-            <format attr='title' class='0' field='[federated.0wn5wpm1ame1x510o8894061zsxi].[sum:FNC:qk]' scope='cols' value='Fault-Normal Component (m)' />
+            <format attr='title' class='0' field='[federated.0wn5wpm1ame1x510o8894061zsxi].[sum:FNC:qk]' scope='cols' value='Fault-Normal Horizontal Component (m)' />
           </style-rule>
         </style>
         <panes>

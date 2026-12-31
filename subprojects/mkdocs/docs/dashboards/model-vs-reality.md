@@ -15,9 +15,12 @@ The dense cloud is the simulation set — 3,434 two-dimensional
 modelled fault is pushed until the ground above it deforms.
 For each simulated point, read [scarp height](../glossary.md#scarp-height)
 up the vertical axis and [deformation zone width](../glossary.md#dzw)
-along the horizontal axis. Black stars show field observations. **Check the
-source before reading a star as a width.** The SURE database records
-horizontal movement on this axis.
+along the horizontal axis. Black marks show field observations, with a
+different shape for each earthquake. The shape does not show the source:
+one earthquake can have measurements from more than one. **Check the
+source before reading a field mark as a width.** The `Source` filter can
+show one field source at a time; keep `DEM` ticked to keep the
+simulations. The SURE database records horizontal movement on this axis.
 
 The paper's finding is that the simulations "comprehensively describe the
 range of historic surface rupture observations in the Fault Displacement
@@ -70,8 +73,8 @@ earthquake each overlaid point came from and where it happened.
 
 The `Color By` control colours the DEM cloud by source/event,
 [fault dip](../glossary.md#fault-dip) or
-[scarp class](../glossary.md#scarp-classes). The field stars stay black.
-Only the simulations have scarp class labels.[^spec]
+[scarp class](../glossary.md#scarp-classes). The field marks stay black
+and keep their shapes. Only the simulations have scarp class labels.[^spec]
 
 Colouring by scarp class splits the cloud into the six shapes the
 simulations produce: [`Monoclinal`](../glossary.md#monoclinal) and
@@ -85,15 +88,15 @@ compares these shapes with field examples; the figure itself is not
 reproduced here. The two model measurements are defined in
 [Figure 5](../figures.md#fig-5){ .figure-pop data-img="../../images/fig-05-ml-model-measurements.jpg" data-title="Figure 5 — the quantities every dashboard plots" }.
 
-!!! warning "Reading the horizontal position of a field star"
+!!! warning "Reading the horizontal position of a field mark"
     Of **79 field observations**, 17 give FDHI
     [fault zone widths](../glossary.md#fzw) and 6 give Kern County widths.
     The other **56** give the **SURE database’s
     [fault-normal horizontal component](../glossary.md#fnc)**.
 
-    A SURE star at 2 m means the two sides moved 2 m relative to one
+    A SURE mark at 2 m means the two sides moved 2 m relative to one
     another horizontally, perpendicular to the fault trace. The disturbed
-    ground could be much wider. A SURE star inside the cloud therefore
+    ground could be much wider. A SURE mark inside the cloud therefore
     cannot establish that the model reproduced the width.
 
 <div class="tableau-fit" data-width="800" data-height="1200" markdown="0">

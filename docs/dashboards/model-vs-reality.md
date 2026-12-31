@@ -39,8 +39,8 @@ The horizontal axis names both quantities in `dzw`. The `Field quantity`
 calculation on Detail uses `source` to identify FDHI fault zone width,
 Kern County deformation zone width or the SURE database's fault-normal
 horizontal component (horizontal displacement perpendicular to the fault
-trace). Keep this flag on the stars. The same earthquake can appear in
-more than one source.
+trace). Keep this flag on the field marks. The same earthquake can appear
+in more than one source.
 
 Produced by the `unified_observations` view (`views.py`,
 `build_duckdb_views`): a four-branch `UNION ALL` over `dem`, `fdhi_cleaned`,
@@ -73,10 +73,12 @@ column, `test_real_unified_observations_load` fails and tells you; the
   scatter: x = `dzw`; rows = `SUM(DEM Scarp_Height) + SUM(Overlay
   Scarp_Height)` with the axes synchronised. Pane 1 is Circle marks (the
   faint cloud, size 0.2959, transparency 153 ≈ 60 % opacity) coloured by `Point
-  Color`; no trend line (removed 2026-08-17). Pane 2 is Shape marks forced
-  to `:filled/asterisk` in `#000000` — the black field-overlay stars.
+  Color`; no trend line (removed 2026-08-17). Pane 2 is Shape marks in
+  `#000000`, the black field overlay, with the shape taken from `Event`.
+  The pane also carries a `:filled/asterisk` shape format, which the
+  shape encoding overrides (see Known quirks).
   Before republishing, check the axis caption on both dashboard sizes
-  and hover over a SURE star and a width observation to verify the
+  and hover over a SURE mark and a width observation to verify the
   source and quantity in their tooltips.
 - **Event Map** — symbol map, x = `AVG(longitude)`, y = `AVG(latitude)`,
   colour from `Source / Event`, shape from `Event`. A worksheet filter keeps
@@ -230,8 +232,14 @@ no `(web)` dashboard and reads Athena, not CSV.
 - **The Event Map's extent is hard-pinned** (`range-type='fixed'`,
   EPSG:3857, spanning roughly the whole world). Pan/zoom will not persist
   and it will not auto-fit to the 79 plotted points.
-- **The overlay's shape legend is decorative.** A sheet-level format forces
-  `:filled/asterisk` in black regardless of what the displayed legend says.
+- **The overlay pane carries a shape format it does not use.** The pane
+  sets `:filled/asterisk`, but the shape encoding on `Event` decides what
+  is drawn. The previews saved inside the workbook (committed 2026-08-04
+  and 2026-08-17, with that format already present) show a different
+  black shape for each earthquake: circles, diamonds, a square and stars.
+  Until 2026-12-31 this entry said that the format forced asterisks and
+  that the shape legend was decorative. The published view has not been
+  rechecked.
 - **No magnitude filter exists**, though `magnitude` has been in the view
   since 2026-07-31.
 - **In the desktop copy the Athena relation `name` is truncated** to

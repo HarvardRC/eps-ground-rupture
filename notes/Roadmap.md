@@ -602,19 +602,27 @@ drills, is retired: the drills run against a stub `gh` instead.
   [ADR-0023: Estimate slip from fault geometry](../docs/adr/0023-geometric-offset.md).
   The record lists five open points to answer, among them whether
   the displayed version changes before the change is deployed.
-- **December change — republish two workbooks** (Phase 2; no later
+- **December change — republish three workbooks** (Phase 2; no later
   than the site deploy that carries the change) — open. Republish the
-  two edited Tableau Public workbooks, Distributions and Model vs
-  reality. Until then the pages’ new SURE warnings sit above charts
-  with no source on hover; the Model vs reality chart still shows the
-  old axis title, and the Distributions dashboard still shows the old
-  control name, not the “DZW field range” its page now names. When
-  republishing, check that the new SURE explanation is visible: in the
+  three edited Tableau Public workbooks: Distributions, Model vs
+  reality and Per-event boxplots. Until then the pages’ new SURE
+  warnings sit above charts with no source on hover; the Model vs
+  reality chart still shows the old axis title; the Distributions
+  dashboard still shows the old control name, not the “DZW field
+  range” its page now names; and the per-event dashboard’s axis still
+  reads “Fault-Normal Component (m)”. Its workbook file now has
+  “Fault-Normal Horizontal Component (m)”. When republishing, check
+  the following. The new SURE explanation must be visible: in the
   Model vs reality workbook it was written into a worksheet caption
-  that the dashboards do not display.
-- **December change — per-event axis title** (Phase 2) — open. The
-  per-event dashboard’s axis still reads “Fault-Normal Component (m)”
-  while its page now says “fault-normal horizontal component”.
+  that the dashboards do not display. Hovering over a SURE mark and
+  over a width observation must show its source and quantity. On Model
+  vs reality the field marks must have a different shape for each
+  earthquake, and the `Source` filter must be on the dashboard, as its
+  page now says; those statements rest on the workbook file and the
+  previews saved inside it, not on a look at the published dashboard.
+  Its `Event` shape legend, which the workbook file gives little room,
+  must be readable. The longer per-event axis title must not be cut
+  off.
 
 ## Ground Rupture Explorer — P2 display preferences (decided 2026-11-03)
 

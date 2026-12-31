@@ -61,7 +61,10 @@ statistic rather than approximating it.[^families] Figure 14 is the one family t
 pre-compute step (per-dip linear fits, then inverting them to back-project
 the Kern County measurements) — which is why it stands as its own dashboard,
 with the fits computed and tested in the data pipeline rather than
-recomputed in the browser.[^families]
+recomputed in the browser.[^families] The paper itself estimates Kern
+County slip from fault geometry, with its Equation 2; the dashboard's
+fitted lines can give slightly different estimates, as the glossary
+explains under [back-projection](glossary.md#back-projection).
 
 !!! note "Where the dashboards deliberately differ from the figures"
     The dashboards are not reproductions, and two differences are worth

@@ -1602,9 +1602,11 @@ the group with these:
 - on the site's pages, the sentences about the SURE measurements, the
   two case-study profiles, the geometric estimate beside the fitted
   line, fault dip, and where negative heights occur;
-- the new labels, titles and captions of the two Tableau workbooks;
-- the sentences added to Lessons 3 and 6, and the course glossary's
-  fault-angle definition.
+- the new labels, titles and captions of the three Tableau workbooks
+  (in the Per-event boxplots workbook, one axis title);
+- the sentences added to Lessons 3 and 6, the negative-height note as
+  Lesson 2 now carries it, and the course glossary's fault-angle
+  definition.
 
 ## 16. Chart-image export (D-14, FR-D2)
 

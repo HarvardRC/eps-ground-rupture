@@ -57,8 +57,9 @@ to estimate slip from a vertical displacement using the fitted line,
     directly, `slip = vertical offset / sin(fault dip)`. The fitted lines
     in this dashboard have small intercepts and slightly different slopes.
     At 70°, for example, a 1 m offset gives about **1.064 m** of slip by
-    geometry and **1.073 m** from the fitted line. The 9 mm difference
-    is smaller than a typical 20 mm model particle.
+    geometry and **1.073 m** from the fitted line. The estimates differ
+    by 9 mm. For scale, the paper reports model particle sizes of
+    25 to 66.25 mm.[^particle-size]
 
 The stars are sixteen vertical-displacement measurements from the
 [1952 Kern County earthquake](../glossary.md#kern-county-1952) compilation,
@@ -148,6 +149,8 @@ pin.[^fits] Those exports are listed on the [Data](../data.md) page.
     relationship between vertical displacement, slip, and fault dip across
     all of our DEM models", which "allows us to directly compare the Kern
     County data and DEM model results".
+[^particle-size]: Chiama et al. (2025), "Model geometry and formation":
+    spheres "with particle sizes ranging from 0.025 to 0.06625 m".
 [^kern]: Chiama et al. (2025): Kern County displacements "yield a
     near-surface slip of up to 3 m", consistent with independent estimates
     of 1–3 m and 1–4 m from earlier studies; the relationship uses scarp

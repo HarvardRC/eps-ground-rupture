@@ -840,12 +840,12 @@
         <caption>
           <formatted-text>
             <run fontcolor='#080808' fontname='JetBrains Mono,monospace' fontsize='7'>The cloud shows simulated scarp height against the width of disturbed ground.
-The stars show field observations. Their horizontal position depends on the source.
+The black marks show field observations. Their horizontal position depends on the source.
 
 FDHI and Kern County report widths. SURE reports the fault-normal horizontal
 component, the distance the two sides moved relative to each other across the fault.
 A SURE value of 2 m tells you how far the ground moved. The disturbed band could
-be much wider. Hover over a star to check its source and horizontal quantity.
+be much wider. Hover over a mark to check its source and horizontal quantity.
 
 Use the overlap to compare ranges. It cannot establish agreement on width for SURE.</run>
           </formatted-text>
